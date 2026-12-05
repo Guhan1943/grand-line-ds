@@ -17,6 +17,8 @@ jobs:
           node-version: 20
       - name: Validate curriculum and lesson data
         run: node scripts/validate-lessons.js
+      - name: Validate workspace shell structure and behavior hooks
+        run: npm run test:workspace
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
