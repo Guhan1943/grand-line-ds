@@ -72,13 +72,14 @@ if (!errors.length) {
   }
 
   const catalogKeys = new Set(Object.keys(problemSets));
+  const curriculumKeys = new Set(expected);
   for (const [id, html] of Object.entries(problemSets)) {
     check(typeof html === "string" && html.trim(), `Problem catalog ${id} must be a non-empty HTML string`);
     check(/<li\\b/i.test(html), `Problem catalog ${id} has no list entries`);
   }
 
   for (const [id, code] of Object.entries(problemCode)) {
-    check(catalogKeys.has(id), `Problem Java code ${id} has no matching problem catalog`);
+    check(catalogKeys.has(id) || curriculumKeys.has(id), `Java code ${id} has no matching curriculum or problem-catalog section`);
     check(typeof code === "string" && code.trim(), `Problem Java code ${id} must be a non-empty string`);
     check(hasBalancedJavaDelimiters(code), `Problem Java code ${id} has unbalanced delimiters`);
   }
