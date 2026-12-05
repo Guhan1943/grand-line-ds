@@ -95,6 +95,7 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 - Create local learner profile in browser automatically. Local progress and experiments work without account.
 - Cloud synchronization deferred. Future local-to-cloud migration requires explicit consent.
 - Signing out must not silently delete local learning data.
+- Deleting the local learner profile permanently deletes all associated local profile data, learning progress, and experiments after an explicit confirmation. This is distinct from signing out.
 - Initial local release must not imply cloud features exist.
 - Default profile created on first visit; no setup form blocks entry.
 - Default display name is **Learner**. The learner can edit it later; no setup form is required.
@@ -268,6 +269,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Full profile menu and optional local-first account model.
 - [x] Automatic local profile creation with optional personalization.
 - [x] Default display name is “Learner”, editable later without a setup form.
+- [x] Local profile deletion permanently removes profile data, progress, and experiments after confirmation.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
 - [x] Operation categories, playback, pseudocode, optional Java panel.
 - [x] Input validation/correction and animation fidelity.
