@@ -628,7 +628,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Earliest-finish activity can replace the first activity in an optimal schedule.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "17.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies when locally optimal choices can be proved globally optimal.</p><p>Problems test safe choices and scheduling/graph optimization.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies when locally optimal choices can be proved globally optimal.</p><p>Problems test safe choices and scheduling/graph optimization.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p><p><strong>Problem coverage:</strong> All 19 source questions are indexed below, including greedy counterexamples and the optimal rules for file merging, interval selection, room allocation, fractional knapsack, platform allocation, tower placement and scheduling.</p>",
     "trace": "<strong>Example:</strong> State choice rule, proof and sorting/heap costs.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "18.1": {
