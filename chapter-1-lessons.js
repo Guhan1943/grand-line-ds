@@ -5,12 +5,12 @@
 window.GRAND_LINE_CHAPTER1_LESSONS = {
   "1.1": {
     html: "<p>A <strong>variable</strong> is a named place used to hold a value. The book connects this idea to algebra: in an equation, names such as x and y stand for values. In a program, variables let us refer to data without writing its raw representation each time.</p><p>A variable has a name, a type, and a current value. The declared type tells Java what kind of value may be stored there.</p>",
-    code: "int count = 3;\\nString topic = \\"arrays\\";\\ncount = count + 1;",
-    trace: "<strong>State changes</strong><br>After the first line: count → 3<br>After the second line: topic → \\"arrays\\"<br>After the third line: count → 4. The variable name stays the same while its stored value changes."
+    code: "int count = 3;\\nString topic = \"arrays\";\\ncount = count + 1;",
+    trace: "<strong>State changes</strong><br>After the first line: count → 3<br>After the second line: topic → \"arrays\"<br>After the third line: count → 4. The variable name stays the same while its stored value changes."
   },
   "1.2": {
     html: "<p>A <strong>data type</strong> defines the kind of values a variable can represent and the operations that are valid for those values. The book distinguishes <strong>system-defined (primitive)</strong> types from <strong>user-defined</strong> types.</p><p>Java examples of primitive types include <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code> and <code>boolean</code>. A class is a user-defined reference type. Unlike the C/C++ examples in the book, Java defines fixed sizes for its primitive numeric types; for example, <code>int</code> is a 32-bit signed integer.</p><p><strong>Important distinction:</strong> <code>String</code> is a class, not a primitive type.</p>",
-    code: "int score = 95;\\n double average = 87.5;\\n char grade = 'A';\\n boolean passed = true;\\n String learner = \\"Student\\";",
+    code: "int score = 95;\\n double average = 87.5;\\n char grade = 'A';\\n boolean passed = true;\\n String learner = \"Student\";",
     trace: "The declared type constrains the value: <code>score</code> stores an integer, <code>average</code> stores a floating-point value, <code>grade</code> stores a character, and <code>passed</code> stores a boolean."
   },
   "1.3": {
