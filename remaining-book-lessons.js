@@ -128,16 +128,16 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> A perfect tree with three levels contains 1+2+4=7 nodes.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Traversals include inorder, preorder, postorder and level order.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Traversals include inorder, preorder, postorder and level order.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p><p><strong>Problem coverage:</strong> The source's 35 Binary Trees problems are indexed below with the book's approach and stated costs.</p>",
     "trace": "<strong>Example:</strong> Root 2 with children 1,3: inorder 1,2,3; preorder 2,1,3; postorder 1,3,2; level order 2,1,3.<br><br><strong>Dry run and analysis:</strong> Root 2 with children 1,3 gives inorder 1,2,3 and level order 2,1,3. Time O(n); recursion O(height), queue O(width).",
     "code": "static void inorder(Node n){if(n==null)return;inorder(n.left);System.out.print(n.value+\" \");inorder(n.right);}\nstatic void levelOrder(Node root){if(root==null)return;Queue<Node> q=new ArrayDeque<>();q.add(root);\nwhile(!q.isEmpty()){Node n=q.remove();System.out.print(n.value+\" \");if(n.left!=null)q.add(n.left);if(n.right!=null)q.add(n.right);}}"
   },
   "6.7": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>N-ary trees allow any number of children, represented by a child collection or child-sibling links.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>N-ary trees allow any number of children, represented by a child collection or child-sibling links.</p><p><strong>Problem coverage:</strong> The source's Generic Trees problem set (Problems 36–44) is indexed below.</p>",
     "trace": "<strong>Example:</strong> A folder visits all child folders and files.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Threaded trees use null links as predecessor/successor threads for traversal with less auxiliary storage.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Threaded trees use null links as predecessor/successor threads for traversal with less auxiliary storage.</p><p><strong>Problem coverage:</strong> The source's Threaded Binary Trees problems (Problems 45–46) are indexed below.</p>",
     "trace": "<strong>Example:</strong> Follow a successor thread only when the link is marked as a thread.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.9": {
@@ -149,7 +149,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> x XOR x=0 and x XOR 0=x; prefix XORs isolate ranges.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>BST ordering sends smaller keys left and larger keys right under a duplicate policy.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>BST ordering sends smaller keys left and larger keys right under a duplicate policy.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p><p><strong>Problem coverage:</strong> The source's Binary Search Trees problems (Problems 47–72) are indexed below.</p>",
     "trace": "<strong>Example:</strong> Search follows one root-to-leaf path and costs O(height).<br><br><strong>Dry run and analysis:</strong> Search 7 from root 8: go left to 3 then right. Cost O(height), balanced O(log n), skewed O(n).",
     "code": "static Node searchBst(Node root,int x){Node cur=root;while(cur!=null&&cur.value!=x)cur=x<cur.value?cur.left:cur.right;return cur;}"
   },
@@ -158,7 +158,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Sorted insertion into a plain BST may create a chain.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.13": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>AVL trees keep left/right subtree heights within one; rotations restore the invariant.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>AVL trees keep left/right subtree heights within one; rotations restore the invariant.</p><p><strong>Problem coverage:</strong> The source's AVL and subsequent tree problems (Problems 73–93) are indexed below.</p>",
     "trace": "<strong>Example:</strong> Insert 30,20,10 then right-rotate at 30 to make 20 root.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.14": {
