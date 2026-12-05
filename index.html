@@ -366,10 +366,11 @@ function renderBookCurriculum(){
   $("bookTopicCount").textContent=total;
   $("bookSectionProgress").textContent=studied+" sections studied";
   $("bookChapterProgress").textContent=bookCurriculum.filter(ch=>ch.sections.every(sec=>state.bookProgress.studied[sec[0]])).length+" / "+bookCurriculum.length+" chapters reviewed";
+  const openChapter=root.querySelector(".book-chapter[open]")?.dataset.chapter||"2";
   root.innerHTML="";
   bookCurriculum.forEach(ch=>{
     const done=ch.sections.filter(sec=>state.bookProgress.studied[sec[0]]).length;
-    const details=document.createElement("details");details.className="book-chapter";details.open=ch.number===2;
+    const details=document.createElement("details");details.className="book-chapter";details.dataset.chapter=ch.number;details.open=String(ch.number)===String(openChapter);
     const summary=document.createElement("summary");
     const num=document.createElement("span");num.className="book-chapter-number";num.textContent="CH "+String(ch.number).padStart(2,"0");
     const title=document.createElement("span");title.className="book-chapter-title";title.textContent=ch.title;
@@ -379,7 +380,7 @@ function renderBookCurriculum(){
     const list=document.createElement("div");list.className="book-chapter-sections";
     ch.sections.forEach(sec=>{
       const row=document.createElement("div");row.className="book-section-row";
-      const open=document.createElement("button");open.type="button";open.className="book-section-open";open.innerHTML="<span>"+sec[0]+"</span>"+sec[1];open.onclick=()=>{state.bookProgress.current=sec[0];save();renderActiveBookLesson();$("activeBookLesson").scrollIntoView({behavior:"smooth",block:"start"});};
+      const open=document.createElement("button");open.type="button";open.className="book-section-open";open.innerHTML="<span>"+sec[0]+"</span>"+sec[1];open.onclick=()=>{state.bookProgress.current=sec[0];save();renderActiveBookLesson();const learningTab=document.querySelector('#mainNav button[data-page="learn"]');if(learningTab)learningTab.click();$("activeBookLesson").scrollIntoView({behavior:"smooth",block:"start"});};
       const studiedBtn=document.createElement("button");studiedBtn.type="button";studiedBtn.className="book-section-state"+(state.bookProgress.studied[sec[0]]?" studied":"");studiedBtn.textContent=state.bookProgress.studied[sec[0]]?"STUDIED ✓":"MARK STUDIED";studiedBtn.setAttribute("aria-pressed",String(!!state.bookProgress.studied[sec[0]]));studiedBtn.onclick=()=>{state.bookProgress.studied[sec[0]]=!state.bookProgress.studied[sec[0]];save();renderBookCurriculum();};
       row.append(open,studiedBtn);list.append(row);
     });
