@@ -30,7 +30,7 @@ jobs:
           node-version: 22
 
       - name: Install pinned Vercel CLI
-        run: npm install --global vercel@41.7.2
+        run: npm install --global vercel@47.2.2
 
       - name: Link Vercel project
         run: vercel link --yes --project grand-line-dsa --scope jd-e3be --token "$VERCEL_TOKEN"
