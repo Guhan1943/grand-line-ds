@@ -49,7 +49,9 @@ delete:"Choose an existing index. Following elements will shift left.",
 linearSearch:"Enter a target. The first matching index is returned.",
 binarySearch:"Enter a target in an ascending array. The visualizer never sorts silently."
 };
-let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard";
+let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard",inspectorManual=false;
+const SPEED_KEY="grandLineDSA.visualizer.speed.v1";
+try{const savedSpeed=window.localStorage.getItem(SPEED_KEY);if(["auto","0.5","1","2"].includes(savedSpeed))$("vizSpeed").value=savedSpeed;}catch(error){}
 function stop(){if(timer!==null)window.clearInterval(timer);timer=null;$("vizPlay").textContent="Play";}
 function values(){const raw=$("vizValues").value;if(!raw.trim())return[];return raw.split(",").map(part=>Number(part.trim()));}
 function sorted(list){for(let i=1;i<list.length;i++)if(list[i-1]>list[i])return false;return true;}
@@ -108,6 +110,7 @@ $("vizResult").innerHTML="";$("vizResult").append(wrap);
 }
 function draw(){
 if(!trace)return;const step=trace.steps[cursor],state=window.ArrayExecutionHistory.reconstruct(history,cursor);
+if(!inspectorManual)$("vizInspector").open=detailMode==="detailed"||!["start","complete","empty"].includes(step.eventType);
 renderArray(state,step);$("vizExplanation").textContent=step.explanation;
 $("vizStep").textContent="Step "+(cursor+1)+" of "+trace.steps.length;$("vizEvent").textContent=step.eventType.replace(/-/g," ");
 $("vizProgress").setAttribute("aria-valuemax",String(trace.steps.length));$("vizProgress").setAttribute("aria-valuenow",String(cursor+1));
@@ -122,18 +125,19 @@ timer=window.setInterval(()=>{if(cursor>=trace.steps.length-1){stop();draw();ret
 }
 function build(){
 stop();$("vizError").textContent="";
-try{const next=window.ArrayExecutionEngine.build({values:$("vizValues").value,operation:operation,argument:$("vizArgument").value,value:$("vizValue").value});trace=next;history=window.ArrayExecutionHistory.buildHistory(trace.steps,8);cursor=0;draw();}
+try{const next=window.ArrayExecutionEngine.build({values:$("vizValues").value,operation:operation,argument:$("vizArgument").value,value:$("vizValue").value});trace=next;history=window.ArrayExecutionHistory.buildHistory(trace.steps,8);cursor=0;inspectorManual=false;draw();}
 catch(error){$("vizError").textContent=error.message;updateInputs();}
 }
 root.querySelectorAll("[data-operation]").forEach(button=>button.addEventListener("click",()=>choose(button.dataset.operation)));
-root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();}));
+root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();}));
+$("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
 $("vizValues").addEventListener("input",updateInputs);$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
 $("vizSort").addEventListener("click",()=>{const sortedValues=values().slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
 $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();});
 $("vizPrev").addEventListener("click",()=>{stop();cursor=Math.max(0,cursor-1);draw();});
 $("vizNext").addEventListener("click",()=>{stop();cursor=Math.min(trace.steps.length-1,cursor+1);draw();});
 $("vizPlay").addEventListener("click",()=>{if(timer!==null){stop();return;}play();});
-$("vizSpeed").addEventListener("change",()=>{if(timer!==null){stop();play();}});
+$("vizSpeed").addEventListener("change",()=>{try{window.localStorage.setItem(SPEED_KEY,$("vizSpeed").value);}catch(error){}if(timer!==null){stop();play();}});
 $("vizReplay").addEventListener("click",()=>{stop();cursor=0;draw();play();});
 $("vizAnother").addEventListener("click",()=>{stop();trace=null;history=null;cursor=0;$("vizArray").innerHTML='<p class="viz-empty-state">Build steps to inspect the array.</p>';$("vizArrayLength").textContent="Length: —";$("vizExplanation").textContent="Choose an operation and build steps to begin.";$("vizPseudocode").innerHTML="<li>Build a trace to view synchronized pseudocode.</li>";$("vizInspectorBody").textContent="Variables and counters appear here.";$("vizHistory").innerHTML="";$("vizHistoryCount").textContent="0 steps";$("vizCompletion").hidden=true;$("vizStep").textContent="Step 0 of 0";$("vizEvent").textContent="Waiting for trace";$("vizProgressFill").style.width="0%";["vizPrev","vizNext","vizPlay","vizReset"].forEach(id=>$(id).disabled=true);$("vizProgress").setAttribute("aria-valuemax","0");$("vizProgress").setAttribute("aria-valuenow","0");});
 updateInputs();
