@@ -17,8 +17,12 @@ assert.match(js, /prefers-color-scheme: light/, "first visit must respect OS the
 assert.match(js, /grandLineDSA\.workspace\.theme\.v1/, "theme preference must use its own key");
 assert.match(js, /grandLineDSA\.workspace\.sidebar\.v1/, "sidebar preference must use its own key");
 assert.match(js, /hashchange/, "route changes must respond to browser hash navigation");
+assert.match(js, /pushState/, "workspace navigation must add browser history entries");
+assert.match(js, /popstate/, "browser back/forward must restore workspace destinations");
 assert.match(js, /Escape/, "mobile drawer must close on Escape");
 assert.match(js, /closeDrawer\(\)/, "destination selection must close mobile drawer");
+assert.match(html, /aria-label="Overview" title="Overview"/, "collapsed navigation needs accessible tooltips");
+assert.match(js, /confirm:function/, "shared accessible confirmation dialog primitive missing");
 assert.match(js, /visualizerPage\.append\(visualizer\)/, "visualizer must move without being recreated");
 assert.match(css, /@media\(max-width:900px\)/, "mobile drawer breakpoint missing");
 assert.match(css, /:focus-visible/, "visible keyboard focus styles missing");
