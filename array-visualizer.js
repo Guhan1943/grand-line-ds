@@ -53,8 +53,14 @@ let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode=
 const SPEED_KEY="grandLineDSA.visualizer.speed.v1";
 try{const savedSpeed=window.localStorage.getItem(SPEED_KEY);if(["auto","0.5","1","2"].includes(savedSpeed))$("vizSpeed").value=savedSpeed;}catch(error){}
 function stop(){if(timer!==null)window.clearInterval(timer);timer=null;$("vizPlay").textContent="Play";}
-function values(){const raw=$("vizValues").value;if(!raw.trim())return[];return raw.split(",").map(part=>Number(part.trim()));}
-function sorted(list){for(let i=1;i<list.length;i++)if(list[i-1]>list[i])return false;return true;}
+function values(){
+const raw=$("vizValues").value;if(!raw.trim())return[];
+const parts=raw.split(",");
+if(parts.some(part=>!/^[-+]?\\d+$/.test(part.trim())))return null;
+const parsed=parts.map(part=>Number(part.trim()));
+return parsed.every(Number.isSafeInteger)?parsed:null;
+}
+function sorted(list){if(!Array.isArray(list))return false;for(let i=0;i<list.length;i++){if(!Number.isSafeInteger(list[i]))return false;if(i>0&&list[i-1]>list[i])return false;}return true;}
 function updateInputs(){
 const search=operation==="linearSearch"||operation==="binarySearch",hasValue=operation==="update"||operation==="insert";
 $("vizArgumentField").hidden=operation==="traverse";$("vizValueField").hidden=!hasValue;
@@ -132,7 +138,7 @@ root.querySelectorAll("[data-operation]").forEach(button=>button.addEventListene
 root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();}));
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
 $("vizValues").addEventListener("input",updateInputs);$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
-$("vizSort").addEventListener("click",()=>{const sortedValues=values().slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
+$("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
 $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();});
 $("vizPrev").addEventListener("click",()=>{stop();cursor=Math.max(0,cursor-1);draw();});
 $("vizNext").addEventListener("click",()=>{stop();cursor=Math.min(trace.steps.length-1,cursor+1);draw();});
