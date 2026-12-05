@@ -112,7 +112,7 @@ function hasBalancedJavaDelimiters(source) {
       continue;
     }
     if (state === "string" || state === "char") {
-      if (ch === "\\\\") {
+      if (ch === "\\") {
         i += 1;
       } else if ((state === "string" && ch === '"') || (state === "char" && ch === "'")) {
         state = "code";
