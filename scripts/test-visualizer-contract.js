@@ -33,5 +33,7 @@ assert.ok(engine.includes("Binary search requires ascending order") || engine.in
 assert.ok(!engine.includes(".sort("), "The execution engine must never sort input implicitly.");
 assert.ok(css.includes("@media(max-width:600px)"), "Visualizer must define a narrow-screen layout.");
 assert.ok(css.includes(".viz-operation-card:focus-visible"), "Operation cards need visible keyboard focus.");
+assert.ok(css.includes("var(--workspace-surface-raised)"), "Visualizer surfaces must follow shared theme tokens.");
+assert.ok(css.includes('body[data-theme="light"] .visualizer-error'), "Validation errors need readable light-theme contrast.");
 
 console.log("Array visualizer contract checks passed.");
