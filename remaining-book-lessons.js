@@ -357,7 +357,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Sort chunks to disk and perform multiway merge.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.20": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Problems apply comparison sorts, partitioning, stability, linear-sort assumptions and external sorting.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Problems apply comparison sorts, partitioning, stability, linear-sort assumptions and external sorting.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p><p><strong>Problem coverage:</strong> All 58 source questions are indexed below. Source-answer conflicts in Problems 43 and 54 are visibly flagged.</p>",
     "trace": "<strong>Example:</strong> State key-range, stability and memory assumptions before claiming linear time.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "11.1": {
