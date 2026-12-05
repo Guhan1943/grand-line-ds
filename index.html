@@ -343,21 +343,60 @@ function renderActiveBookLesson(){
   $("activeBookLessonTitle").textContent=code+" · "+item.section[1];
   const body=$("activeBookLessonBody"),codeEl=$("activeBookLessonCode"),trace=$("activeBookLessonTrace");
   codeEl.hidden=true;trace.hidden=true;
-  if(code==="2.1"){
-    body.innerHTML="<p>This chapter introduces <strong>recursion</strong> and <strong>backtracking</strong> as techniques that appear again in later data-structure and algorithm topics.</p><p>We will first understand how a method solves a problem by calling itself with a smaller input. Then we will study how backtracking explores choices and reverses a choice when that path cannot produce a valid answer.</p><p><strong>Learning order:</strong> recursive definition → base and recursive cases → call-stack visualization → recursion versus iteration → recursive examples → backtracking and pruning.</p>";
-  }else if(code==="2.2"||code==="2.4"){
-    body.innerHTML="<p><strong>Intuition:</strong> recursion solves a problem by reducing it to a smaller instance of the same problem. Every recursive method needs a <strong>base case</strong> that stops further calls and a <strong>recursive case</strong> that moves toward that base case.</p><p>In this Java example, <code>n</code> is the current value. The base case returns when <code>n</code> becomes zero. Otherwise, the method prints the current value and calls itself with <code>n - 1</code>.</p><p>Removing the base case would cause calls to continue until the Java call stack is exhausted. Failing to reduce <code>n</code> toward zero causes the same problem.</p>";
-    codeEl.textContent="static void printDown(int n) {\n    if (n == 0) {          // Base case: stop when the value reaches zero.\n        return;\n    }\n\n    System.out.println(n); // Process the current value before the recursive call.\n    printDown(n - 1);      // Recursive case: solve the smaller problem.\n}";codeEl.hidden=false;
-    trace.innerHTML="<strong>Dry run: printDown(3)</strong><br>Call 3 → print 3 → call 2<br>Call 2 → print 2 → call 1<br>Call 1 → print 1 → call 0<br>Call 0 → base case returns<br>Then the pending calls return in reverse order. Output: 3, 2, 1.";
-    trace.hidden=false;
-  }else if(code==="2.3"){
-    body.innerHTML="<p>Recursion is useful when a problem is naturally described as smaller versions of itself. The book highlights sorting, searching and traversal as examples. In Java, recursion is often clear for tree traversal and divide-and-conquer algorithms, but each call adds stack-frame overhead.</p><p>We will compare recursive and iterative versions and decide based on clarity, stack usage and constraints.</p>";
-  }else if(code==="2.5"){
-    body.innerHTML="<p>Each recursive call has its own method frame: its parameters and local variables remain available until that call returns. Calls build up on the call stack; after the base case returns, frames are removed in last-in, first-out order.</p><p>We will draw the call chain and the return chain separately, then trace factorial and print-order examples.</p>";
-  }else if(code==="2.6"||code==="2.7"){
-    body.innerHTML="<p>Recursion and iteration can solve many of the same problems. Iteration usually avoids the extra call-stack space, while recursion can express self-similar problems more directly. The right choice depends on the structure of the problem and the input limits.</p><p>For Java, we will also consider stack overflow risk and when an explicit <code>Deque</code> can replace recursive calls.</p>";
+  const lessons={
+    "2.1":{
+      html:"<p>This chapter introduces <strong>recursion</strong>, which appears throughout later topics, and its related technique, <strong>backtracking</strong>.</p><p>We will first study how a method solves a problem by calling itself on a smaller problem. Then we will see how a search can explore choices and return to an earlier decision when a choice cannot lead to a solution.</p><p><strong>Chapter path:</strong> recursion definition → motivation → function structure → memory visualization → recursion versus iteration → examples → recursive problems → backtracking → backtracking examples and problems.</p>"
+    },
+    "2.2":{
+      html:"<p><strong>Definition:</strong> a method is recursive when it calls itself. It solves a problem by calling a copy of itself to work on a smaller problem.</p><p>The smaller inputs must move toward a stopping condition called the <strong>base case</strong>. Without progress toward a base case, calls may continue until Java throws <code>StackOverflowError</code>.</p><p>Example: printing n down to 1. Each call handles the current n and delegates n − 1 to the next call.</p>",
+      code:"static void printDown(int n) {\n    if (n == 0) {\n        return; // Base case: no smaller work remains.\n    }\n\n    System.out.println(n);\n    printDown(n - 1); // Recursive step: smaller input.\n}",
+      trace:"<strong>Dry run: printDown(3)</strong><br>printDown(3): print 3, call printDown(2)<br>printDown(2): print 2, call printDown(1)<br>printDown(1): print 1, call printDown(0)<br>printDown(0): base case returns<br>Output: 3, 2, 1. Calls then finish in reverse order."
+    },
+    "2.3":{
+      html:"<p>The book motivates recursion because it can make code shorter and easier to express when a task consists of similar subtasks. Sorting, searching and traversal are examples.</p><p>Think about a tree: visiting a node and then processing its child subtrees repeats the same task on smaller structures. Recursion expresses that shape directly.</p><p>However, recursive calls have stack-frame overhead. We will choose recursion when it clarifies the structure, not merely because it is possible.</p>"
+    },
+    "2.4":{
+      html:"<p>Every recursive method has two logical parts:</p><ul><li><strong>Base case:</strong> a case that can be answered without another recursive call.</li><li><strong>Recursive case:</strong> reduces the original problem and calls the method again.</li></ul><p>Factorial follows the definition n! = n × (n − 1)! with 0! = 1. The input must be non-negative.</p>",
+      code:"static long factorial(int n) {\n    if (n < 0) {\n        throw new IllegalArgumentException(\"n must be non-negative\");\n    }\n    if (n <= 1) {\n        return 1; // Base case: 0! and 1! are 1.\n    }\n    return n * factorial(n - 1); // Smaller factorial.\n}",
+      trace:"<strong>Dry run: factorial(4)</strong><br>factorial(4) = 4 × factorial(3)<br>factorial(3) = 3 × factorial(2)<br>factorial(2) = 2 × factorial(1)<br>factorial(1) = 1<br>Return: 2 × 1 = 2 → 3 × 2 = 6 → 4 × 6 = 24."
+    },
+    "2.5":{
+      html:"<p>Each active recursive call has its own stack frame containing its parameters and local variables. A new frame is placed on the call stack for each call. When a call returns, its frame is removed.</p><pre>CALLING (stack grows)       RETURNING\nfactorial(4)                factorial(1) = 1\n  factorial(3)                factorial(2) = 2 × 1\n    factorial(2)              factorial(3) = 3 × 2\n      factorial(1)            factorial(4) = 4 × 6\n</pre><p>This is last-in, first-out behavior. Deep recursion consumes stack space proportional to the maximum call depth.</p>"
+    },
+    "2.6":{
+      html:"<p>The book compares recursion and iteration. Recursion stops at a base case and uses a stack frame per active call. Iteration repeats while a condition remains true and does not create a new method frame per iteration.</p><p>Recursive code can mirror the problem naturally, but function-call overhead and stack limits matter. Iterative code is often more memory-efficient for simple repetition. Some iterative solutions need an explicit stack to simulate recursive behavior.</p><p>In Java, an explicit <code>Deque</code> is commonly used when we want stack behavior without relying on the call stack.</p>",
+      code:"static long factorialIterative(int n) {\n    long result = 1;\n    for (int value = 2; value <= n; value++) {\n        result *= value;\n    }\n    return result;\n}"
+    },
+    "2.7":{
+      html:"<p>Key rules from the book:</p><ul><li>Recursive algorithms have recursive cases and base cases.</li><li>Every recursive path must eventually reach a base case.</li><li>Iterative solutions are generally more efficient because recursive calls have overhead.</li><li>A recursive algorithm can be simulated with an explicit stack.</li><li>Some problems are naturally expressed recursively; others are not.</li></ul><p>Interview habit: identify the base case, prove that every recursive call makes progress, and calculate maximum call depth.</p>"
+    },
+    "2.8":{
+      html:"<p>The book lists recurring uses of recursion that we will revisit in later chapters:</p><ul><li>Fibonacci series and factorial</li><li>Merge sort and quick sort</li><li>Binary search</li><li>Tree traversals: inorder, preorder and postorder</li><li>Graph traversals: DFS and BFS-related techniques</li><li>Dynamic programming examples</li><li>Divide and conquer algorithms</li><li>Towers of Hanoi</li><li>Backtracking algorithms</li></ul><p>These are not isolated tricks. They reuse the same base-case, smaller-subproblem and return-value reasoning.</p>"
+    },
+    "2.9":{
+      html:"<p>The book's recursion problem set includes <strong>Towers of Hanoi</strong> and checking whether an array is sorted using recursion.</p><p><strong>Towers of Hanoi rules:</strong> move one disk at a time; only move the top disk of a rod; never place a larger disk on a smaller disk. To move n disks, move n − 1 to the auxiliary rod, move the largest disk to the destination, then move n − 1 onto it.</p>",
+      code:"static void hanoi(int n, char from, char auxiliary, char to) {\n    if (n == 0) return;\n    hanoi(n - 1, from, to, auxiliary);\n    System.out.println(\"Move disk \" + n + \" from \" + from + \" to \" + to);\n    hanoi(n - 1, auxiliary, from, to);\n}",
+      trace:"<strong>Complexity:</strong> T(n) = 2T(n − 1) + O(1), so the number of moves is 2ⁿ − 1 and time is Θ(2ⁿ). Maximum recursion depth is n, so auxiliary call-stack space is O(n)."
+    },
+    "2.10":{
+      html:"<p><strong>Backtracking</strong> is a refined form of brute-force search. We choose one option, explore the resulting state, and undo the choice when it cannot lead to a valid solution. Then we try another option.</p><p>It can be visualized as a search tree: each node is a partial decision, each edge is a choice, and a leaf is a completed or failed candidate. <strong>Pruning</strong> means stopping exploration as soon as a partial choice is known to be invalid or unpromising.</p><p>Backtracking does not guarantee polynomial time. Its benefit is avoiding branches that cannot produce a solution.</p>"
+    },
+    "2.11":{
+      html:"<p>The book names these backtracking applications:</p><ul><li>Generating binary strings</li><li>Generating k-ary strings</li><li>N-Queens</li><li>Knapsack</li><li>Generalized strings</li><li>Hamiltonian cycles</li><li>Graph coloring</li></ul><p>We will model each as: choose → check constraints → recurse → undo choice. The constraint check is what allows invalid partial paths to be pruned.</p>"
+    },
+    "2.12":{
+      html:"<p>The book's problem set begins with generating all n-bit binary strings and all length-n strings drawn from 0 to k − 1. It also includes finding the largest connected region of 1s in a matrix, where cells are connected horizontally, vertically or diagonally.</p><p>These problems demonstrate two patterns: enumerate all valid choices, and explore connected neighbors while marking visited cells so the same cell is not counted repeatedly.</p>",
+      code:"static void generateBinary(int index, int n, char[] current) {\n    if (index == n) {\n        System.out.println(new String(current));\n        return;\n    }\n\n    current[index] = '0';\n    generateBinary(index + 1, n, current);\n    current[index] = '1';\n    generateBinary(index + 1, n, current);\n}",
+      trace:"<strong>For n = 2:</strong><br>Choose 0 → choose 0 → 00<br>Backtrack → choose 1 → 01<br>Backtrack to first position → choose 1 → 10, then 11<br>There are 2ⁿ outputs. Time is Θ(n · 2ⁿ) when printing each length-n string; recursion depth is O(n)."
+    }
+  };
+  const lesson=lessons[code];
+  if(lesson){
+    body.innerHTML=lesson.html;
+    if(lesson.code){codeEl.textContent=lesson.code;codeEl.hidden=false;}
+    if(lesson.trace){trace.innerHTML=lesson.trace;trace.hidden=false;}
   }else{
-    body.innerHTML="<p>This section is included in the book-aligned checklist. Its full lesson will be developed from the book’s explanation and examples, with Java code, diagrams, a step-by-step dry run, practice questions and complexity analysis before it is treated as complete.</p><p><strong>Section source:</strong> "+item.chapter.title+" · "+code+" "+item.section[1]+".</p>";
+    body.innerHTML="<p>This section is in the book-aligned checklist. Its full lesson will be written from the source section, with Java examples, diagrams, a dry run, complexity analysis and practice before it is treated as complete.</p><p><strong>Section source:</strong> "+item.chapter.title+" · "+code+" "+item.section[1]+".</p>";
   }
 }
 function renderBookCurriculum(){
