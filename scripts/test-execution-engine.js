@@ -10,6 +10,7 @@ const traversal = run({ values: "4,8,12", operation: "traverse" });
 assert.deepEqual(traversal.finalState, [4, 8, 12]);
 assert.equal(traversal.steps.filter(step => step.eventType === "visit").length, 3);
 assert.equal(traversal.counters.operations, 3);
+assert.equal(traversal.steps.filter(step => step.eventType === "loop-condition").length, 4);
 
 const access = run({ values: [9, 2], operation: "access", argument: 1 });
 assert.deepEqual(access.result, { index: 1, value: 2 });
@@ -21,6 +22,7 @@ assert.equal(update.steps.find(step => step.eventType === "assign").pseudocodeLi
 const linear = run({ values: [5, 3, 5, 8], operation: "linearSearch", argument: 5 });
 assert.deepEqual(linear.result, { index: 0, found: true });
 assert.equal(linear.steps.filter(step => step.eventType === "compare").length, 1);
+assert.equal(linear.steps.filter(step => step.eventType === "loop-condition").length, 1);
 const linearMiss = run({ values: [5, 3], operation: "linearSearch", argument: 9 });
 assert.equal(linearMiss.result.index, -1);
 assert.equal(linearMiss.steps.at(-2).eventType, "not-found");
@@ -36,6 +38,7 @@ assert.deepEqual(run({ values: "", operation: "binarySearch", argument: 2 }).fin
 const insertMiddle = run({ values: [10, 20, 30], operation: "insert", argument: 1, value: 15 });
 assert.deepEqual(insertMiddle.finalState, [10, 15, 20, 30]);
 assert.equal(insertMiddle.steps.filter(step => step.eventType === "shift-right").length, 2);
+assert.equal(insertMiddle.steps.filter(step => step.eventType === "loop-condition").length, 3);
 const insertEnd = run({ values: [10], operation: "insert", argument: 1, value: 20 });
 assert.deepEqual(insertEnd.finalState, [10, 20]);
 const insertEmpty = run({ values: "", operation: "insert", argument: 0, value: 6 });
@@ -44,6 +47,7 @@ assert.deepEqual(insertEmpty.finalState, [6]);
 const deleteMiddle = run({ values: [10, 20, 30, 40], operation: "delete", argument: 1 });
 assert.deepEqual(deleteMiddle.finalState, [10, 30, 40]);
 assert.equal(deleteMiddle.steps.filter(step => step.eventType === "shift-left").length, 2);
+assert.equal(deleteMiddle.steps.filter(step => step.eventType === "loop-condition").length, 3);
 assert.equal(deleteMiddle.result.removed, 20);
 const deleteLast = run({ values: [10, 20], operation: "delete", argument: 1 });
 assert.deepEqual(deleteLast.finalState, [10]);
