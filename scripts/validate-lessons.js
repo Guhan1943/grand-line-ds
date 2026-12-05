@@ -75,7 +75,7 @@ if (!errors.length) {
   const curriculumKeys = new Set(expected);
   for (const [id, html] of Object.entries(problemSets)) {
     check(typeof html === "string" && html.trim(), `Problem catalog ${id} must be a non-empty HTML string`);
-    check(/<li\\b/i.test(html), `Problem catalog ${id} has no list entries`);
+    check(/<li\b/i.test(html), `Problem catalog ${id} has no list entries`);
   }
 
   for (const [id, code] of Object.entries(problemCode)) {
