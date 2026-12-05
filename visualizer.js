@@ -8,6 +8,7 @@ root.innerHTML = `
     <div class="visualizer-field"><label for="vizValues">Array values (comma-separated)</label><input id="vizValues" value="12, 7, 19, 4, 15" maxlength="160"></div>
     <div class="visualizer-field"><label for="vizOperation">Operation</label><select id="vizOperation"><option value="traverse">Traverse</option><option value="access">Access by index</option><option value="update">Update value</option><option value="search">Linear search</option><option value="insert">Insert at index</option><option value="delete">Delete at index</option></select></div>
     <div class="visualizer-field"><label for="vizArgument" id="vizArgumentLabel">Target / index</label><input id="vizArgument" type="number" value="2"></div>
+    <div class="visualizer-field" id="vizValueField" hidden><label for="vizValue">New value</label><input id="vizValue" type="number" value="99"></div>
     <button type="button" class="subtle-button" id="vizBuild">Build steps</button>
   </div>
   <div class="visualizer-error" id="vizError" role="alert"></div>
@@ -25,7 +26,7 @@ const complexity = {
  search:["O(n)","O(1)"], insert:["O(n)","O(n)"], delete:["O(n)","O(n)"]
 };
 const labels = {traverse:"Index",access:"Index",update:"Index",search:"Value",insert:"Index",delete:"Index"};
-$("vizOperation").addEventListener("change",()=>{$("vizArgumentLabel").textContent=labels[$("vizOperation").value];});
+$("vizOperation").addEventListener("change",()=>{const op=$("vizOperation").value;$("vizArgumentLabel").textContent=labels[op];$("vizValueField").hidden=op!=="update"&&op!=="insert";});
 function stop(){if(playTimer!==null){clearInterval(playTimer);playTimer=null;} $("vizPlay").textContent="Play";}
 function draw(){
  const step=steps[cursor];
@@ -56,8 +57,8 @@ function build(){
   const max=op==="insert"?array.length:array.length-1;
   if(arg<0||arg>max){$("vizError").textContent="Index must be between 0 and "+max+" for this operation.";steps=[];draw();return;}
   if(op==="access")add(array,arg,"Access index "+arg+". Array access reads this position directly.");
-  if(op==="update"){add(array,arg,"Locate index "+arg+". Replace "+array[arg]+" with the supplied new value.");const replacement=Number(prompt("New integer value:"));if(!Number.isInteger(replacement)){steps=[];$("vizError").textContent="Update cancelled or invalid.";draw();return;}array[arg]=replacement;add(array,arg,"Updated index "+arg+". The array now stores "+replacement+" at this position.");}
-  if(op==="insert"){const value=Number(prompt("Integer value to insert:"));if(!Number.isInteger(value)){steps=[];$("vizError").textContent="Insert cancelled or invalid.";draw();return;}for(let i=array.length-1;i>=arg;i--)add(array,i,"Shift value "+array[i]+" one position right to make room.");array.splice(arg,0,value);add(array,arg,"Insert "+value+" at index "+arg+". Elements at and after this index move right.");}
+  if(op==="update"){add(array,arg,"Locate index "+arg+". Replace "+array[arg]+" with the supplied new value.");const replacement=Number($("vizValue").value);if(!Number.isInteger(replacement)){$("vizError").textContent="Enter a valid integer in New value.";steps=[];draw();return;}array[arg]=replacement;add(array,arg,"Updated index "+arg+". The array now stores "+replacement+" at this position.");}
+  if(op==="insert"){const value=Number($("vizValue").value);if(!Number.isInteger(value)){$("vizError").textContent="Enter a valid integer in New value.";steps=[];draw();return;}for(let i=array.length-1;i>=arg;i--)add(array,i,"Shift value "+array[i]+" one position right to make room.");array.splice(arg,0,value);add(array,arg,"Insert "+value+" at index "+arg+". Elements at and after this index move right.");}
   if(op==="delete"){add(array,arg,"Select index "+arg+" (value "+array[arg]+") for deletion.");array.splice(arg,1);add(array,Math.min(arg,array.length-1),"Delete the selected value. Remaining elements shift left.");}
  }
  if(op==="search"){let found=false;array.forEach((v,i)=>{if(!found){add(array,i,"Compare "+v+" with target "+arg+".");if(v===arg){found=true;add(array,i,"Target found at index "+i+".");}}});if(!found)add(array,-1,"Target "+arg+" was not found after checking every element.");}
