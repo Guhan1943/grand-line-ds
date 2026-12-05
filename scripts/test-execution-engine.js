@@ -35,6 +35,10 @@ const binaryMiss = run({ values: [1, 3, 5], operation: "binarySearch", argument:
 assert.equal(binaryMiss.result.found, false);
 assert.throws(() => run({ values: [3, 1, 2], operation: "binarySearch", argument: 2 }), /ascending order/);
 assert.deepEqual(run({ values: "", operation: "binarySearch", argument: 2 }).finalState, []);
+const duplicateBinary = run({ values: [2, 2, 2, 2], operation: "binarySearch", argument: 2 });
+assert.equal(duplicateBinary.result.found, true);
+const singleBinary = run({ values: [42], operation: "binarySearch", argument: 42 });
+assert.deepEqual(singleBinary.result, { index: 0, found: true });
 
 const insertMiddle = run({ values: [10, 20, 30], operation: "insert", argument: 1, value: 15 });
 assert.deepEqual(insertMiddle.finalState, [10, 15, 20, 30]);
@@ -57,7 +61,11 @@ assert.throws(() => run({ values: "1,,2", operation: "traverse" }), /empty value
 assert.throws(() => run({ values: "1,2", operation: "access", argument: 2 }), /Index must be/);
 assert.throws(() => run({ values: "1,2", operation: "update", argument: 0, value: "x" }), /New value/);
 assert.throws(() => run({ values: "1,2", operation: "insert", argument: 3, value: 4 }), /Index must be/);
-assert.throws(() => run({ values: Array.from({ length: 20 }, (_, i) => i), operation: "insert", argument: 0, value: 99 }), /exceed/);
+const maximumArray = Array.from({ length: 20 }, (_, i) => i);
+assert.throws(() => run({ values: maximumArray, operation: "insert", argument: 0, value: 99 }), /exceed/);
+const maximumTraversal = run({ values: maximumArray, operation: "traverse" });
+assert.equal(maximumTraversal.finalState.length, 20);
+assert.equal(maximumTraversal.steps.filter(step => step.eventType === "visit").length, 20);
 assert.throws(() => run({ values: "1,2", operation: "linearSearch" }), /target/);
 
 const traces = [
