@@ -152,9 +152,13 @@
 
     if (operation === "traverse") {
       if (!state.length) emit("empty", null, { index: null }, 0, "There are no elements to visit.", 0, 0);
-      for (let i = 0; i < state.length; i++) {
+      let i = 0;
+      while (i < state.length) {
+        emit("loop-condition", null, { index: i, length: state.length, continues: true }, 0, "Check whether index " + i + " is below length " + state.length + ".", 0, 1);
         emit("visit", null, { index: i, value: state[i] }, 1, "Visit index " + i + " and read value " + state[i] + ".", 1, 0);
+        i++;
       }
+      emit("loop-condition", null, { index: i, length: state.length, continues: false }, 0, "Index " + i + " is no longer below the array length. Traversal stops.", 0, 1);
       result = { visited: state.length };
     } else if (operation === "access") {
       const found = state[config.argument];
@@ -169,7 +173,9 @@
       result = { index: config.argument, oldValue: oldValue, value: config.value };
     } else if (operation === "linearSearch") {
       let foundIndex = -1;
-      for (let i = 0; i < state.length; i++) {
+      let i = 0;
+      while (i < state.length) {
+        emit("loop-condition", null, { index: i, length: state.length, continues: true }, 0, "Check whether index " + i + " is below length " + state.length + ".", 0, 1);
         const current = state[i];
         const match = current === config.argument;
         emit("compare", null, { index: i, value: current, target: config.argument, matched: match }, 1,
@@ -179,8 +185,12 @@
           emit("match", null, { index: i, value: current, target: config.argument }, 2, "The target matches at index " + i + ". Stop searching.", 0, 0);
           break;
         }
+        i++;
       }
-      if (foundIndex < 0) emit("not-found", null, { target: config.argument }, 5, "The target was not found after checking every element.", 0, 0);
+      if (foundIndex < 0) {
+        emit("loop-condition", null, { index: i, length: state.length, continues: false }, 0, "Index " + i + " reached the array length. Stop searching.", 0, 1);
+        emit("not-found", null, { target: config.argument }, 5, "The target was not found after checking every element.", 0, 0);
+      }
       result = { index: foundIndex, found: foundIndex >= 0 };
     } else if (operation === "binarySearch") {
       let low = 0;
@@ -215,12 +225,16 @@
       result = { index: foundIndex, found: foundIndex >= 0 };
     } else if (operation === "insert") {
       const index = config.argument;
-      for (let i = state.length - 1; i >= index; i--) {
+      let i = state.length - 1;
+      while (i >= index) {
+        emit("loop-condition", null, { index: i, targetIndex: index, continues: true }, 0, "Check whether index " + i + " is at or after insertion index " + index + ".", 0, 1);
         const next = clone(state);
         next[i + 1] = next[i];
         emit("shift-right", next, { from: i, to: i + 1, value: state[i], index: index }, 1,
           "Copy value " + state[i] + " from index " + i + " to index " + (i + 1) + ".", 1, 0);
+        i--;
       }
+      emit("loop-condition", null, { index: i, targetIndex: index, continues: false }, 0, "Index " + i + " is before the insertion index. Shifting stops.", 0, 1);
       const next = clone(state);
       next[index] = config.value;
       if (index === next.length) next.push(config.value);
@@ -231,12 +245,16 @@
       const index = config.argument;
       const removed = state[index];
       emit("select-delete", null, { index: index, value: removed }, 0, "Select value " + removed + " at index " + index + " for removal.", 0, 0);
-      for (let i = index; i < state.length - 1; i++) {
+      let i = index;
+      while (i < state.length - 1) {
+        emit("loop-condition", null, { index: i, length: state.length, continues: true }, 0, "Check whether index " + i + " is before the final occupied slot.", 0, 1);
         const next = clone(state);
         next[i] = next[i + 1];
         emit("shift-left", next, { from: i + 1, to: i, value: state[i + 1] }, 1,
           "Copy value " + state[i + 1] + " from index " + (i + 1) + " to index " + i + ".", 1, 0);
+        i++;
       }
+      emit("loop-condition", null, { index: i, length: state.length, continues: false }, 0, "Index " + i + " reached the final slot. Shifting stops.", 0, 1);
       const next = clone(state);
       next.pop();
       emit("remove-last", next, { index: next.length, removed: removed }, 3,
