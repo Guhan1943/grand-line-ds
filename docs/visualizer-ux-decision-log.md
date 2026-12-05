@@ -91,6 +91,12 @@ Full result preview: title, category, description, relevant metadata (difficulty
 
 Profile menu: account information; learning statistics, streak, achievements; profile editing; backup/export; import; account management; Settings shortcut. Detailed statistics remain in Progress; profile menu provides summary and shortcuts.
 
+### Settings organization
+
+- Hybrid responsive layout: category sidebar on desktop and a compact category selector on mobile.
+- Categories: Appearance, Playback, Accessibility, Notifications, Profile, and Data & Privacy.
+- Each category has a focused settings view; changing categories does not discard unsaved edits.
+
 - Account creation optional; workspace works without sign-in.
 - Create local learner profile in browser automatically. Local progress and experiments work without account.
 - Cloud synchronization deferred. Future local-to-cloud migration requires explicit consent.
@@ -270,6 +276,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Full profile menu and optional local-first account model.
 - [x] Automatic local profile creation with optional personalization.
 - [x] Default display name is “Learner”, editable later without a setup form.
+- [x] Settings use a desktop category sidebar and mobile category selector, with six focused categories.
 - [x] Local profile deletion permanently removes profile data, progress, and experiments after confirmation.
 - [x] Offer optional backup export in the deletion flow before permanent deletion.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
@@ -285,7 +292,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 ### Remaining specification work
 
 - [x] Decide avatar behavior: initials by default, preset avatar selection, and optional custom image upload.
-- [ ] Define any remaining profile/account details.
+- [~] Define any remaining profile/account details.
 - [ ] Review full specification for conflicts and missing requirements.
 - [ ] Convert requirements into agent prompts grouped by implementation phase.
 - [ ] Add acceptance criteria and verification steps to each prompt.
