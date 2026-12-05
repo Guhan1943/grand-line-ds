@@ -85,7 +85,7 @@ Full result preview: title, category, description, relevant metadata (difficulty
 - Notifications never interrupt visualization playback.
 - Hybrid delivery: important events can show brief dismissible toasts; every notification remains in history. Toasts auto-dismiss unless critical, never cover playback controls or important visualization content. Critical errors/save failures remain visible until addressed. Dismissing toast does not remove history entry.
 - Category-based preferences independently control non-critical save, experiment, challenge-completion, and progress notifications.
-- Critical errors and save failures cannot be disabled.
+- Critical errors and save failures cannot be disabled. Unresolved critical notifications cannot be cleared from the center until addressed; resolved items can be dismissed or cleared.
 
 ## 5. Account and local learner profile
 
@@ -95,8 +95,7 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 
 - Hybrid responsive layout: category sidebar on desktop and a compact category selector on mobile.
 - Categories: Appearance, Playback, Accessibility, Notifications, Profile, and Data & Privacy.
-- Each category has a focused settings view; changing categories does not discard unsaved edits.
-- Settings save automatically when changed; show a brief saved/saving/error status where useful. Do not require a separate Save button.
+- Each category has a focused settings view. Settings save automatically when changed; show a brief saving/saved/error status where useful. Do not require a separate Save button. If a save is still pending, preserve the edit while navigating between categories.
 - Provide a Restore Defaults action for settings, with a preview or clear explanation of what will reset and explicit confirmation. Restoring settings must not delete progress or experiments.
 
 - Account creation optional; workspace works without sign-in.
@@ -182,9 +181,9 @@ Show intermediate states, not just initial/final:
 - localStorage initially; cloud sync deferred.
 - Opening visualizer does not count as complete; completing operation counts as explored; correct challenge updates mastery; repeated playback does not inflate progress; lesson status updates immediately.
 - Manual progress export/import. Export learning records/preferences and optionally active experiment.
-- Import validates format/version, previews changes, asks before overwrite, and merges by default.
-- Merge learning records preserving strongest valid mastery; deduplicate attempts; merge preferences and experiments separately.
-- Never export credentials or unrelated browser data.
+- Import validates file type, schema version, and content before changing data; preview the proposed changes and merge by default. Ask before any overwrite. Reject malformed or unsupported files without partially applying them.
+- Merge learning records preserving strongest valid mastery; deduplicate attempts; merge preferences and experiments separately. Resolve duplicate experiment/template names with the documented auto-rename behavior; do not silently replace local items.
+- Never export credentials or unrelated browser data. Export files include a schema version and are portable JSON; users can choose whether to include the active experiment.
 - Progress reset requires preview and confirmation. Show statuses, attempts/hints, aggregate progress, recent activity to be deleted. Offer backup export. Keep workspace preferences unless explicitly selected. Distinguish progress reset from active experiment reset.
 
 ### Lesson context and session restore
@@ -222,8 +221,8 @@ Show intermediate states, not just initial/final:
 - Unexpected browser closure restores last active experiment paused, never autoplay.
 - Hybrid experiment navigation: active experiment prominent; saved experiments in collapsible sidebar/compact switcher; group by state; show structure, operation, status.
 - Autosave meaningful changes, not every animation frame; debounce input edits; save playback paused.
-- Show Saving/Saved/Save failed. On failure retain in-memory state and notify.
-- Limit: 20 saved experiments, active separate. Warn at limit; learner archives/deletes before creating more; never auto-delete.
+- Show Saving/Saved/Save failed. On failure retain in-memory state, notify, and provide Retry. Warn before navigation/closure if unsaved changes are at risk; never imply failed data was saved.
+- Limit: 20 saved experiments total, including archived experiments; active experiment is separate. Warn at limit; learner archives/deletes before creating more; never auto-delete.
 - Automatic descriptive name from structure, operation, creation date; allow rename.
 - Duplicate experiment names allowed with disambiguation; never overwrite.
 
@@ -262,6 +261,15 @@ Show intermediate states, not just initial/final:
 Automated: algorithm correctness, step transitions, playback, persistence, import/export.  
 Manual: desktop/mobile, interactions, themes, lesson integration, accessibility, regression against existing app.
 
+### Specification review and ambiguity resolutions
+
+- Settings autosave means category navigation should not create unsaved edits; preserve edits only while a write is pending or has failed.
+- The 20-experiment quota applies to all saved experiments, including archived ones; the active experiment is outside that quota.
+- Critical notifications remain until resolved; ordinary notification history can be cleared according to category preferences.
+- Failed autosaves must remain visible and recoverable; never silently discard unsaved in-memory work.
+- Import is validate-then-apply: invalid files cause no partial updates. Merge is the default; overwrites require explicit confirmation.
+- Initial release is local-only: no authentication controls or cloud-sync claims before those services exist. Profile and learning-data deletion is a separate, explicit destructive action.
+
 ## 9. Build checklist
 
 ### Confirmed specification decisions
@@ -284,6 +292,9 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Default display name is “Learner”, editable later without a setup form.
 - [x] Settings use a desktop category sidebar and mobile category selector, with six focused categories.
 - [x] Settings autosave on change; restoring defaults is explicit and separate from learning-data deletion.
+- [x] Resolve settings autosave/navigation behavior and critical notification clearing.
+- [x] Define experiment quota to include archived saved experiments.
+- [x] Define strict validate-then-apply import behavior and duplicate handling.
 - [x] Local profile deletion permanently removes profile data, progress, and experiments after confirmation.
 - [x] Offer optional backup export in the deletion flow before permanent deletion.
 - [x] Define local profile display-name validation, custom-avatar upload constraints, and initial-release account-management scope.
@@ -301,7 +312,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 
 - [x] Decide avatar behavior: initials by default, preset avatar selection, and optional custom image upload.
 - [x] Define remaining profile/account details: local-only profile, display-name validation, avatar upload limits/storage, and no authentication controls before authentication exists.
-- [ ] Review full specification for conflicts and missing requirements.
+- [x] Review full specification for conflicts and missing requirements; resolve identified ambiguities.
 - [ ] Convert requirements into agent prompts grouped by implementation phase.
 - [ ] Add acceptance criteria and verification steps to each prompt.
 - [ ] Review and approve prompts.
