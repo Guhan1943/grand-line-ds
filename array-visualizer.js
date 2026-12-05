@@ -18,7 +18,7 @@ root.innerHTML=[
 '<label class="viz-input-field viz-array-input">Array values <span>Comma-separated integers · up to 20 · blank means empty</span><input id="vizValues" value="12, 7, 19, 4, 15" maxlength="160"></label>',
 '<label class="viz-input-field" id="vizArgumentField"><span id="vizArgumentLabel">Index</span><input id="vizArgument" type="number" step="1" value="2"></label>',
 '<label class="viz-input-field" id="vizValueField" hidden><span id="vizValueLabel">New value</span><input id="vizValue" type="number" step="1" value="99"></label></div>',
-'<div class="viz-input-actions"><button type="button" class="subtle-button" id="vizRestore">Restore example</button><button type="button" class="subtle-button" id="vizSort" hidden>Sort values explicitly</button><button type="button" class="workspace-action workspace-action-primary" id="vizBuild">Build steps</button></div>',
+'<div class="viz-input-actions"><label class="viz-example-preset">Example<select id="vizExamplePreset"><option value="default">Operation example</option><option value="duplicates">Duplicates</option><option value="sorted">Sorted</option><option value="single">Single element</option><option value="empty">Empty array</option></select></label><button type="button" class="subtle-button" id="vizRestore">Restore example</button><button type="button" class="subtle-button" id="vizSort" hidden>Sort values explicitly</button><button type="button" class="workspace-action workspace-action-primary" id="vizBuild">Build steps</button></div>',
 '<p class="viz-inline-note" id="vizInputNote">Traversal reads each value from left to right.</p><div class="visualizer-error" id="vizError" role="alert" aria-live="polite"></div></section>',
 '<section class="viz-execution" aria-label="Execution playback"><div class="viz-execution-heading"><div><div class="eyebrow">Execution trace</div><h3 id="vizOperationTitle">Traverse</h3></div><div class="viz-granularity" role="group" aria-label="Inspector detail"><button type="button" data-detail="standard" aria-pressed="true">Standard</button><button type="button" data-detail="detailed" aria-pressed="false">Detailed</button></div></div>',
 '<div class="viz-canvas-wrap"><div class="viz-canvas-label"><span>Array state</span><span id="vizArrayLength">Length: —</span></div><div class="visualizer-array" id="vizArray" aria-live="polite"><p class="viz-empty-state">Build steps to inspect the array.</p></div></div>',
@@ -72,8 +72,19 @@ const unsorted=operation==="binarySearch"&&!sorted(values());
 $("vizSort").hidden=!unsorted;
 $("vizInputNote").textContent=unsorted?"Binary search requires ascending order. Sort explicitly or edit the input; Build Steps will not reorder it.":descriptions[operation];
 }
-function choose(next){stop();operation=next;const item=examples[next];$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";updateInputs();}
-function restore(){const item=examples[operation];$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";updateInputs();}
+function choose(next){stop();operation=next;$("vizExamplePreset").value="default";const item=examples[next];$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";updateInputs();}
+function applyPreset(preset){
+const search=operation==="linearSearch"||operation==="binarySearch";
+const samples={duplicates:"5, 2, 5, 5, 9",sorted:"1, 3, 5, 7, 9",single:"42",empty:""};
+if(preset==="default"){restore();return;}
+$("vizValues").value=samples[preset];
+if(search)$("vizArgument").value=preset==="duplicates"?"5":preset==="sorted"?"7":preset==="single"?"42":"42";
+else $("vizArgument").value=preset==="empty"?"0":preset==="single"?"0":"2";
+if(operation==="insert"||operation==="update")$("vizValue").value="99";
+$("vizError").textContent="";
+updateInputs();
+}
+function restore(){$("vizExamplePreset").value="default";const item=examples[operation];$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";updateInputs();}
 function renderArray(state,step){
 const canvas=$("vizArray");canvas.innerHTML="";$("vizArrayLength").textContent="Length: "+state.length;
 if(!state.length){const empty=document.createElement("p");empty.className="viz-empty-state";empty.textContent="The array is empty.";canvas.append(empty);return;}
@@ -137,7 +148,7 @@ catch(error){$("vizError").textContent=error.message;updateInputs();}
 root.querySelectorAll("[data-operation]").forEach(button=>button.addEventListener("click",()=>choose(button.dataset.operation)));
 root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();}));
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
-$("vizValues").addEventListener("input",updateInputs);$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
+$("vizValues").addEventListener("input",updateInputs);$("vizExamplePreset").addEventListener("change",()=>applyPreset($("vizExamplePreset").value));$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
 $("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
 $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();});
 $("vizPrev").addEventListener("click",()=>{stop();cursor=Math.max(0,cursor-1);draw();});
