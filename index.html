@@ -75,6 +75,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 @media(max-width:700px){.shell{width:min(100% - 24px,1180px);padding-top:16px}.header-note{display:none}.stats{grid-template-columns:repeat(2,1fr)}.lesson-top{flex-direction:column}.lesson-status{width:100%;max-width:240px}.roadmap-tools{grid-template-columns:1fr}.chapter summary{grid-template-columns:43px minmax(0,1fr);gap:8px}.chapter-meta{grid-column:2}.section-row{grid-template-columns:minmax(0,1fr) 125px;gap:4px}.section-open{padding:8px 5px;gap:6px;font-size:10px}.section-id{min-width:31px}.panel{padding:14px}}
 @media(max-width:420px){.section-row{grid-template-columns:1fr}.section-select{max-width:100%}.chapter summary{padding:11px}.stat{padding:11px}}
 </style>
+<link rel="stylesheet" href="./visualizer.css">
 </head>
 <body>
 <div class="shell">
@@ -125,6 +126,8 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   </div>
 </section>
 
+<section class="panel" id="visualizerPanel"><div id="dsaVisualizer"></div></section>
+
 <section class="panel" id="roadmapPanel">
   <div class="panel-heading">
     <div><h2>Book roadmap</h2><p>All chapters and listed sections, in source order.</p></div>
@@ -154,6 +157,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <script src="./remaining-book-lessons.js"></script>
 <script src="./problem-set-catalog.js"></script>
 <script src="./problem-set-java-examples.js"></script>
+<script src="./visualizer.js" defer></script>
 <script>
 (function(){
 "use strict";
