@@ -313,10 +313,15 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Decide avatar behavior: initials by default, preset avatar selection, and optional custom image upload.
 - [x] Define remaining profile/account details: local-only profile, display-name validation, avatar upload limits/storage, and no authentication controls before authentication exists.
 - [x] Review full specification for conflicts and missing requirements; resolve identified ambiguities.
-- [ ] Convert requirements into agent prompts grouped by implementation phase.
-- [ ] Add acceptance criteria and verification steps to each prompt.
-- [ ] Review and approve prompts.
+- [x] Convert requirements into agent prompts grouped by implementation phase.
+- [x] Add acceptance criteria and verification steps to each prompt.
+- [x] Review prompts for phase boundaries, dependencies, preservation of existing app behavior, and deployment authorization.
+- [ ] Project owner reviews/approves prompts.
 - [ ] Obtain explicit implementation authorization.
+
+### Implementation prompts
+
+The phased prompts and acceptance criteria are maintained in [`docs/visualizer-implementation-agent-prompts.md`](visualizer-implementation-agent-prompts.md). The prompts are prepared for agent execution, but they do not grant implementation or deployment permission.
 
 ### Implementation status
 
