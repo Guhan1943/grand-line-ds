@@ -5,12 +5,12 @@
 window.GRAND_LINE_CHAPTER1_LESSONS = {
   "1.1": {
     html: "<p>A <strong>variable</strong> is a named place used to hold a value. The book connects this idea to algebra: in an equation, names such as x and y stand for values. In a program, variables let us refer to data without writing its raw representation each time.</p><p>A variable has a name, a type, and a current value. The declared type tells Java what kind of value may be stored there.</p>",
-    code: "int count = 3;\\nString topic = \"arrays\";\\ncount = count + 1;",
+    code: "int count = 3;\nString topic = \"arrays\";\ncount = count + 1;",
     trace: "<strong>State changes</strong><br>After the first line: count → 3<br>After the second line: topic → \"arrays\"<br>After the third line: count → 4. The variable name stays the same while its stored value changes."
   },
   "1.2": {
     html: "<p>A <strong>data type</strong> defines the kind of values a variable can represent and the operations that are valid for those values. The book distinguishes <strong>system-defined (primitive)</strong> types from <strong>user-defined</strong> types.</p><p>Java examples of primitive types include <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code> and <code>boolean</code>. A class is a user-defined reference type. Unlike the C/C++ examples in the book, Java defines fixed sizes for its primitive numeric types; for example, <code>int</code> is a 32-bit signed integer.</p><p><strong>Important distinction:</strong> <code>String</code> is a class, not a primitive type.</p>",
-    code: "int score = 95;\\n double average = 87.5;\\n char grade = 'A';\\n boolean passed = true;\\n String learner = \"Student\";",
+    code: "int score = 95;\n double average = 87.5;\n char grade = 'A';\n boolean passed = true;\n String learner = \"Student\";",
     trace: "The declared type constrains the value: <code>score</code> stores an integer, <code>average</code> stores a floating-point value, <code>grade</code> stores a character, and <code>passed</code> stores a boolean."
   },
   "1.3": {
@@ -19,12 +19,12 @@ window.GRAND_LINE_CHAPTER1_LESSONS = {
   },
   "1.4": {
     html: "<p>An <strong>Abstract Data Type (ADT)</strong> describes data and the operations available on that data, without committing to the internal implementation. The book presents two parts: a declaration of the data and a declaration of the operations.</p><p>A stack is a useful example. Its behavior is <strong>LIFO</strong> (Last-In, First-Out): the most recently pushed item is the first one popped. Its operations can include push, pop, peek/top, size and isEmpty. An array or a linked list could implement the same stack ADT.</p><p><strong>Interview distinction:</strong> the ADT specifies what the structure does; the data structure implementation specifies how it does it.</p>",
-    code: "interface Stack<E> {\\n    void push(E value);\\n    E pop();\\n    E peek();\\n    boolean isEmpty();\\n    int size();\\n}",
+    code: "interface Stack<E> {\n    void push(E value);\n    E pop();\n    E peek();\n    boolean isEmpty();\n    int size();\n}",
     trace: "Push 10, then push 20:<br>bottom [10, 20] top<br>pop() returns 20; the remaining stack contains 10. The interface describes these operations, not whether the implementation uses an array or nodes."
   },
   "1.5": {
     html: "<p>The book defines an <strong>algorithm</strong> as a sequence of step-by-step, unambiguous instructions for solving a problem. It introduces two main criteria for judging an algorithm: <strong>correctness</strong> (it produces the required result in a finite number of steps) and <strong>efficiency</strong> (the time and memory resources it uses).</p><p>For a programming problem, first define the required input and output. Then describe steps that transform every valid input into the required output.</p>",
-    code: "static int findMaximum(int[] values) {\\n    int maximum = values[0];\\n    for (int i = 1; i < values.length; i++) {\\n        if (values[i] > maximum) {\\n            maximum = values[i];\\n        }\\n    }\\n    return maximum;\\n}",
+    code: "static int findMaximum(int[] values) {\n    int maximum = values[0];\n    for (int i = 1; i < values.length; i++) {\n        if (values[i] > maximum) {\n            maximum = values[i];\n        }\n    }\n    return maximum;\n}",
     trace: "<strong>Input:</strong> [4, 9, 2, 7]<br>Start maximum = 4<br>Read 9 → maximum = 9<br>Read 2 → maximum stays 9<br>Read 7 → maximum stays 9<br><strong>Output:</strong> 9. The method assumes the array is non-empty; that precondition must be stated or validated."
   },
   "1.6": {
@@ -53,7 +53,7 @@ window.GRAND_LINE_CHAPTER1_LESSONS = {
   },
   "1.12": {
     html: "<p>The book defines three ways to analyze an algorithm over inputs of size n:</p><ul><li><strong>Best case:</strong> the input that makes the algorithm finish fastest.</li><li><strong>Worst case:</strong> the input that makes it take the longest.</li><li><strong>Average case:</strong> the expected or mean running time over inputs under a stated input distribution.</li></ul><p>Average-case analysis requires an assumption about how likely different inputs are. The book describes it as running over many inputs from a distribution, adding their running times, and dividing by the number of trials.</p>",
-    code: "static int linearSearch(int[] values, int target) {\\n    for (int i = 0; i < values.length; i++) {\\n        if (values[i] == target) {\\n            return i;\\n        }\\n    }\\n    return -1;\\n}",
+    code: "static int linearSearch(int[] values, int target) {\n    for (int i = 0; i < values.length; i++) {\n        if (values[i] == target) {\n            return i;\n        }\n    }\n    return -1;\n}",
     trace: "<strong>Successful search in an array of n items</strong><br>Best case: target is at index 0 → 1 comparison.<br>Worst case: target is at the final index → n comparisons.<br>Average case: if each position is equally likely, expected comparisons are (n + 1) / 2.<br>For an unsuccessful search, all n positions are examined."
   },
   "1.13": {
@@ -82,7 +82,7 @@ window.GRAND_LINE_CHAPTER1_LESSONS = {
   },
   "1.19": {
     html: "<p>The chapter gives practical rules for analyzing code:</p><ol><li><strong>Single loop:</strong> multiply the per-iteration work by the number of iterations.</li><li><strong>Nested loops:</strong> analyze from the inside out; multiply iteration counts when they are independent.</li><li><strong>Consecutive statements:</strong> add their costs and keep the dominant growth term.</li><li><strong>If/else:</strong> for worst-case analysis, add the condition cost to the more expensive branch.</li><li><strong>Logarithmic loop:</strong> if the problem size is repeatedly multiplied or divided by a constant factor, the number of iterations is logarithmic.</li></ol>",
-    code: "for (int i = 0; i < n; i++) {       // n iterations\\n    work();                            // O(1) each\\n}\\n\\nfor (int i = 1; i < n; i *= 2) {     // about log2(n) iterations\\n    work();\\n}",
+    code: "for (int i = 0; i < n; i++) {       // n iterations\n    work();                            // O(1) each\n}\n\nfor (int i = 1; i < n; i *= 2) {     // about log2(n) iterations\n    work();\n}",
     trace: "First loop: work executes n times → Θ(n).<br>Second loop: i takes values 1, 2, 4, 8, ...; after k iterations i = 2ᵏ. It stops when 2ᵏ ≥ n, so k = Θ(log n).<br>For independent nested loops with n iterations each, the body runs n × n = n² times."
   },
   "1.20": {
