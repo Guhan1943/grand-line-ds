@@ -112,6 +112,10 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 - **Avatar behavior confirmed: both.** Use an initials avatar by default; learners can choose a built-in preset avatar or upload a custom image.
 - Custom avatar upload is optional. Provide a sensible initials fallback if no image is selected or an uploaded image is unavailable.
 - Store the selected avatar choice in the local learner profile. Cloud profile/avatar synchronization remains deferred with the rest of cloud sync.
+- Display names are trimmed, limited to 30 characters, and may use normal Unicode text. Empty names revert to “Learner”.
+- Custom avatar uploads accept PNG, JPEG, or WebP up to 2 MB. Provide a preview and explicit Apply/Cancel; invalid or oversized files are rejected with a clear explanation.
+- Keep profile details local in the initial release. Do not show sign-in/sign-out controls until authentication exists; account management initially contains local profile editing, export, and deletion.
+- Store uploaded avatar data separately from small preference values (for example, in IndexedDB) rather than placing image data in localStorage.
 
 ## 6. Visualizer operations, inputs, and playback
 
@@ -282,6 +286,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Settings autosave on change; restoring defaults is explicit and separate from learning-data deletion.
 - [x] Local profile deletion permanently removes profile data, progress, and experiments after confirmation.
 - [x] Offer optional backup export in the deletion flow before permanent deletion.
+- [x] Define local profile display-name validation, custom-avatar upload constraints, and initial-release account-management scope.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
 - [x] Operation categories, playback, pseudocode, optional Java panel.
 - [x] Input validation/correction and animation fidelity.
@@ -295,7 +300,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 ### Remaining specification work
 
 - [x] Decide avatar behavior: initials by default, preset avatar selection, and optional custom image upload.
-- [~] Define any remaining profile/account details.
+- [x] Define remaining profile/account details: local-only profile, display-name validation, avatar upload limits/storage, and no authentication controls before authentication exists.
 - [ ] Review full specification for conflicts and missing requirements.
 - [ ] Convert requirements into agent prompts grouped by implementation phase.
 - [ ] Add acceptance criteria and verification steps to each prompt.
