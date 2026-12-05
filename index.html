@@ -323,7 +323,8 @@ function renderRoadmap(){
   curriculum.forEach(function(chapter){
     const visibleSections = chapter.sections.filter(function(section){
       const id = section[0];
-      const matchText = !search || (chapter.title + " " + id + " " + section[1]).toLowerCase().includes(search);
+      const chapterTitleMatch = chapter.title.toLowerCase() === search;
+      const matchText = !search || chapterTitleMatch || (id + " " + section[1]).toLowerCase().includes(search);
       const matchStatus = filter === "all" || getStatus(id) === filter;
       return matchText && matchStatus;
     });
