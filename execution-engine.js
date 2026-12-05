@@ -210,9 +210,13 @@
           break;
         }
         if (current < config.argument) {
+          emit("compare-direction", null, { mid: mid, value: current, target: config.argument, relation: "less" }, 4,
+            "Compare " + current + " with " + config.argument + ": the middle value is smaller.", 0, 1);
           low = mid + 1;
           emit("move-low", null, { low: low, high: high, mid: mid }, 4, "The middle value is smaller. Discard the left half by moving low to " + low + ".", 1, 0);
         } else {
+          emit("compare-direction", null, { mid: mid, value: current, target: config.argument, relation: "greater" }, 5,
+            "Compare " + current + " with " + config.argument + ": the middle value is larger.", 0, 1);
           high = mid - 1;
           emit("move-high", null, { low: low, high: high, mid: mid }, 5, "The middle value is larger. Discard the right half by moving high to " + high + ".", 1, 0);
         }
