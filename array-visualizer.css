@@ -14,6 +14,8 @@
 .viz-input-field span{font-weight:400;font-size:9px}
 .viz-input-field input{width:100%;color:var(--workspace-text)}
 .viz-input-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.viz-example-preset{display:flex;align-items:center;gap:6px;color:var(--workspace-muted);font-size:10px}
+.viz-example-preset select{padding:6px 8px;font-size:10px;max-width:170px}
 .viz-inline-note,.viz-muted{margin:8px 0 0;color:var(--workspace-muted);font-size:10px;line-height:1.5}
 .viz-execution{margin-top:19px}
 .viz-execution-heading,.viz-canvas-label,.viz-progress-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
