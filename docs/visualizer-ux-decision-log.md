@@ -97,7 +97,8 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 - Signing out must not silently delete local learning data.
 - Initial local release must not imply cloud features exist.
 - Default profile created on first visit; no setup form blocks entry.
-- Display name and avatar optional and editable later; changes persist locally. No personal information required.
+- Default display name is **Learner**. The learner can edit it later; no setup form is required.
+- Display name and avatar are optional and editable later; changes persist locally. No personal information required.
 - **Avatar behavior confirmed: both.** Use an initials avatar by default; learners can choose a built-in preset avatar or upload a custom image.
 - Custom avatar upload is optional. Provide a sensible initials fallback if no image is selected or an uploaded image is unavailable.
 - Store the selected avatar choice in the local learner profile. Cloud profile/avatar synchronization remains deferred with the rest of cloud sync.
@@ -266,6 +267,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Full notification center, hybrid toast delivery, category preferences.
 - [x] Full profile menu and optional local-first account model.
 - [x] Automatic local profile creation with optional personalization.
+- [x] Default display name is “Learner”, editable later without a setup form.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
 - [x] Operation categories, playback, pseudocode, optional Java panel.
 - [x] Input validation/correction and animation fidelity.
