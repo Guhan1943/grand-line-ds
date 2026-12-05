@@ -48,7 +48,8 @@ Binary search never sorts automatically. When the entered values are not ascendi
 ### Controls and feedback
 
 - Build Steps, Previous, Next, Play/Pause, Reset, Replay, and Try Another Example.
-- Automatic, 0.5×, 1×, and 2× playback speed.
+- Automatic, 0.5×, 1×, and 2× playback speed, with the selected speed remembered locally.
+- Manual inspector expansion preference is remembered locally, independently from learning progress.
 - Step counter and progress indicator.
 - Pseudocode line synchronization.
 - Adaptive execution-state inspector and Standard/Detailed presentation toggle.
@@ -80,7 +81,7 @@ The execution-engine CI job has passed on commit \`c646c81b4625001cc42916f3e8724
 - Array algorithm, trace, validation, and history tests.
 - Existing Java example compilation.
 
-GitHub Actions run **47557801965** completed successfully on commit `53de487e5477c0e1748f577f1736f758200f2779`. Curriculum, workspace, execution engine/history, visualizer contract, JavaScript syntax, and Java compilation steps all passed. A final run is required after the subsequent edge-case preset additions.
+GitHub Actions run **47557801965** completed successfully on commit `53de487e5477c0e1748f577f1736f758200f2779`. Curriculum, workspace, execution engine/history, visualizer contract, JavaScript syntax, and Java compilation steps all passed. A final run is required after the subsequent edge-case preset and inspector-preference test additions.
 
 ## Manual verification still required
 
