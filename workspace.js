@@ -1,0 +1,110 @@
+(function(){
+"use strict";
+const body=document.body;
+const sidebar=document.getElementById("workspaceSidebar");
+const overlay=document.getElementById("workspaceOverlay");
+const pageRoot=document.getElementById("workspacePages");
+const pages=Array.from(document.querySelectorAll("[data-workspace-page]"));
+const navLinks=Array.from(document.querySelectorAll("[data-workspace-target]"));
+const title=document.getElementById("workspacePageTitle");
+const breadcrumb=document.getElementById("workspaceBreadcrumb");
+const actions=document.getElementById("workspaceHeaderActions");
+const THEME_KEY="grandLineDSA.workspace.theme.v1";
+const SIDEBAR_KEY="grandLineDSA.workspace.sidebar.v1";
+const labels={overview:"Overview",visualizer:"Visualizer",experiments:"Experiments",templates:"Templates",challenges:"Challenges",progress:"Progress",settings:"Settings"};
+const icons={overview:"⌂",visualizer:"▦",experiments:"◫",templates:"▤",challenges:"◇",progress:"↗",settings:"⚙"};
+let currentPage="overview";
+let toastTimer=null;
+function safeRead(key){try{return localStorage.getItem(key);}catch(error){return null;}}
+function safeWrite(key,value){try{localStorage.setItem(key,value);return true;}catch(error){return false;}}
+function applyTheme(theme){
+  const selected=theme==="light"?"light":"dark";
+  body.dataset.theme=selected;
+  const button=document.getElementById("workspaceThemeToggle");
+  if(button){button.textContent=selected==="dark"?"Light theme":"Dark theme";button.setAttribute("aria-label","Switch to "+(selected==="dark"?"light":"dark")+" theme");}
+}
+function initTheme(){
+  const saved=safeRead(THEME_KEY);
+  if(saved==="dark"||saved==="light"){applyTheme(saved);return;}
+  const prefersLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;
+  applyTheme(prefersLight?"light":"dark");
+}
+function setSidebarCollapsed(collapsed){
+  body.classList.toggle("sidebar-collapsed",collapsed);
+  const button=document.getElementById("workspaceSidebarToggle");
+  if(button){button.setAttribute("aria-expanded",String(!collapsed));button.setAttribute("aria-label",collapsed?"Expand sidebar":"Collapse sidebar");}
+  safeWrite(SIDEBAR_KEY,collapsed?"collapsed":"expanded");
+}
+function closeDrawer(){
+  body.classList.remove("drawer-open");
+  const menu=document.getElementById("workspaceMobileMenu");
+  if(menu)menu.setAttribute("aria-expanded","false");
+}
+function openDrawer(){
+  body.classList.add("drawer-open");
+  const menu=document.getElementById("workspaceMobileMenu");
+  if(menu)menu.setAttribute("aria-expanded","true");
+}
+function showPage(name,updateHash){
+  const page=labels[name]?name:"overview";
+  currentPage=page;
+  pages.forEach(function(node){node.hidden=node.dataset.workspacePage!==page;});
+  navLinks.forEach(function(link){
+    const active=link.dataset.workspaceTarget===page;
+    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+  });
+  title.textContent=labels[page];
+  breadcrumb.textContent=(page==="overview"||page==="visualizer"?"Workspace":"Grand Line DSA")+" / "+labels[page];
+  renderHeaderActions(page);
+  closeDrawer();
+  if(updateHash&&window.location.hash!=="#"+page)history.replaceState(null,"","#"+page);
+  document.title="Grand Line DSA · "+labels[page];
+}
+function renderHeaderActions(page){
+  actions.innerHTML="";
+  if(page==="overview"){
+    const button=makeAction("Continue lesson",true,function(){
+      const target=document.getElementById("lessonPanel");
+      if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+      const current=document.getElementById("lessonTitle");
+      if(current)current.setAttribute("tabindex","-1");
+    });
+    actions.append(button);
+  }else if(page==="visualizer"){
+    actions.append(makeAction("Build steps",true,function(){const button=document.getElementById("vizBuild");if(button)button.click();}));
+    actions.append(makeAction("Reset",false,function(){const button=document.getElementById("vizReset");if(button)button.click();}));
+  }
+}
+function makeAction(text,primary,callback){
+  const button=document.createElement("button");
+  button.type="button";button.className="workspace-action"+(primary?" workspace-action-primary":"");
+  button.textContent=text;button.addEventListener("click",callback);return button;
+}
+function showToast(message){
+  const region=document.getElementById("workspaceToastRegion");
+  if(!region)return;
+  const toast=document.createElement("div");
+  toast.className="workspace-toast";toast.setAttribute("role","status");toast.textContent=message;
+  region.append(toast);
+  window.setTimeout(function(){toast.remove();},3600);
+}
+function init(){
+  const visualizer=document.getElementById("visualizerPanel");
+  const visualizerPage=document.querySelector('[data-workspace-page="visualizer"]');
+  if(visualizer&&visualizerPage)visualizerPage.append(visualizer);
+  const savedSidebar=safeRead(SIDEBAR_KEY);
+  setSidebarCollapsed(savedSidebar==="collapsed");
+  initTheme();
+  document.getElementById("workspaceSidebarToggle").addEventListener("click",function(){setSidebarCollapsed(!body.classList.contains("sidebar-collapsed"));});
+  document.getElementById("workspaceMobileMenu").addEventListener("click",function(){body.classList.contains("drawer-open")?closeDrawer():openDrawer();});
+  overlay.addEventListener("click",closeDrawer);
+  document.getElementById("workspaceThemeToggle").addEventListener("click",function(){const next=body.dataset.theme==="dark"?"light":"dark";applyTheme(next);safeWrite(THEME_KEY,next);});
+  navLinks.forEach(function(link){link.addEventListener("click",function(){showPage(link.dataset.workspaceTarget,true);});});
+  window.addEventListener("hashchange",function(){showPage(window.location.hash.slice(1),false);});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&body.classList.contains("drawer-open"))closeDrawer();});
+  const initial=window.location.hash.slice(1);
+  showPage(labels[initial]?initial:"overview",!labels[initial]);
+  window.GrandLineWorkspace={navigate:function(page){showPage(page,true);},toast:showToast,getCurrentPage:function(){return currentPage;}};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
