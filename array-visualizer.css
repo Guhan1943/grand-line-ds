@@ -6,8 +6,8 @@
 .viz-operation-card{display:grid;gap:3px;text-align:left;min-width:0;border:1px solid var(--workspace-border);border-radius:7px;padding:9px;background:var(--workspace-surface);color:var(--workspace-text);cursor:pointer}
 .viz-operation-card strong{font-size:11px;font-weight:650}
 .viz-operation-card span{font-size:9px;color:var(--workspace-muted);line-height:1.4}
-.viz-operation-card:hover,.viz-operation-card.is-selected{border-color:var(--gold);background:var(--workspace-surface)}
-.viz-operation-card:focus-visible,.viz-history-list button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.viz-operation-card:hover,.viz-operation-card.is-selected{border-color:var(--workspace-accent-strong);background:var(--workspace-surface)}
+.viz-operation-card:focus-visible,.viz-history-list button:focus-visible{outline:2px solid var(--workspace-accent-strong);outline-offset:2px}
 .viz-input-panel{border:1px solid var(--workspace-border);border-radius:10px;padding:13px;background:var(--workspace-surface-raised)}
 .viz-input-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,.8fr) minmax(110px,.8fr);gap:10px;align-items:end}
 .viz-input-field{display:grid;gap:5px;color:var(--workspace-muted);font-size:10px;font-weight:650}
@@ -37,8 +37,8 @@
 .viz-speed-control select{padding:6px 8px;font-size:10px}
 .viz-progress-row{font-size:9px;color:var(--workspace-muted);margin:10px 0 5px}
 .viz-progress-track{height:5px;border-radius:8px;background:var(--workspace-surface-raised);overflow:hidden}
-.viz-progress-track span{display:block;height:100%;width:0;background:var(--teal);transition:width .12s linear}
-.viz-explanation{border-left:2px solid var(--teal);background:var(--workspace-surface-raised);border-radius:0 7px 7px 0;padding:12px 14px;font-size:11px;line-height:1.6;min-height:50px;margin:12px 0}
+.viz-progress-track span{display:block;height:100%;width:0;background:var(--workspace-accent);transition:width .12s linear}
+.viz-explanation{border-left:2px solid var(--workspace-accent);background:var(--workspace-surface-raised);border-radius:0 7px 7px 0;padding:12px 14px;font-size:11px;line-height:1.6;min-height:50px;margin:12px 0}
 .viz-analysis-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px}
 .viz-analysis-card{min-width:0;border:1px solid var(--workspace-border);border-radius:9px;background:var(--workspace-surface);padding:12px}
 .viz-analysis-card h4,.viz-analysis-card summary{margin:0 0 8px;font-size:11px;font-weight:650}
@@ -55,13 +55,13 @@
 .viz-counter-grid strong,.viz-counter-grid span{display:block}
 .viz-counter-grid strong{font:600 16px ui-monospace,monospace}
 .viz-counter-grid span{font-size:8px;color:var(--workspace-muted);margin-top:2px}
-.viz-history-panel{margin-top:10px;border:1px solid var(--workspace-border);border-radius:8px;padding:10px 12px;background:var(--panel)}
+.viz-history-panel{margin-top:10px;border:1px solid var(--workspace-border);border-radius:8px;padding:10px 12px;background:var(--workspace-surface)}
 .viz-history-panel>summary{display:flex;justify-content:space-between;cursor:pointer;font-size:10px;font-weight:650}
 .viz-history-panel>summary span{color:var(--workspace-muted);font-weight:400}
 .viz-history-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;max-height:220px;overflow:auto;padding:10px 0 0 22px}
 .viz-history-list button{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--workspace-muted);border-radius:5px;padding:5px;font-size:9px;cursor:pointer}
-.viz-history-list button:hover,.viz-history-list button[aria-current=true]{background:var(--workspace-surface-raised);border-color:var(--line);color:var(--workspace-text)}
-.viz-completion{margin-top:12px;border:1px solid var(--teal);border-radius:9px;padding:13px;background:var(--workspace-surface-raised)}
+.viz-history-list button:hover,.viz-history-list button[aria-current=true]{background:var(--workspace-surface-raised);border-color:var(--workspace-border);color:var(--workspace-text)}
+.viz-completion{margin-top:12px;border:1px solid var(--workspace-accent);border-radius:9px;padding:13px;background:var(--workspace-surface-raised)}
 .viz-completion h3{margin:3px 0 8px;font-size:15px}
 .viz-result-summary{font-size:10px;line-height:1.6;color:var(--workspace-text)}
 .viz-result-summary p{margin:5px 0}
