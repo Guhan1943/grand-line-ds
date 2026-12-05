@@ -151,6 +151,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 </div>
 <script src="./curriculum.js"></script>
 <script src="./chapter-1-lessons.js"></script>
+<script src="./remaining-book-lessons.js"></script>
 <script>
 (function(){
 "use strict";
@@ -210,7 +211,7 @@ const lessons = {
       trace:"<strong>For n = 2:</strong><br>Choose 0 → choose 0 → 00<br>Backtrack → choose 1 → 01<br>Backtrack to first position → choose 1 → 10, then 11<br>There are 2ⁿ outputs. Time is Θ(n · 2ⁿ) when printing each length-n string; recursion depth is O(n)."
     }
   };
-Object.assign(lessons, window.GRAND_LINE_CHAPTER1_LESSONS || {});
+Object.assign(lessons, window.GRAND_LINE_CHAPTER1_LESSONS || {}, window.GRAND_LINE_REMAINING_LESSONS || {});
 const STATUS_LABELS = {
   "not-started":"Not started",
   "in-progress":"In progress",
