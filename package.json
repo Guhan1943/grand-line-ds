@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vercel dev",
-    "test:workspace": "node scripts/validate-workspace.js"
+    "test:workspace": "node scripts/validate-workspace.js",
+    "test:engine": "node scripts/test-execution-engine.js",
+    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && node scripts/compile-java-examples.js"
   }
 }
