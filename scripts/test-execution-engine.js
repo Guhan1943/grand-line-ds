@@ -70,7 +70,7 @@ assert.throws(() => run({ values: "1,2", operation: "linearSearch" }), /target/)
 
 const traces = [
   traversal, access, update, linear, linearMiss, binary, binaryMiss,
-  insertMiddle, insertEnd, insertEmpty, deleteMiddle, deleteLast
+  insertMiddle, insertEnd, insertEmpty, deleteMiddle, deleteLast, duplicateBinary, singleBinary, maximumTraversal
 ];
 traces.forEach(trace => {
   trace.steps.forEach((step, index) => {
