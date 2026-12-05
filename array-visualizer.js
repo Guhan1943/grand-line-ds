@@ -56,7 +56,7 @@ function stop(){if(timer!==null)window.clearInterval(timer);timer=null;$("vizPla
 function values(){
 const raw=$("vizValues").value;if(!raw.trim())return[];
 const parts=raw.split(",");
-if(parts.some(part=>!/^[-+]?\\d+$/.test(part.trim())))return null;
+if(parts.some(part=>!/^[-+]?\d+$/.test(part.trim())))return null;
 const parsed=parts.map(part=>Number(part.trim()));
 return parsed.every(Number.isSafeInteger)?parsed:null;
 }
