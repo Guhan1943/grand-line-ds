@@ -27,6 +27,7 @@ assert.ok(ui.includes("if(cursor>=trace.steps.length-1)stop()"), "Playback must 
 assert.ok(ui.includes('button.setAttribute("aria-current",String(index===cursor))'), "History must expose its selected step.");
 assert.ok(ui.includes('item.setAttribute("aria-pressed",String(item===button))'), "Granularity controls must expose their selected state.");
 assert.ok(ui.includes('return 850/Number(speed)'), "Manual playback speed must scale the interval.");
+assert.ok(ui.includes("grandLineDSA.visualizer.speed.v1") && ui.includes("grandLineDSA.visualizer.inspector.v1"), "Playback and inspector preferences must be stored separately from learning progress.");
 assert.ok(loader.indexOf('"execution-engine.js"') < loader.indexOf('"execution-history.js"'), "Engine must load before history.");
 assert.ok(loader.indexOf('"execution-history.js"') < loader.indexOf('"array-visualizer.js"'), "History must load before the visualizer.");
 assert.ok(engine.includes("Binary search requires ascending order") || engine.includes("requires ascending order"), "Binary search must reject unsorted input.");
