@@ -150,6 +150,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 </footer>
 </div>
 <script src="./curriculum.js"></script>
+<script src="./chapter-1-lessons.js"></script>
 <script>
 (function(){
 "use strict";
@@ -209,6 +210,7 @@ const lessons = {
       trace:"<strong>For n = 2:</strong><br>Choose 0 → choose 0 → 00<br>Backtrack → choose 1 → 01<br>Backtrack to first position → choose 1 → 10, then 11<br>There are 2ⁿ outputs. Time is Θ(n · 2ⁿ) when printing each length-n string; recursion depth is O(n)."
     }
   };
+Object.assign(lessons, window.GRAND_LINE_CHAPTER1_LESSONS || {});
 const STATUS_LABELS = {
   "not-started":"Not started",
   "in-progress":"In progress",
@@ -222,7 +224,7 @@ function loadProgress(){
   try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch(e) {}
   if(stored && typeof stored === "object"){
     return {
-      current: sectionMap.has(stored.current) ? stored.current : "2.1",
+      current: sectionMap.has(stored.current) ? stored.current : "1.1",
       statuses: stored.statuses && typeof stored.statuses === "object" ? stored.statuses : {}
     };
   }
@@ -236,7 +238,7 @@ function loadProgress(){
     if(oldBook.studied[id] && sectionMap.has(id)) statuses[id] = "studied";
   });
   return {
-    current: sectionMap.has(oldBook.current) ? oldBook.current : "2.1",
+    current: sectionMap.has(oldBook.current) ? oldBook.current : "1.1",
     statuses: statuses
   };
 }
@@ -275,7 +277,7 @@ function selectSection(id,scroll){
   if(scroll) document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderLesson(){
-  const item = sectionMap.get(progress.current) || sectionMap.get("2.1");
+  const item = sectionMap.get(progress.current) || sectionMap.get("1.1");
   if(!item) return;
   document.getElementById("lessonTitle").textContent = item.section[0] + " · " + item.section[1];
   document.getElementById("lessonChapter").textContent = "Chapter " + item.chapter.number + " · " + item.chapter.title;
@@ -407,7 +409,7 @@ document.getElementById("resetProgress").addEventListener("click",function(){
   renderLesson();
   renderRoadmap();
 });
-if(!sectionMap.has(progress.current)) progress.current = "2.1";
+if(!sectionMap.has(progress.current)) progress.current = "1.1";
 renderLesson();
 renderRoadmap();
 updateSummary();
