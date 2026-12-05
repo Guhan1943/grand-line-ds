@@ -51,7 +51,9 @@ binarySearch:"Enter a target in an ascending array. The visualizer never sorts s
 };
 let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard",inspectorManual=false;
 const SPEED_KEY="grandLineDSA.visualizer.speed.v1";
-try{const savedSpeed=window.localStorage.getItem(SPEED_KEY);if(["auto","0.5","1","2"].includes(savedSpeed))$("vizSpeed").value=savedSpeed;}catch(error){}
+const INSPECTOR_KEY="grandLineDSA.visualizer.inspector.v1";
+try{const savedSpeed=window.localStorage.getItem(SPEED_KEY);if(["auto","0.5","1","2"].includes(savedSpeed))$("vizSpeed").value=savedSpeed;
+const savedInspector=window.localStorage.getItem(INSPECTOR_KEY);if(savedInspector==="open"||savedInspector==="closed"){inspectorManual=true;$("vizInspector").open=savedInspector==="open";}}catch(error){}
 function stop(){if(timer!==null)window.clearInterval(timer);timer=null;$("vizPlay").textContent="Play";}
 function values(){
 const raw=$("vizValues").value;if(!raw.trim())return[];
@@ -148,6 +150,7 @@ catch(error){$("vizError").textContent=error.message;updateInputs();}
 root.querySelectorAll("[data-operation]").forEach(button=>button.addEventListener("click",()=>choose(button.dataset.operation)));
 root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();}));
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
+$("vizInspector").addEventListener("toggle",()=>{if(inspectorManual){try{window.localStorage.setItem(INSPECTOR_KEY,$("vizInspector").open?"open":"closed");}catch(error){}}});
 $("vizValues").addEventListener("input",updateInputs);$("vizExamplePreset").addEventListener("change",()=>applyPreset($("vizExamplePreset").value));$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
 $("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
 $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();});
