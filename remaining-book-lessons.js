@@ -232,7 +232,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Inverse Ackermann growth is extremely slow but not exactly constant.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "8.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Problems apply representatives and unions to connectivity and equivalence classes.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Problems apply representatives and unions to connectivity and equivalence classes.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p><p><strong>Problem coverage:</strong> All eight source questions are indexed below, including the two operation-order amortized-analysis questions.</p>",
     "trace": "<strong>Example:</strong> Edges (1,2),(2,3),(4,5) yield {1,2,3} and {4,5}.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "9.1": {
