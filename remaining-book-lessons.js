@@ -21,7 +21,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Array index access is O(1); reaching the nth list node is O(n).<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "3.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter moves from array indexing to reference-based sequences. Preserve links while changing nodes.</p><p>Singly linked nodes contain data and next. Insertion and deletion depend on the node before the target and may require updating head.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter moves from array indexing to reference-based sequences. Preserve links while changing nodes.</p><p>Singly linked nodes contain data and next. Insertion and deletion depend on the node before the target and may require updating head.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> For 4→15→7, insert 9 after 15 by linking 9 to 7, then 15 to 9.<br><br><strong>Dry run and analysis:</strong> Reverse 10→20→30→null: save next, reverse current.next, advance pointers, return previous. Time O(n), space O(1).",
     "code": "static final class Node {int value;Node next;Node(int v){value=v;}}\nstatic Node reverse(Node head){Node prev=null,cur=head;while(cur!=null){Node next=cur.next;cur.next=prev;prev=cur;cur=next;}return prev;}"
   },
@@ -46,7 +46,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Move at a level while the next key is smaller, then descend a level.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "3.12": {
-    "html": "<p><strong>Chapter context:</strong> This chapter moves from array indexing to reference-based sequences. Preserve links while changing nodes.</p><p>The problem set covers nth-from-end, cycles, cycle start/length, sorted insertion, reversal and intersection.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter moves from array indexing to reference-based sequences. Preserve links while changing nodes.</p><p>The problem set covers nth-from-end, cycles, cycle start/length, sorted insertion, reversal and intersection.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Floyd slow/fast pointers detect cycles in O(n) time and O(1) extra space.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "4.1": {
@@ -66,7 +66,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Push opening brackets; closing brackets must match and pop. Stack finishes empty.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "4.5": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies LIFO behavior, Stack ADT, implementations and expression applications.</p><p>Array stacks use a top index; linked stacks add/remove at the head.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies LIFO behavior, Stack ADT, implementations and expression applications.</p><p>Array stacks use a top index; linked stacks add/remove at the head.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Use top=-1 for empty; check underflow before pop.<br><br><strong>Dry run and analysis:</strong> Push 7 then 4; pop returns 4 then 7. Normal operations O(1); resize is occasional O(n), amortized push O(1).",
     "code": "static final class IntStack {private int[] a=new int[8];private int top=-1;\nvoid push(int x){if(top+1==a.length)a=Arrays.copyOf(a,a.length*2);a[++top]=x;}\nint pop(){if(top<0)throw new NoSuchElementException();return a[top--];}\nint peek(){if(top<0)throw new NoSuchElementException();return a[top];}}"
   },
@@ -75,7 +75,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Resizing can cost O(n) once; dynamic-array push is amortized O(1).<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "4.7": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies LIFO behavior, Stack ADT, implementations and expression applications.</p><p>Problems include expression evaluation, two-stack infix evaluation, O(1) minimum, permutations and palindrome checking.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies LIFO behavior, Stack ADT, implementations and expression applications.</p><p>Problems include expression evaluation, two-stack infix evaluation, O(1) minimum, permutations and palindrome checking.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Postfix 123*+5- evaluates to 2; source has more exercises.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "5.1": {
@@ -99,12 +99,12 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> BFS dequeues a vertex and enqueues unvisited neighbors.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "5.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies FIFO behavior, Queue ADT and implementations that avoid shifting.</p><p>Circular-array queues reuse slots by wrapping indices modulo capacity.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies FIFO behavior, Queue ADT and implementations that avoid shifting.</p><p>Circular-array queues reuse slots by wrapping indices modulo capacity.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> With capacity five, next index is (index+1)%5.<br><br><strong>Dry run and analysis:</strong> Capacity four: enqueue A,B,C; dequeue A; enqueue D then E. Rear wraps to slot zero. Operations O(1).",
     "code": "static final class CircularQueue {private final int[] a;private int front=0,size=0;\nCircularQueue(int n){if(n<=0)throw new IllegalArgumentException();a=new int[n];}\nvoid enqueue(int x){if(size==a.length)throw new IllegalStateException(\"full\");a[(front+size)%a.length]=x;size++;}\nint dequeue(){if(size==0)throw new NoSuchElementException();int x=a[front];front=(front+1)%a.length;size--;return x;}}"
   },
   "5.7": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies FIFO behavior, Queue ADT and implementations that avoid shifting.</p><p>Problems focus on FIFO implementation, circular arrays, scheduling and front/rear invariants.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies FIFO behavior, Queue ADT and implementations that avoid shifting.</p><p>Problems focus on FIFO implementation, circular arrays, scheduling and front/rear invariants.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Test empty, one item, wraparound and full-capacity states.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.1": {
@@ -128,7 +128,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> A perfect tree with three levels contains 1+2+4=7 nodes.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Traversals include inorder, preorder, postorder and level order.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>Traversals include inorder, preorder, postorder and level order.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Root 2 with children 1,3: inorder 1,2,3; preorder 2,1,3; postorder 1,3,2; level order 2,1,3.<br><br><strong>Dry run and analysis:</strong> Root 2 with children 1,3 gives inorder 1,2,3 and level order 2,1,3. Time O(n); recursion O(height), queue O(width).",
     "code": "static void inorder(Node n){if(n==null)return;inorder(n.left);System.out.print(n.value+\" \");inorder(n.right);}\nstatic void levelOrder(Node root){if(root==null)return;Queue<Node> q=new ArrayDeque<>();q.add(root);\nwhile(!q.isEmpty()){Node n=q.remove();System.out.print(n.value+\" \");if(n.left!=null)q.add(n.left);if(n.right!=null)q.add(n.right);}}"
   },
@@ -149,7 +149,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> x XOR x=0 and x XOR 0=x; prefix XORs isolate ranges.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "6.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>BST ordering sends smaller keys left and larger keys right under a duplicate policy.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops tree terminology, properties, traversals, search trees, balancing and variants.</p><p>BST ordering sends smaller keys left and larger keys right under a duplicate policy.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Search follows one root-to-leaf path and costs O(height).<br><br><strong>Dry run and analysis:</strong> Search 7 from root 8: go left to 3 then right. Cost O(height), balanced O(log n), skewed O(n).",
     "code": "static Node searchBst(Node root,int x){Node cur=root;while(cur!=null&&cur.value!=x)cur=x<cur.value?cur.left:cur.right;return cur;}"
   },
@@ -186,7 +186,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Zero-based parent=(i-1)/2, left=2i+1, right=2i+2.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "7.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter connects priority queues to heaps and heapsort.</p><p>Heap insertion bubbles up; delete-min swaps in the last key and sifts down.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter connects priority queues to heaps and heapsort.</p><p>Heap insertion bubbles up; delete-min swaps in the last key and sifts down.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Insert 1 into [2,5,3,9,7] to obtain [1,5,2,9,7,3].<br><br><strong>Dry run and analysis:</strong> Sift down [2,5,3,9,7,1]: swap root with 3 then with 1, giving [1,5,2,9,7,3].",
     "code": "static void siftDown(int[] h,int n,int i){while(true){int l=2*i+1,r=l+1,m=i;\nif(l<n&&h[l]<h[m])m=l;if(r<n&&h[r]<h[m])m=r;if(m==i)return;int t=h[i];h[i]=h[m];h[m]=t;i=m;}}"
   },
@@ -195,7 +195,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Max-heap gives ascending order in O(n log n), O(1) extra array space.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "7.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter connects priority queues to heaps and heapsort.</p><p>Problems apply heap construction, updates, representation, heapsort and priority-queue uses.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter connects priority queues to heaps and heapsort.</p><p>Problems apply heap construction, updates, representation, heapsort and priority-queue uses.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Show each array swap and verify both completeness and heap order.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "8.1": {
@@ -223,7 +223,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> A chain requires many hops to find its root.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "8.9": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Weighted/rank union and path compression keep the parent forest shallow.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Weighted/rank union and path compression keep the parent forest shallow.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Find on 1→2→3→4 rewrites visited nodes to point to 4.<br><br><strong>Dry run and analysis:</strong> Union 0-1, 2-3, then 1-2; later find compresses links. Rank/size plus compression is near-constant amortized.",
     "code": "static final class DSU {int[] p,size;DSU(int n){p=new int[n];size=new int[n];for(int i=0;i<n;i++){p[i]=i;size[i]=1;}}\nint find(int x){if(p[x]!=x)p[x]=find(p[x]);return p[x];}\nboolean union(int a,int b){int x=find(a),y=find(b);if(x==y)return false;if(size[x]<size[y]){int t=x;x=y;y=t;}p[y]=x;size[x]+=size[y];return true;}}"
   },
@@ -232,7 +232,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Inverse Ackermann growth is extremely slow but not exactly constant.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "8.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Problems apply representatives and unions to connectivity and equivalence classes.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies equivalence classes and FIND/UNION trade-offs.</p><p>Problems apply representatives and unions to connectivity and equivalence classes.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Edges (1,2),(2,3),(4,5) yield {1,2,3} and {4,5}.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "9.1": {
@@ -252,27 +252,27 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Sparse graphs suit lists; dense graphs may suit matrices.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "9.5": {
-    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>BFS uses a queue for distance layers; DFS uses recursion or a stack.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>BFS uses a queue for distance layers; DFS uses recursion or a stack.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> For A-B,A-C,B-D, BFS from A visits A,B,C,D given neighbor order.<br><br><strong>Dry run and analysis:</strong> For A-B,A-C,B-D, BFS queue [A]→[B,C]→[C,D]→[D]→[]. Order A,B,C,D; O(V+E).",
     "code": "static List<Integer> bfs(List<List<Integer>> g,int s){boolean[] seen=new boolean[g.size()];Queue<Integer> q=new ArrayDeque<>();List<Integer> out=new ArrayList<>();\nseen[s]=true;q.add(s);while(!q.isEmpty()){int u=q.remove();out.add(u);for(int v:g.get(u))if(!seen[v]){seen[v]=true;q.add(v);}}return out;}"
   },
   "9.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Topological sort orders a DAG so every edge points forward; a cycle prevents valid ordering.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Topological sort orders a DAG so every edge points forward; a cycle prevents valid ordering.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Kahn removes zero-indegree vertices; fewer than V outputs means a cycle.<br><br><strong>Dry run and analysis:</strong> For A→C,B→C, indegrees 0,0,2. Remove A then B; C reaches zero. O(V+E).",
     "code": "static List<Integer> topo(List<List<Integer>> g){int n=g.size();int[] in=new int[n];for(List<Integer> e:g)for(int v:e)in[v]++;\nQueue<Integer> q=new ArrayDeque<>();for(int i=0;i<n;i++)if(in[i]==0)q.add(i);List<Integer> out=new ArrayList<>();\nwhile(!q.isEmpty()){int u=q.remove();out.add(u);for(int v:g.get(u))if(--in[v]==0)q.add(v);}\nif(out.size()!=n)throw new IllegalArgumentException(\"cycle\");return out;}"
   },
   "9.7": {
-    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Shortest paths depend on edge-weight assumptions; Dijkstra requires non-negative edges.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Shortest paths depend on edge-weight assumptions; Dijkstra requires non-negative edges.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> S→A(4),S→B(1),B→A(2) improves A from 4 to 3.<br><br><strong>Dry run and analysis:</strong> S→A(4), S→B(1), B→A(2): process S then B; A improves from 4 to 3. Requires non-negative weights.",
     "code": "static int[] dijkstra(List<List<int[]>> g,int s){int[] d=new int[g.size()];Arrays.fill(d,Integer.MAX_VALUE);d[s]=0;\nPriorityQueue<int[]> q=new PriorityQueue<>(Comparator.comparingInt(x->x[1]));q.add(new int[]{s,0});\nwhile(!q.isEmpty()){int[] x=q.remove();int u=x[0],du=x[1];if(du!=d[u])continue;\nfor(int[] e:g.get(u)){int v=e[0],w=e[1];if(w<0)throw new IllegalArgumentException(\"negative edge\");if(du+w<d[v]){d[v]=du+w;q.add(new int[]{v,d[v]});}}}return d;}"
   },
   "9.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>An MST connects all vertices using V-1 edges with minimum total weight.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>An MST connects all vertices using V-1 edges with minimum total weight.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Kruskal adds light edges only when they join different components.<br><br><strong>Dry run and analysis:</strong> Sort edges by weight, add only when union succeeds, stop at V-1 accepted edges. Sorting dominates O(E log E).",
     "code": "static int kruskal(int n,List<int[]> edges){edges.sort(Comparator.comparingInt(e->e[2]));DSU d=new DSU(n);int sum=0,used=0;\nfor(int[] e:edges)if(d.union(e[0],e[1])){sum+=e[2];if(++used==n-1)break;}\nif(used!=n-1)throw new IllegalArgumentException(\"disconnected\");return sum;}"
   },
   "9.9": {
-    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Problems combine graph representation, traversal, topological sorting, shortest paths and MST.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter models relationships as graphs and develops traversal, ordering, shortest-path and spanning-tree algorithms.</p><p>Problems combine graph representation, traversal, topological sorting, shortest paths and MST.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Choose based on direction, weights and connectivity; avoid Dijkstra with negative weights.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.1": {
@@ -292,17 +292,17 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Stable sorting preserves equal-key order.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.5": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Bubble sort swaps adjacent out-of-order values.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Bubble sort swaps adjacent out-of-order values.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> [5,1,4]→[1,5,4]→[1,4,5]; early exit gives linear best case.<br><br><strong>Dry run and analysis:</strong> [5,1,4]→[1,5,4]→[1,4,5]. A no-swap pass stops. Best O(n), average/worst O(n²), space O(1).",
     "code": "static void bubbleSort(int[] a){for(int end=a.length-1;end>0;end--){boolean swapped=false;\nfor(int i=0;i<end;i++)if(a[i]>a[i+1]){int t=a[i];a[i]=a[i+1];a[i+1]=t;swapped=true;}if(!swapped)return;}}"
   },
   "10.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Selection sort selects the minimum of the unsorted suffix; comparisons remain quadratic.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Selection sort selects the minimum of the unsorted suffix; comparisons remain quadratic.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> [4,2,3]→[2,4,3]→[2,3,4].<br><br><strong>Dry run and analysis:</strong> [4,2,3]→[2,4,3]→[2,3,4]. Comparisons Θ(n²) in all cases, extra space O(1).",
     "code": "static void selectionSort(int[] a){for(int i=0;i<a.length-1;i++){int min=i;for(int j=i+1;j<a.length;j++)if(a[j]<a[min])min=j;int t=a[i];a[i]=a[min];a[min]=t;}}"
   },
   "10.7": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Insertion sort shifts larger values right to grow a sorted prefix.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Insertion sort shifts larger values right to grow a sorted prefix.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> [4,2,3]→[2,4,3]→[2,3,4]; best O(n), average/worst O(n²).<br><br><strong>Dry run and analysis:</strong> [4,2,3]→[2,4,3]→[2,3,4]. Best O(n), average/worst O(n²), space O(1).",
     "code": "static void insertionSort(int[] a){for(int i=1;i<a.length;i++){int key=a[i],j=i-1;while(j>=0&&a[j]>key){a[j+1]=a[j];j--;}a[j+1]=key;}}"
   },
@@ -311,7 +311,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Runtime depends on the selected gap sequence.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.9": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Merge sort recursively sorts halves and merges; time O(n log n), auxiliary array O(n).</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Merge sort recursively sorts halves and merges; time O(n log n), auxiliary array O(n).</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Merge [2,5] and [1,4] to [1,2,4,5].<br><br><strong>Dry run and analysis:</strong> Split [4,1,3,2], sort halves [1,4] and [2,3], merge [1,2,3,4]. O(n log n) time, O(n) space.",
     "code": "static void mergeSort(int[] a){if(a.length<2)return;int m=a.length/2;int[] l=Arrays.copyOfRange(a,0,m),r=Arrays.copyOfRange(a,m,a.length);\nmergeSort(l);mergeSort(r);int i=0,j=0,k=0;while(i<l.length&&j<r.length)a[k++]=l[i]<=r[j]?l[i++]:r[j++];\nwhile(i<l.length)a[k++]=l[i++];while(j<r.length)a[k++]=r[j++];}"
   },
@@ -320,7 +320,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Use max-heap for ascending order; sorted suffix grows from end.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Quicksort partitions around a pivot then sorts both sides; expected O(n log n), worst O(n²).</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Quicksort partitions around a pivot then sorts both sides; expected O(n log n), worst O(n²).</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Partition [4,2,5,1,3] around pivot 3 then recurse.<br><br><strong>Dry run and analysis:</strong> Partition [4,2,5,1,3] around 3 then recurse. Expected O(n log n), worst O(n²).",
     "code": "static void quickSort(int[] a,int lo,int hi){if(lo>=hi)return;int pivot=a[hi],p=lo;\nfor(int i=lo;i<hi;i++)if(a[i]<=pivot){int t=a[i];a[i]=a[p];a[p]=t;p++;}\nint t=a[p];a[p]=a[hi];a[hi]=t;quickSort(a,lo,p-1);quickSort(a,p+1,hi);}"
   },
@@ -357,7 +357,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Sort chunks to disk and perform multiway merge.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "10.20": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Problems apply comparison sorts, partitioning, stability, linear-sort assumptions and external sorting.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares sorting families, assumptions, growth rates, stability and memory.</p><p>Problems apply comparison sorts, partitioning, stability, linear-sort assumptions and external sorting.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> State key-range, stability and memory assumptions before claiming linear time.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "11.1": {
@@ -381,7 +381,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Search 5 in [1,3,7,9]; stop at 7.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "11.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Binary search halves a sorted interval each step; requires sorted input and O(log n) time.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Binary search halves a sorted interval each step; requires sorted input and O(log n) time.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> [1,3,5,7,9], target 7: middle 5 sends right; next mid 7 matches.<br><br><strong>Dry run and analysis:</strong> [1,3,5,7,9], target 7: mid 5 sends right; next mid 7 matches. O(log n), O(1) iterative space.",
     "code": "static int binarySearch(int[] a,int target){int lo=0,hi=a.length-1;while(lo<=hi){int mid=lo+(hi-lo)/2;\nif(a[mid]==target)return mid;if(a[mid]<target)lo=mid+1;else hi=mid-1;}return -1;}"
   },
@@ -402,7 +402,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> ABABA contains ABA at indices 0 and 2 with overlaps.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "11.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Problems combine linear, ordered, binary, interpolation, symbol-table and string search.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Problems combine linear, ordered, binary, interpolation, symbol-table and string search.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Trace bounds and verify sortedness assumptions.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "12.1": {
@@ -414,7 +414,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Third smallest in [8,1,6,3,2] is index 2 after sorting.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "12.3": {
-    "html": "<p><strong>Chapter context:</strong> This chapter finds elements by rank without sorting all input.</p><p>Partition selection continues only in the side containing the rank; quickselect expected O(n), worst O(n²).</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter finds elements by rank without sorting all input.</p><p>Partition selection continues only in the side containing the rank; quickselect expected O(n), worst O(n²).</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> If pivot lands at k, return it; otherwise discard the opposite partition.<br><br><strong>Dry run and analysis:</strong> Partition around pivot; return if its rank is k, otherwise continue only in the side containing k. Expected O(n), worst O(n²).",
     "code": "static int quickSelect(int[] a,int k){if(k<0||k>=a.length)throw new IllegalArgumentException();int lo=0,hi=a.length-1;\nwhile(lo<=hi){int pivot=a[hi],p=lo;for(int i=lo;i<hi;i++)if(a[i]<=pivot){int t=a[i];a[i]=a[p];a[p]=t;p++;}\nint t=a[p];a[p]=a[hi];a[hi]=t;if(p==k)return a[p];if(p<k)lo=p+1;else hi=p-1;}throw new IllegalStateException();}"
   },
@@ -427,7 +427,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Maintain k smallest in a max heap; sort them at end if required.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "12.6": {
-    "html": "<p><strong>Chapter context:</strong> This chapter finds elements by rank without sorting all input.</p><p>Problems cover rank, sorting selection, partition selection, median of medians and k-smallest.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter finds elements by rank without sorting all input.</p><p>Problems cover rank, sorting selection, partition selection, median of medians and k-smallest.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Trace duplicate values and specify median convention.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "13.1": {
@@ -515,7 +515,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Any zero query bit means definitely absent; all set means possibly present.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "14.18": {
-    "html": "<p><strong>Chapter context:</strong> This chapter explains hash functions, table design, load factor, collisions and Bloom filters.</p><p>Problems apply hash functions, collisions, load factor, resizing and Bloom filters.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter explains hash functions, table design, load factor, collisions and Bloom filters.</p><p>Problems apply hash functions, collisions, load factor, resizing and Bloom filters.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Test equal keys, collisions, deletion then lookup, resize and high load.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "15.1": {
@@ -527,7 +527,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> ABABA contains ABA at 0 and 2 when overlaps count.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "15.3": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies pattern matching and data structures for strings and prefixes.</p><p>Brute force aligns the pattern at each start and compares left-to-right; worst O(nm).</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies pattern matching and data structures for strings and prefixes.</p><p>Brute force aligns the pattern at each start and compares left-to-right; worst O(nm).</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> ABABA with ABA matches at 0 and 2; repeated prefixes repeat checks.<br><br><strong>Dry run and analysis:</strong> ABABA with ABA matches at indices 0 and 2. Worst O(nm) time, O(1) extra space excluding results.",
     "code": "static List<Integer> matches(String text,String p){List<Integer> out=new ArrayList<>();for(int s=0;s+p.length()<=text.length();s++){\nint j=0;while(j<p.length()&&text.charAt(s+j)==p.charAt(j))j++;if(j==p.length())out.add(s);}return out;}"
   },
@@ -576,7 +576,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> A substring labels a path from the suffix-tree root.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "15.15": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies pattern matching and data structures for strings and prefixes.</p><p>Problems apply brute force, Rabin-Karp, automata, KMP, Boyer-Moore and string structures.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies pattern matching and data structures for strings and prefixes.</p><p>Problems apply brute force, Rabin-Karp, automata, KMP, Boyer-Moore and string structures.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Trace text index, pattern state and fallback shift after every mismatch.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "16.1": {
@@ -628,7 +628,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Earliest-finish activity can replace the first activity in an optimal schedule.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "17.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter studies when locally optimal choices can be proved globally optimal.</p><p>Problems test safe choices and scheduling/graph optimization.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter studies when locally optimal choices can be proved globally optimal.</p><p>Problems test safe choices and scheduling/graph optimization.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> State choice rule, proof and sorting/heap costs.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "18.1": {
@@ -668,7 +668,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Derive the recurrence from the actual algorithm.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "18.10": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops divide, conquer, combine and recurrence analysis.</p><p>Problems apply recurrence building, recursion trees, Master Theorem and design.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops divide, conquer, combine and recurrence analysis.</p><p>Problems apply recurrence building, recursion trees, Master Theorem and design.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> T(n)=3T(n/2)+n is Θ(n^(log₂3)).<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "19.1": {
@@ -688,7 +688,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Subset DP may have 2^n states, still exponential.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "19.5": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>Memoization uses recursion and cache; tabulation fills iteratively.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>Memoization uses recursion and cache; tabulation fills iteratively.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Fibonacci computes each value once from two previous values.<br><br><strong>Dry run and analysis:</strong> Fibonacci 5: start 0,1 and generate 1,2,3,5. O(n) time and O(1) extra space.",
     "code": "static int fib(int n){if(n<0)throw new IllegalArgumentException();if(n<2)return n;int a=0,b=1;for(int i=2;i<=n;i++){int c=a+b;a=b;b=c;}return b;}"
   },
@@ -701,12 +701,12 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Test smallest inputs; unclear state meaning often causes wrong transitions.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "19.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>LCS finds an order-preserving subsequence, not necessarily contiguous.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>LCS finds an order-preserving subsequence, not necessarily contiguous.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> Match uses 1+diagonal; mismatch max(top,left); time/space O(mn).<br><br><strong>Dry run and analysis:</strong> LCS of ABC and AC is AC, length 2. DP time and table space O(mn).",
     "code": "static int lcs(String a,String b){int[][] dp=new int[a.length()+1][b.length()+1];\nfor(int i=1;i<=a.length();i++)for(int j=1;j<=b.length();j++)dp[i][j]=a.charAt(i-1)==b.charAt(j-1)?1+dp[i-1][j-1]:Math.max(dp[i-1][j],dp[i][j-1]);\nreturn dp[a.length()][b.length()];}"
   },
   "19.9": {
-    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>Problems apply state design, memoization, tabulation and reconstruction.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter develops DP through states and reuse of overlapping subproblems.</p><p>Problems apply state design, memoization, tabulation and reconstruction.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Length-only optimization may discard data needed to rebuild the sequence.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "20.1": {
@@ -738,7 +738,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> To prove X NP-hard, reduce known NP-hard Y to X in polynomial time.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "20.8": {
-    "html": "<p><strong>Chapter context:</strong> This chapter shifts from algorithms to decision-problem classes and reductions.</p><p>Problems apply decision formulation, verification, class relationships and reductions.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter shifts from algorithms to decision-problem classes and reductions.</p><p>Problems apply decision formulation, verification, class relationships and reductions.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> NP-completeness requires membership in NP and NP-hardness.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "21.1": {
@@ -746,12 +746,12 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> Java int is 32-bit and long 64-bit two's complement.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "21.2": {
-    "html": "<p><strong>Chapter context:</strong> This chapter collects bitwise techniques and other programming questions.</p><p>Topics include AND, OR, XOR, shifts, complement, bit test/set/clear/toggle, rightmost-one/zero, powers of two, arithmetic by powers of two, modulo, bit reversal/counting, trailing-zero masks, odd/even bit swap and average without division.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter collects bitwise techniques and other programming questions.</p><p>Topics include AND, OR, XOR, shifts, complement, bit test/set/clear/toggle, rightmost-one/zero, powers of two, arithmetic by powers of two, modulo, bit reversal/counting, trailing-zero masks, odd/even bit swap and average without division.</p><p><strong>Java note:</strong> The code panel shows a method-level example. Add standard imports and any surrounding node or graph types named by the example when compiling it as a standalone program.</p>",
     "trace": "<strong>Example:</strong> For bit k use 1<<k: test x&mask, set x|mask, clear x&~mask, toggle x^mask. x&(x-1) clears rightmost one; positive powers of two satisfy x&(x-1)==0.<br><br><strong>Dry run and analysis:</strong> For 10 (1010), bit 1 is set; set bit 0 gives 1011; clear bit 3 gives 0011; toggle bit 1 gives 1001.",
     "code": "static boolean bitIsSet(int x,int k){if(k<0||k>=32)throw new IllegalArgumentException();return (x&(1<<k))!=0;}\nstatic int setBit(int x,int k){return x|(1<<k);} static int clearBit(int x,int k){return x&~(1<<k);}\nstatic int toggleBit(int x,int k){return x^(1<<k);} static boolean isPowerOfTwo(int x){return x>0&&(x&(x-1))==0;}"
   },
   "21.3": {
-    "html": "<p><strong>Chapter context:</strong> This chapter collects bitwise techniques and other programming questions.</p><p>The final section collects programming questions reusing earlier techniques.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter collects bitwise techniques and other programming questions.</p><p>The final section collects programming questions reusing earlier techniques.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
     "trace": "<strong>Example:</strong> Test boundaries, duplicates, negatives, overflow and maximum input sizes.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   }
 };
