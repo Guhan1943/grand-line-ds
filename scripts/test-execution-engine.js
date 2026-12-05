@@ -30,6 +30,7 @@ assert.equal(linearMiss.steps.at(-2).eventType, "not-found");
 const binary = run({ values: [1, 3, 5, 7, 9, 11], operation: "binarySearch", argument: 9 });
 assert.deepEqual(binary.result, { index: 4, found: true });
 assert.ok(binary.steps.some(step => step.eventType === "move-low" || step.eventType === "move-high"));
+assert.ok(binary.steps.some(step => step.eventType === "compare-direction"));
 const binaryMiss = run({ values: [1, 3, 5], operation: "binarySearch", argument: 4 });
 assert.equal(binaryMiss.result.found, false);
 assert.throws(() => run({ values: [3, 1, 2], operation: "binarySearch", argument: 2 }), /ascending order/);
@@ -70,6 +71,7 @@ traces.forEach(trace => {
     assert.ok(Array.isArray(step.beforeState));
     assert.ok(Array.isArray(step.afterState));
     assert.equal(step.counters.total, step.counters.operations + step.counters.comparisons);
+    assert.deepEqual(step.changes, history.diff(step.beforeState, step.afterState).changes);
   });
   const replay = history.buildHistory(trace.steps, 4);
   trace.steps.forEach((step, index) => {
