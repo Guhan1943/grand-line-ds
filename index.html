@@ -292,7 +292,8 @@ function renderLesson(){
   const lesson = lessons[item.section[0]];
   if(lesson){
     body.innerHTML = (lesson.html || "") + ((window.GRAND_LINE_PROBLEM_SETS || {})[item.section[0]] || "");
-    const codeExample = lesson.code || ((window.GRAND_LINE_PROBLEM_CODE || {})[item.section[0]]);\n    if(codeExample){code.textContent = codeExample;code.hidden = false;}
+    const codeExample = lesson.code || ((window.GRAND_LINE_PROBLEM_CODE || {})[item.section[0]]);
+    if(codeExample){code.textContent = codeExample;code.hidden = false;}
     if(lesson.trace){trace.innerHTML = lesson.trace;trace.hidden = false;}
   } else {
     body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This section remains in the roadmap so no part of the book is skipped. Its explanation, source examples adapted to Java, dry run, complexity analysis and practice exercises will be added before it is treated as a completed lesson.</div>';
