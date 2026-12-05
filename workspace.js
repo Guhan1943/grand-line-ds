@@ -57,7 +57,7 @@ function showPage(name,updateHash){
   breadcrumb.textContent=(page==="overview"||page==="visualizer"?"Workspace":"Grand Line DSA")+" / "+labels[page];
   renderHeaderActions(page);
   closeDrawer();
-  if(updateHash&&window.location.hash!=="#"+page)history.replaceState(null,"","#"+page);
+  if(updateHash&&window.location.hash!=="#"+page)history.pushState({workspacePage:page},"","#"+page);
   document.title="Grand Line DSA · "+labels[page];
 }
 function renderHeaderActions(page){
@@ -101,10 +101,26 @@ function init(){
   document.getElementById("workspaceThemeToggle").addEventListener("click",function(){const next=body.dataset.theme==="dark"?"light":"dark";applyTheme(next);safeWrite(THEME_KEY,next);});
   navLinks.forEach(function(link){link.addEventListener("click",function(){showPage(link.dataset.workspaceTarget,true);});});
   window.addEventListener("hashchange",function(){showPage(window.location.hash.slice(1),false);});
+  window.addEventListener("popstate",function(){showPage(window.location.hash.slice(1),false);});
   document.addEventListener("keydown",function(event){if(event.key==="Escape"&&body.classList.contains("drawer-open"))closeDrawer();});
   const initial=window.location.hash.slice(1);
   showPage(labels[initial]?initial:"overview",!labels[initial]);
-  window.GrandLineWorkspace={navigate:function(page){showPage(page,true);},toast:showToast,getCurrentPage:function(){return currentPage;}};
+  const dialog=document.getElementById("workspaceDialog");
+  let dialogResolve=null;
+  document.getElementById("workspaceDialogCancel").addEventListener("click",function(){if(dialog.open)dialog.close("cancel");});
+  document.getElementById("workspaceDialogConfirm").addEventListener("click",function(){if(dialog.open)dialog.close("confirm");});
+  dialog.addEventListener("close",function(){if(dialogResolve){dialogResolve(dialog.returnValue==="confirm");dialogResolve=null;}});
+  window.GrandLineWorkspace={
+    navigate:function(page){if(labels[page])showPage(page,true);},
+    toast:showToast,
+    confirm:function(message,heading){
+      document.getElementById("workspaceDialogTitle").textContent=heading||"Confirm action";
+      document.getElementById("workspaceDialogMessage").textContent=message;
+      dialog.showModal();
+      return new Promise(function(resolve){dialogResolve=resolve;});
+    },
+    getCurrentPage:function(){return currentPage;}
+  };
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
