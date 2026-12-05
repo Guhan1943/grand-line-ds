@@ -55,7 +55,7 @@ Binary search never sorts automatically. When the entered values are not ascendi
 - Selectable execution-history entries.
 - Completion summary with final array, result, operation/comparison counts, and best/average/worst time plus auxiliary-space complexity.
 - Inline validation errors; invalid builds do not clear the user's inputs or replace the last valid trace.
-- Operation-specific example restoration and an explicit empty-array input.
+- Operation-specific example restoration plus reusable Duplicates, Sorted, Single element, and Empty array presets.
 
 The optional Java panel is not included: there is not yet a verified Java-line-to-trace mapping. Showing line highlighting without that mapping would be misleading.
 
@@ -80,7 +80,7 @@ The execution-engine CI job has passed on commit \`c646c81b4625001cc42916f3e8724
 - Array algorithm, trace, validation, and history tests.
 - Existing Java example compilation.
 
-The final PR must also pass the newly added visualizer contract checks and JavaScript syntax checks. Record the final run ID and conclusion here after the PR workflow completes.
+GitHub Actions run **47557801965** completed successfully on commit `53de487e5477c0e1748f577f1736f758200f2779`. Curriculum, workspace, execution engine/history, visualizer contract, JavaScript syntax, and Java compilation steps all passed. A final run is required after the subsequent edge-case preset additions.
 
 ## Manual verification still required
 
