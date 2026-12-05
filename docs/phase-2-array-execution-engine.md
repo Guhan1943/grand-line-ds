@@ -75,13 +75,17 @@ The optional Java panel is not included: there is not yet a verified Java-line-t
 
 ## Automated verification
 
-The execution-engine CI job has passed on commit \`c646c81b4625001cc42916f3e8724f4a776e3a4a\` for:
+GitHub Actions run **47558140760** completed successfully on commit `75072e949e27507e14f45f25dde35d025fc26049`.
+
+All workflow steps passed:
 - Curriculum and lesson validation.
 - Phase 1 workspace validation.
-- Array algorithm, trace, validation, and history tests.
-- Existing Java example compilation.
+- Array algorithm, input-validation, stable trace, state-change, and history-reconstruction tests.
+- Visualizer operation/control, synchronization, example-preset, theme, and preference contract checks.
+- JavaScript syntax checks for all new and updated visualizer modules.
+- Java compilation: **54/54** lesson and problem-set snippets.
 
-GitHub Actions run **47557801965** completed successfully on commit `53de487e5477c0e1748f577f1736f758200f2779`. Curriculum, workspace, execution engine/history, visualizer contract, JavaScript syntax, and Java compilation steps all passed. A final run is required after the subsequent edge-case preset and inspector-preference test additions.
+Engine tests include empty, single-element, duplicate, sorted, and maximum-size arrays, as well as invalid values, indices, unsorted binary-search input, and insertion beyond the supported size.
 
 ## Manual verification still required
 
