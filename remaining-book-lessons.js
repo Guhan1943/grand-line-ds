@@ -402,7 +402,7 @@ window.GRAND_LINE_REMAINING_LESSONS = {
     "trace": "<strong>Example:</strong> ABABA contains ABA at indices 0 and 2 with overlaps.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "11.11": {
-    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Problems combine linear, ordered, binary, interpolation, symbol-table and string search.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p>",
+    "html": "<p><strong>Chapter context:</strong> This chapter compares searching strategies and how order affects lookup cost.</p><p>Problems combine linear, ordered, binary, interpolation, symbol-table and string search.</p><p><strong>Source coverage note:</strong> This page contains representative book-aligned problems and techniques, not a full transcription of every exercise, diagram, and printed solution. Use the corresponding PDF section for the complete original problem set.</p><p><strong>Problem coverage:</strong> All 80 source questions are indexed below, including array mutation constraints, XOR methods, sorted/rotated arrays, majority queries, and matrix-search problems.</p>",
     "trace": "<strong>Example:</strong> Trace bounds and verify sortedness assumptions.<br><br><strong>Study check:</strong> Trace by hand, state the invariant, test boundary cases, then derive time and auxiliary-space costs."
   },
   "12.1": {
