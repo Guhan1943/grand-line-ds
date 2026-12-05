@@ -98,7 +98,9 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 - Initial local release must not imply cloud features exist.
 - Default profile created on first visit; no setup form blocks entry.
 - Display name and avatar optional and editable later; changes persist locally. No personal information required.
-- **Avatar choice pending:** preset avatars, initials, or both (initials by default, built-in choices and custom image upload).
+- **Avatar behavior confirmed: both.** Use an initials avatar by default; learners can choose a built-in preset avatar or upload a custom image.
+- Custom avatar upload is optional. Provide a sensible initials fallback if no image is selected or an uploaded image is unavailable.
+- Store the selected avatar choice in the local learner profile. Cloud profile/avatar synchronization remains deferred with the rest of cloud sync.
 
 ## 6. Visualizer operations, inputs, and playback
 
@@ -276,7 +278,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 
 ### Remaining specification work
 
-- [ ] Decide avatar behavior.
+- [x] Decide avatar behavior: initials by default, preset avatar selection, and optional custom image upload.
 - [ ] Define any remaining profile/account details.
 - [ ] Review full specification for conflicts and missing requirements.
 - [ ] Convert requirements into agent prompts grouped by implementation phase.
