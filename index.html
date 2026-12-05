@@ -76,9 +76,50 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 @media(max-width:420px){.section-row{grid-template-columns:1fr}.section-select{max-width:100%}.chapter summary{padding:11px}.stat{padding:11px}}
 </style>
 <link rel="stylesheet" href="./visualizer.css">
+<link rel="stylesheet" href="./workspace.css">
 </head>
 <body>
-<div class="shell">
+<div class="app-shell" id="appShell">
+<aside class="workspace-sidebar" id="workspaceSidebar" aria-label="Workspace navigation">
+  <a class="workspace-brand" href="#overview" aria-label="Grand Line DSA overview">
+    <span class="workspace-brand-mark" aria-hidden="true">航</span>
+    <span class="workspace-brand-copy"><strong>Grand Line DSA</strong><span>Java learning workspace</span></span>
+  </a>
+  <nav class="workspace-nav" aria-label="Primary navigation">
+    <div class="workspace-nav-group">
+      <div class="workspace-nav-label">Workspace</div>
+      <button class="workspace-nav-link" type="button" data-workspace-target="overview"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Overview</span></button>
+      <button class="workspace-nav-link" type="button" data-workspace-target="visualizer"><span class="workspace-nav-icon" aria-hidden="true">▦</span><span class="workspace-nav-text">Visualizer</span></button>
+      <button class="workspace-nav-link" type="button" data-workspace-target="experiments"><span class="workspace-nav-icon" aria-hidden="true">◫</span><span class="workspace-nav-text">Experiments</span></button>
+      <button class="workspace-nav-link" type="button" data-workspace-target="templates"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Templates</span></button>
+    </div>
+    <div class="workspace-nav-group">
+      <div class="workspace-nav-label">Learning</div>
+      <button class="workspace-nav-link" type="button" data-workspace-target="challenges"><span class="workspace-nav-icon" aria-hidden="true">◇</span><span class="workspace-nav-text">Challenges</span></button>
+      <button class="workspace-nav-link" type="button" data-workspace-target="progress"><span class="workspace-nav-icon" aria-hidden="true">↗</span><span class="workspace-nav-text">Progress</span></button>
+    </div>
+    <div class="workspace-nav-group">
+      <div class="workspace-nav-label">Account</div>
+      <button class="workspace-nav-link" type="button" data-workspace-target="settings"><span class="workspace-nav-icon" aria-hidden="true">⚙</span><span class="workspace-nav-text">Settings</span></button>
+    </div>
+  </nav>
+  <div class="workspace-sidebar-footer">
+    <button class="workspace-sidebar-toggle" id="workspaceSidebarToggle" type="button" aria-expanded="true" aria-label="Collapse sidebar"><span aria-hidden="true">⇤</span><span class="workspace-sidebar-toggle-text">Collapse sidebar</span></button>
+  </div>
+</aside>
+<div class="workspace-main">
+  <header class="workspace-header">
+    <div class="workspace-heading">
+      <button class="workspace-mobile-menu" id="workspaceMobileMenu" type="button" aria-label="Open navigation menu" aria-controls="workspaceSidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+      <div><div class="workspace-breadcrumb" id="workspaceBreadcrumb">Workspace / Overview</div><h1 class="workspace-page-title" id="workspacePageTitle">Overview</h1></div>
+    </div>
+    <div class="workspace-header-actions" id="workspaceHeaderActions">
+      <button class="workspace-action" id="workspaceThemeToggle" type="button">Light theme</button>
+    </div>
+  </header>
+  <main class="workspace-pages" id="workspacePages">
+    <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Overview">
+      <div class="shell workspace-content-shell">
 <header>
   <div class="brand">
     <div class="brand-mark" aria-hidden="true">航</div>
@@ -152,11 +193,37 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <span>Progress is saved in this browser.</span>
 </footer>
 </div>
+    </section>
+    <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
+      <section class="panel" id="visualizerPanel"><div id="dsaVisualizer"></div></section>
+    </section>
+    <section class="workspace-page" id="page-experiments" data-workspace-page="experiments" aria-label="Experiments" hidden>
+      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">◫</div><div class="eyebrow">Workspace</div><h2>Experiments</h2><p>Keep algorithm explorations organized into separate working sessions. This page is the Phase 1 integration point; experiment creation, saving, and restoration are introduced in Phase 3.</p><div class="workspace-phase-note">Workspace shell ready · Experiment behavior is not part of Phase 1.</div></div>
+    </section>
+    <section class="workspace-page" id="page-templates" data-workspace-page="templates" aria-label="Templates" hidden>
+      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">▤</div><div class="eyebrow">Workspace</div><h2>Templates</h2><p>Reusable examples and edge-case inputs will be available here. Template management and application are introduced in Phase 3.</p><div class="workspace-phase-note">Workspace shell ready · Template behavior is not part of Phase 1.</div></div>
+    </section>
+    <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
+      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">◇</div><div class="eyebrow">Learning</div><h2>Challenges</h2><p>Practice tasks, progressive hints, retries, and mastery tracking will be added in Phase 4.</p><div class="workspace-phase-note">Workspace shell ready · Challenge behavior is not part of Phase 1.</div></div>
+    </section>
+    <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
+      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">↗</div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Your curriculum status remains available on Overview. The unified learning dashboard and challenge metrics are introduced in Phase 4.</p><div class="workspace-phase-note">Workspace shell ready · Progress dashboard behavior is not part of Phase 1.</div></div>
+    </section>
+    <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
+      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">⚙</div><div class="eyebrow">Account</div><h2>Settings</h2><p>Appearance, playback, accessibility, notifications, profile, and data controls will be introduced in Phase 5. Theme selection is available from the workspace header.</p><div class="workspace-phase-note">Workspace shell ready · Full settings behavior is not part of Phase 1.</div></div>
+    </section>
+  </main>
+  <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
+  <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
+  <dialog class="workspace-dialog" id="workspaceDialog" aria-labelledby="workspaceDialogTitle"><div class="workspace-dialog-inner"><h2 id="workspaceDialogTitle">Workspace dialog</h2><p id="workspaceDialogMessage"></p><div class="workspace-header-actions"><button class="workspace-action" type="button" id="workspaceDialogCancel">Cancel</button><button class="workspace-action workspace-action-primary" type="button" id="workspaceDialogConfirm">Confirm</button></div></div></dialog>
+</div>
+</div>
 <script src="./curriculum.js"></script>
 <script src="./chapter-1-lessons.js"></script>
 <script src="./remaining-book-lessons.js"></script>
 <script src="./problem-set-catalog.js"></script>
 <script src="./problem-set-java-examples.js"></script>
+<script src="./workspace.js"></script>
 <script src="./visualizer.js" defer></script>
 <script>
 (function(){
