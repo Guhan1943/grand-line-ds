@@ -96,6 +96,8 @@ Profile menu: account information; learning statistics, streak, achievements; pr
 - Hybrid responsive layout: category sidebar on desktop and a compact category selector on mobile.
 - Categories: Appearance, Playback, Accessibility, Notifications, Profile, and Data & Privacy.
 - Each category has a focused settings view; changing categories does not discard unsaved edits.
+- Settings save automatically when changed; show a brief saved/saving/error status where useful. Do not require a separate Save button.
+- Provide a Restore Defaults action for settings, with a preview or clear explanation of what will reset and explicit confirmation. Restoring settings must not delete progress or experiments.
 
 - Account creation optional; workspace works without sign-in.
 - Create local learner profile in browser automatically. Local progress and experiments work without account.
@@ -277,6 +279,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Automatic local profile creation with optional personalization.
 - [x] Default display name is “Learner”, editable later without a setup form.
 - [x] Settings use a desktop category sidebar and mobile category selector, with six focused categories.
+- [x] Settings autosave on change; restoring defaults is explicit and separate from learning-data deletion.
 - [x] Local profile deletion permanently removes profile data, progress, and experiments after confirmation.
 - [x] Offer optional backup export in the deletion flow before permanent deletion.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
