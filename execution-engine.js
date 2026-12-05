@@ -130,8 +130,16 @@
         eventType: type,
         beforeState: before,
         afterState: after,
-        changes: before.length !== after.length || before.some((v, i) => v !== after[i])
-          ? { from: before, to: after } : [],
+        changes: (function () {
+          const items = [];
+          const size = Math.max(before.length, after.length);
+          for (let index = 0; index < size; index++) {
+            if (before[index] !== after[index] || index >= before.length || index >= after.length) {
+              items.push({ index: index, before: before[index], after: after[index] });
+            }
+          }
+          return items;
+        })(),
         variables: Object.assign({}, variables || {}),
         pseudocodeLine: line,
         explanation: explanation,
@@ -199,7 +207,11 @@
           emit("move-high", null, { low: low, high: high, mid: mid }, 5, "The middle value is larger. Discard the right half by moving high to " + high + ".", 1, 0);
         }
       }
-      if (foundIndex < 0) emit("not-found", null, { low: low, high: high, target: config.argument }, 7, "The search range is empty. The target is not present.", 0, 0);
+      if (foundIndex < 0) {
+        emit("condition", null, { low: low, high: high, continues: false }, 1,
+          "Check the loop boundary: low (" + low + ") is now greater than high (" + high + "), so the search stops.", 0, 1);
+        emit("not-found", null, { low: low, high: high, target: config.argument }, 7, "The search range is empty. The target is not present.", 0, 0);
+      }
       result = { index: foundIndex, found: foundIndex >= 0 };
     } else if (operation === "insert") {
       const index = config.argument;
