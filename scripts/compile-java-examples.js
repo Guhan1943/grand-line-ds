@@ -57,7 +57,7 @@ try {
     fs.writeFileSync(sourcePath, source, "utf8");
     const result = spawnSync("javac", ["-encoding", "UTF-8", "-d", outputPath, sourcePath], {
       encoding: "utf8",
-      timeout: 20000,
+      timeout: 30000,
     });
     if (result.error || result.status !== 0) {
       failures.push({
