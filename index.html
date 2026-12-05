@@ -153,6 +153,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <script src="./chapter-1-lessons.js"></script>
 <script src="./remaining-book-lessons.js"></script>
 <script src="./problem-set-catalog.js"></script>
+<script src="./problem-set-java-examples.js"></script>
 <script>
 (function(){
 "use strict";
@@ -291,7 +292,7 @@ function renderLesson(){
   const lesson = lessons[item.section[0]];
   if(lesson){
     body.innerHTML = (lesson.html || "") + ((window.GRAND_LINE_PROBLEM_SETS || {})[item.section[0]] || "");
-    if(lesson.code){code.textContent = lesson.code;code.hidden = false;}
+    const codeExample = lesson.code || ((window.GRAND_LINE_PROBLEM_CODE || {})[item.section[0]]);\n    if(codeExample){code.textContent = codeExample;code.hidden = false;}
     if(lesson.trace){trace.innerHTML = lesson.trace;trace.hidden = false;}
   } else {
     body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This section remains in the roadmap so no part of the book is skipped. Its explanation, source examples adapted to Java, dry run, complexity analysis and practice exercises will be added before it is treated as a completed lesson.</div>';
