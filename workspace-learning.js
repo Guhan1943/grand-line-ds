@@ -160,7 +160,14 @@
   function openVisualizer(config) {
     lessonContext = config;
     if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("visualizer");
+    let attempts = 0;
     const start = function () {
+      if (!$("#vizBuild")) {
+        attempts++;
+        if (attempts < 40) window.setTimeout(start, 50);
+        else if (window.GrandLineWorkspace) window.GrandLineWorkspace.toast("The visualizer is still loading. Try again in a moment.");
+        return;
+      }
       const opButton = document.querySelector('[data-operation="' + config.operation + '"]');
       if (window.GrandLineExperiments && window.GrandLineExperiments.startNew) {
         const started = window.GrandLineExperiments.startNew({ operation: config.operation, inputs: config.inputs });
@@ -171,16 +178,11 @@
       values.value = config.inputs.values;
       argument.value = config.inputs.argument;
       value.value = config.inputs.value;
-      ["input"].forEach(type => {
-        values.dispatchEvent(new Event(type, { bubbles: true }));
-        argument.dispatchEvent(new Event(type, { bubbles: true }));
-        value.dispatchEvent(new Event(type, { bubbles: true }));
-      });
-      const build = $("#vizBuild");
-      if (build) build.click();
+      [values, argument, value].forEach(node => node.dispatchEvent(new Event("input", { bubbles: true })));
+      $("#vizBuild").click();
       renderLessonContext();
     };
-    window.setTimeout(start, 0);
+    start();
   }
   function renderLessonContext() {
     const root = $("#dsaVisualizer");
@@ -303,8 +305,10 @@
       if (next) { selectChallenge(next.challenge.id); if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges"); }
     }
   });
-  const completion = $("#vizCompletion");
-  if (completion && typeof MutationObserver !== "undefined") {
+  function attachCompletionObserver() {
+    const completion = $("#vizCompletion");
+    if (!completion || completion.dataset.learningProgressObserved === "true" || typeof MutationObserver === "undefined") return;
+    completion.dataset.learningProgressObserved = "true";
     const observer = new MutationObserver(function () {
       if (!completion.hidden) {
         const operationTitle = $("#vizOperationTitle");
@@ -317,12 +321,18 @@
             Progress.setSectionStatus(sectionId, "studied");
             if (window.GrandLineBook && window.GrandLineBook.getStatus(sectionId) !== "mastered") window.GrandLineBook.setStatus(sectionId, "studied");
           }
+          if (!Progress.isHealthy() && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result.");
           renderProgress();
         }
       }
     });
     observer.observe(completion, { attributes: true, attributeFilter: ["hidden"] });
   }
+  const visualizerMount = $("#dsaVisualizer");
+  if (visualizerMount && typeof MutationObserver !== "undefined") {
+    new MutationObserver(attachCompletionObserver).observe(visualizerMount, { childList: true, subtree: true });
+  }
+  attachCompletionObserver();
   document.addEventListener("click", function (event) {
     if (event.target.closest("[data-reset-lesson-example]")) resetLessonExample();
     else if (event.target.closest("[data-return-lesson]")) returnToLesson();
