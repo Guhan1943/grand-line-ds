@@ -174,9 +174,21 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div id="lessonBody" class="lesson-body"></div>
   <pre id="lessonCode" class="java-code" hidden></pre>
   <div id="lessonTrace" class="trace" hidden></div>
+  <div class="lesson-sequence" aria-label="Curriculum position">
+    <div class="lesson-sequence-track" role="progressbar" aria-label="Position in curriculum" aria-valuemin="1" aria-valuemax="32" aria-valuenow="1">
+      <span id="lessonSequenceProgress"></span>
+    </div>
+    <div class="lesson-sequence-meta">
+      <span id="lessonSequenceLabel" aria-live="polite">Lesson 1 of 32</span>
+      <span id="lessonSequencePercent">3% complete</span>
+    </div>
+  </div>
   <div class="lesson-footer">
     <span id="lessonSource" class="source-label">Learning path</span>
-    <button type="button" class="subtle-button" id="nextSection">Next lesson →</button>
+    <div class="lesson-navigation-actions">
+      <button type="button" class="subtle-button" id="prevSection" disabled>← Previous lesson</button>
+      <button type="button" class="workspace-action workspace-action-primary" id="nextSection">Next lesson →</button>
+    </div>
   </div>
 </section>
 
@@ -447,21 +459,51 @@ function renderLesson(){
     body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This lesson is part of the learning path. Its explanation, Java examples, dry run, complexity analysis and practice exercises can be expanded as the curriculum grows.</div>';
   }
   document.getElementById("lessonSource").textContent = "Module " + item.chapter.number + " · " + item.chapter.title;
-  const next = nextSectionId(item.section[0]);
+  const position = getSectionPosition(item.section[0]);
+  const previous = adjacentSectionId(item.section[0], -1);
+  const next = adjacentSectionId(item.section[0], 1);
+  const progressTrack = document.querySelector(".lesson-sequence-track");
+  const progressFill = document.getElementById("lessonSequenceProgress");
+  const progressLabel = document.getElementById("lessonSequenceLabel");
+  const progressPercent = document.getElementById("lessonSequencePercent");
+  const percent = position.total ? Math.round(position.index / position.total * 100) : 0;
+  if(progressFill) progressFill.style.width = percent + "%";
+  if(progressTrack){
+    progressTrack.setAttribute("aria-valuemax", String(position.total));
+    progressTrack.setAttribute("aria-valuenow", String(position.index));
+    progressTrack.setAttribute("aria-valuetext", "Lesson " + position.index + " of " + position.total);
+  }
+  if(progressLabel) progressLabel.textContent = "Lesson " + position.index + " of " + position.total;
+  if(progressPercent) progressPercent.textContent = percent + "% through curriculum";
+  const previousButton = document.getElementById("prevSection");
+  previousButton.disabled = !previous;
+  previousButton.onclick = function(){ if(previous) selectSection(previous,true); };
   const nextButton = document.getElementById("nextSection");
   nextButton.disabled = !next;
   nextButton.textContent = next ? "Next lesson →" : "End of learning path";
   nextButton.onclick = function(){ if(next) selectSection(next,true); };
 }
-function nextSectionId(id){
-  let found = false;
-  for(const chapter of curriculum){
-    for(const section of chapter.sections){
-      if(found) return section[0];
-      if(section[0] === id) found = true;
-    }
-  }
-  return null;
+function getSectionPosition(id){
+  let index = 0;
+  let total = 0;
+  let found = 0;
+  curriculum.forEach(function(chapter){
+    chapter.sections.forEach(function(section){
+      total++;
+      if(section[0] === id) found = index + 1;
+      index++;
+    });
+  });
+  return { index: found, total: total };
+}
+function adjacentSectionId(id,direction){
+  const sections = [];
+  curriculum.forEach(function(chapter){
+    chapter.sections.forEach(function(section){ sections.push(section[0]); });
+  });
+  const index = sections.indexOf(id);
+  const target = index + direction;
+  return index >= 0 && target >= 0 && target < sections.length ? sections[target] : null;
 }
 function setupTopicDomainFilter(){
   const select = document.getElementById("topicDomainFilter");
