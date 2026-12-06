@@ -207,3 +207,10 @@ body[data-theme="light"] .workspace-placeholder{background:#fff}
  .lesson-navigation-actions button{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){.lesson-sequence-track>span{transition:none}}
+
+
+/* P1 accessibility: visible skip navigation and predictable focus movement. */
+.skip-link{position:fixed;top:8px;left:8px;z-index:200;padding:10px 14px;border:2px solid var(--workspace-accent);border-radius:8px;background:var(--workspace-surface);color:var(--workspace-text);font-size:12px;font-weight:700;transform:translateY(-160%);transition:transform .15s ease}
+.skip-link:focus{transform:translateY(0)}
+#workspacePages:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.skip-link{transition:none}}

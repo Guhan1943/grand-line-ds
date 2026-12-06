@@ -37,17 +37,19 @@ function setSidebarCollapsed(collapsed){
   if(button){button.setAttribute("aria-expanded",String(!collapsed));button.setAttribute("aria-label",collapsed?"Expand sidebar":"Collapse sidebar");}
   safeWrite(SIDEBAR_KEY,collapsed?"collapsed":"expanded");
 }
-function closeDrawer(){
+function closeDrawer(restoreFocus){
   body.classList.remove("drawer-open");
   const menu=document.getElementById("workspaceMobileMenu");
-  if(menu)menu.setAttribute("aria-expanded","false");
+  if(menu){menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open navigation menu");if(restoreFocus)menu.focus();}
 }
 function openDrawer(){
   body.classList.add("drawer-open");
   const menu=document.getElementById("workspaceMobileMenu");
-  if(menu)menu.setAttribute("aria-expanded","true");
+  if(menu){menu.setAttribute("aria-expanded","true");menu.setAttribute("aria-label","Close navigation menu");}
+  const firstLink=sidebar&&sidebar.querySelector("[data-workspace-target]");
+  if(firstLink)firstLink.focus();
 }
-function showPage(name,updateHash){
+function showPage(name,updateHash,moveFocus){
   const page=labels[name]?name:"overview";
   currentPage=page;
   pages.forEach(function(node){node.hidden=node.dataset.workspacePage!==page;});
@@ -62,6 +64,7 @@ function showPage(name,updateHash){
   closeDrawer();
   if(updateHash&&window.location.hash!=="#"+page)history.pushState({workspacePage:page},"","#"+page);
   document.title="Grand Line DSA · "+labels[page];
+  if(moveFocus&&title){title.focus({preventScroll:true});}
 }
 function renderHeaderActions(page){
   actions.innerHTML="";
@@ -107,10 +110,10 @@ function init(){
   document.getElementById("workspaceMobileMenu").addEventListener("click",function(){body.classList.contains("drawer-open")?closeDrawer():openDrawer();});
   overlay.addEventListener("click",closeDrawer);
   document.getElementById("workspaceThemeToggle").addEventListener("click",function(){const next=body.dataset.theme==="dark"?"light":"dark";applyTheme(next);safeWrite(THEME_KEY,next);document.dispatchEvent(new CustomEvent("grand-line:theme-changed",{detail:{theme:next}}));});
-  navLinks.forEach(function(link){link.addEventListener("click",function(){showPage(link.dataset.workspaceTarget,true);});});
+  navLinks.forEach(function(link){link.addEventListener("click",function(){showPage(link.dataset.workspaceTarget,true,true);});});
   window.addEventListener("hashchange",function(){showPage(window.location.hash.slice(1),false);});
   window.addEventListener("popstate",function(){showPage(window.location.hash.slice(1),false);});
-  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&body.classList.contains("drawer-open"))closeDrawer();});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape"&&body.classList.contains("drawer-open"))closeDrawer(true);});
   const initial=window.location.hash.slice(1);
   showPage(labels[initial]?initial:"overview",!labels[initial]);
   const dialog=document.getElementById("workspaceDialog");

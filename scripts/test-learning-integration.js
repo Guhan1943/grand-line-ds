@@ -15,4 +15,9 @@ assert.ok(ui.includes("withExperimentSaveGuard") && ui.includes("flushSave"), "l
 assert.ok(ui.includes("progressDifficultyFilter") && ui.includes("progressMasteryFilter"), "progress dashboard must filter by difficulty and mastery");
 assert.ok(ui.includes("recordOperationExplored") && progress.includes("state.operations[operation]"), "operation exploration must be idempotent");
 assert.ok(engine.includes("binarySearch") && engine.includes("SECTION_MAP"));
+assert.ok(index.includes('id="guidedLearningPath"'), "overview must provide a guided learning path");
+assert.ok(index.includes('data-guided-action="learn"') && index.includes('data-guided-action="visualize"') && index.includes('data-guided-action="predict"') && index.includes('data-guided-action="practice"'), "guided path must connect lesson, visualization, prediction, and practice");
+assert.ok(ui.includes("function renderGuidedLearning") && ui.includes("runGuidedAction"), "guided learning actions must be driven by current lesson context");
+assert.ok(ui.includes('data-guided-stage="visualize"') && ui.includes('data-guided-stage="predict"') && ui.includes('data-guided-stage="practice"'), "guided path must communicate available and exploratory stages");
+assert.ok(ui.includes('difficulty = action === "predict" ? "beginner" : "intermediate"'), "prediction and independent practice must use different challenge levels");
 console.log("Phase 4 integration contract tests passed.");

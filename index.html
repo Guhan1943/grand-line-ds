@@ -94,6 +94,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <link rel="stylesheet" href="./workspace-app.css">
 </head>
 <body>
+<a class="skip-link" href="#workspacePages">Skip to main content</a>
 <div class="app-shell" id="appShell">
 <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="Workspace navigation">
   <a class="workspace-brand" href="#overview" aria-label="Grand Line DSA overview">
@@ -127,7 +128,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <header class="workspace-header">
     <div class="workspace-heading">
       <button class="workspace-mobile-menu" id="workspaceMobileMenu" type="button" aria-label="Open navigation menu" aria-controls="workspaceSidebar" aria-expanded="false"><span aria-hidden="true">☰</span></button>
-      <div><div class="workspace-breadcrumb" id="workspaceBreadcrumb">Workspace / Overview</div><h1 class="workspace-page-title" id="workspacePageTitle">Overview</h1></div>
+      <div><div class="workspace-breadcrumb" id="workspaceBreadcrumb" aria-live="polite">Workspace / Overview</div><h1 class="workspace-page-title" id="workspacePageTitle" tabindex="-1">Overview</h1></div>
     </div>
     <div class="workspace-header-actions" id="workspaceHeaderActions">
       <div class="workspace-page-actions" id="workspacePageActions"></div>
@@ -137,7 +138,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <button class="workspace-action" id="workspaceThemeToggle" type="button">Light theme</button>
     </div>
   </header>
-  <main class="workspace-pages" id="workspacePages">
+  <main class="workspace-pages" id="workspacePages" tabindex="-1">
     <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Overview">
       <div class="shell workspace-content-shell">
 <section class="intro">
@@ -152,6 +153,36 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div class="stat"><strong id="statSections">32</strong><span>Topics</span></div>
   <div class="stat"><strong id="statStudied">0</strong><span>Lessons studied</span></div>
   <div class="stat"><strong id="statMastered">0</strong><span>Lessons mastered</span></div>
+</section>
+
+<section class="guided-learning-panel" id="guidedLearningPath" aria-labelledby="guidedLearningTitle">
+  <div class="guided-learning-heading">
+    <div><div class="eyebrow">Your next steps</div><h2 id="guidedLearningTitle">Learn it. See it. Solve it.</h2>
+      <p id="guidedLearningDescription">Follow a short learning loop: understand the current lesson, explore an example, then test your understanding.</p></div>
+    <span class="guided-learning-current" id="guidedLearningCurrent" aria-live="polite">Getting your next step…</span>
+  </div>
+  <ol class="guided-learning-steps" aria-label="Guided learning sequence">
+    <li class="guided-learning-step" data-guided-stage="learn">
+      <span class="guided-learning-step-number" aria-hidden="true">1</span>
+      <div><strong>Learn the concept</strong><p>Read the explanation and work through the Java example.</p>
+        <button class="workspace-action workspace-action-primary" type="button" data-guided-action="learn">Open current lesson</button></div>
+    </li>
+    <li class="guided-learning-step" data-guided-stage="visualize">
+      <span class="guided-learning-step-number" aria-hidden="true">2</span>
+      <div><strong>See it in action</strong><p>Step through the operation and explain each state change.</p>
+        <button class="workspace-action" type="button" data-guided-action="visualize">Open visualizer</button></div>
+    </li>
+    <li class="guided-learning-step" data-guided-stage="predict">
+      <span class="guided-learning-step-number" aria-hidden="true">3</span>
+      <div><strong>Predict the next result</strong><p>Think through the operation before checking the answer.</p>
+        <button class="workspace-action" type="button" data-guided-action="predict">Try a prediction</button></div>
+    </li>
+    <li class="guided-learning-step" data-guided-stage="practice">
+      <span class="guided-learning-step-number" aria-hidden="true">4</span>
+      <div><strong>Practise independently</strong><p>Solve a harder task and use hints only when you need them.</p>
+        <button class="workspace-action" type="button" data-guided-action="practice">Practise independently</button></div>
+    </li>
+  </ol>
 </section>
 
 <section class="panel" id="lessonPanel">

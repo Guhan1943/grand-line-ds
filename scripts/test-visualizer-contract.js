@@ -34,6 +34,9 @@ assert.ok(loader.indexOf('"execution-history.js"') < loader.indexOf('"array-visu
 assert.ok(engine.includes("Binary search requires ascending order") || engine.includes("requires ascending order"), "Binary search must reject unsorted input.");
 assert.ok(engine.includes("javaLine: JavaReference ? JavaReference.getLine(operation, line) : null"), "Each execution step must carry its verified Java source line.");
 assert.ok(ui.includes("renderJava(step)") && ui.includes("Current Java line:"), "Java source highlighting must follow the selected trace step.");
+["vizPredictionPanel", "vizPredictionChoices", "vizPredictionCheck", "vizPredictionFeedback"].forEach(id => assert.ok(ui.includes('id="' + id + '"'), "Missing active-recall control: " + id));
+assert.ok(ui.includes("function expectedPrediction(nextStep)"), "Prediction feedback must be derived from the next execution step.");
+assert.ok(ui.includes("predictionFeedback=(correct?\"Correct. \":\"Not quite. \")+next.explanation"), "Prediction feedback must explain the next trace event.");
 assert.ok(!engine.includes(".sort("), "The execution engine must never sort input implicitly.");
 assert.ok(css.includes("@media(max-width:600px)"), "Visualizer must define a narrow-screen layout.");
 assert.ok(css.includes(".viz-operation-card:focus-visible"), "Operation cards need visible keyboard focus.");

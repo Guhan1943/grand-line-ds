@@ -32,6 +32,11 @@ assert.ok(js.includes("visualizerPage.append(visualizer)"), "visualizer must mov
 assert.ok(css.includes("@media(max-width:900px)"), "mobile drawer breakpoint missing");
 assert.ok(css.includes(":focus-visible"), "visible keyboard focus styles missing");
 assert.ok(css.includes("prefers-reduced-motion:reduce"), "reduced motion baseline missing");
+assert.ok(html.includes('class="skip-link" href="#workspacePages"'), "keyboard users need a skip-to-main-content link");
+assert.ok(html.includes('id="workspacePageTitle" tabindex="-1"'), "workspace page heading must be a programmatic focus target");
+assert.ok(js.includes("title.focus({preventScroll:true})"), "navigation should move focus to the new page heading");
+assert.ok(js.includes('menu.setAttribute("aria-label","Close navigation menu")'), "mobile menu label must reflect its expanded state");
+assert.ok(js.includes("closeDrawer(true)"), "Escape should close the drawer and restore focus to its trigger");
 
 // Phase 2 lesson navigation and reading hierarchy.
 assert.equal((html.match(/id="prevSection"/g) || []).length, 1, "previous lesson control must be unique");
