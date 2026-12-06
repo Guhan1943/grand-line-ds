@@ -155,8 +155,8 @@
       difficulties + '</section></div><section class="learning-panel"><div class="learning-panel-heading"><h3>Challenge mastery</h3><div class="learning-filters"><label>Difficulty<select id="progressDifficultyFilter"><option value="all">All</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label><label>Mastery<select id="progressMasteryFilter"><option value="all">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="mastered">Mastered</option></select></label></div></div>' +
       (challengeRows || '<p class="learning-empty">No challenges match these filters.</p>') + '</section><section class="learning-panel"><h3>Recent activity</h3>' +
       (activity ? '<ul class="learning-activity">' + activity + '</ul>' : '<p class="learning-empty">Your challenge and visualizer activity will appear here.</p>') +
-      '</section><section class="learning-panel"><h3>Next activity</h3><p>Recommendations follow the practice sequence by default and prioritize topics with repeated unsuccessful attempts when relevant.</p>' +
-      '<button class="workspace-action workspace-action-primary" data-go-recommendation type="button">Open recommendation</button></section>';
+      '</section><section class="learning-panel"><h3>Next activity</h3><strong>' + escapeHtml(nextActivity ? nextActivity.challenge.title : "No challenge available") + '</strong><p>' + escapeHtml(nextActivity ? nextActivity.reason : "All available challenges are mastered.") + '</p>' +
+      '<button class="workspace-action workspace-action-primary" data-go-recommendation type="button"' + (nextActivity ? "" : " disabled") + '>Open recommendation</button></section>';
     if ($("#progressDifficultyFilter")) $("#progressDifficultyFilter").value = progressDifficulty;
     if ($("#progressMasteryFilter")) $("#progressMasteryFilter").value = progressMastery;
   }
