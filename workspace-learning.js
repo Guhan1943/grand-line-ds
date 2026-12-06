@@ -37,16 +37,43 @@
       ' attempt(s)</div><button class="workspace-action workspace-action-primary" data-open-challenge="' + escapeHtml(item.id) +
       '" type="button">' + (record.attempts.length ? "Continue challenge" : "Start challenge") + '</button></article>';
   }
+  function renderChallengeSummary() {
+    const root = $("#challengeSummary");
+    if (!root) return;
+    const items = Engine.list();
+    const records = snapshot().challenges;
+    const completed = items.filter(item => {
+      const status = records[item.id] ? records[item.id].status : "not-started";
+      return status === "completed" || status === "mastered";
+    }).length;
+    const mastered = items.filter(item => records[item.id] && records[item.id].status === "mastered").length;
+    const attempts = items.reduce((total, item) => total + (records[item.id] ? records[item.id].attempts.length : 0), 0);
+    const percent = items.length ? Math.round(completed / items.length * 100) : 0;
+    root.innerHTML = '<div class="learning-summary-grid" aria-label="Challenge progress summary">' +
+      '<div class="learning-summary-card"><span>Completed</span><strong>' + completed + '<small> / ' + items.length + '</small></strong><div class="learning-summary-track" role="progressbar" aria-label="Challenges completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percent + '"><i style="width:' + percent + '%"></i></div></div>' +
+      '<div class="learning-summary-card"><span>Mastered</span><strong>' + mastered + '<small> / ' + items.length + '</small></strong><p>Challenges solved confidently</p></div>' +
+      '<div class="learning-summary-card"><span>Attempts</span><strong>' + attempts + '</strong><p>Practice attempts recorded</p></div></div>';
+  }
   function renderChallengeList() {
     const root = $("#challengeList");
     if (!root) return;
     const difficulty = $("#challengeDifficulty").value;
     const status = $("#challengeStatus").value;
+    const operation = $("#challengeOperation").value;
+    const query = $("#challengeSearch").value.trim().toLowerCase();
     const records = snapshot().challenges;
     const items = Engine.list({ difficulty: difficulty });
-    const filtered = items.filter(item => status === "all" || (records[item.id] ? records[item.id].status : "not-started") === status);
-    root.innerHTML = filtered.length ? filtered.map(challengeMarkup).join("") :
-      '<div class="learning-empty">No challenges match these filters. Change the difficulty or status filter.</div>';
+    const filtered = items.filter(item => {
+      const recordStatus = records[item.id] ? records[item.id].status : "not-started";
+      const matchesStatus = status === "all" || recordStatus === status;
+      const matchesOperation = operation === "all" || item.operation === operation;
+      const searchable = [item.title, item.prompt, item.operationLabel, item.difficulty].join(" ").toLowerCase();
+      return matchesStatus && matchesOperation && (!query || searchable.includes(query));
+    });
+    const count = $("#challengeResultsCount");
+    if (count) count.textContent = "Showing " + filtered.length + " of " + items.length + " challenges";
+    root.innerHTML = filtered.length ? filtered.map(challengeMarkup).join("")
+      : '<div class="learning-empty">No challenges match these filters. Try another search or clear a filter.</div>';
   }
   function renderChallengeDetail() {
     const root = $("#challengeDetail");
@@ -116,6 +143,7 @@
   function renderChallenges() {
     renderStorageNotices();
     renderRecommendation();
+    renderChallengeSummary();
     renderChallengeList();
     renderChallengeDetail();
   }
@@ -281,10 +309,15 @@
     footer.insertBefore(actions, $("#nextSection", footer));
   }
   challengePage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Challenges</h2><p>Practice the Array operations with curated tasks and deterministic variations. Hints are optional; retries are unlimited.</p></div></div>' +
-    '<div id="challengeStorageNotice"></div><div id="challengeRecommendation"></div><div class="learning-filters"><label>Difficulty<select id="challengeDifficulty"><option value="all">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label>' +
+    '<div id="challengeStorageNotice"></div><div id="challengeRecommendation"></div><div id="challengeSummary"></div><div class="learning-filters challenge-filters">' +
+    '<label class="learning-filter-search">Search challenges<input id="challengeSearch" type="search" placeholder="Search by title, task, or operation…" autocomplete="off"></label>' +
+    '<label>Operation<select id="challengeOperation"><option value="all">All operations</option><option value="traverse">Traversal</option><option value="access">Access</option><option value="update">Update</option><option value="insert">Insertion</option><option value="delete">Deletion</option><option value="linearSearch">Linear search</option><option value="binarySearch">Binary search</option></select></label>' +
+    '<label>Difficulty<select id="challengeDifficulty"><option value="all">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label>' +
     '<label>Status<select id="challengeStatus"><option value="all">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="mastered">Mastered</option></select></label></div>' +
-    '<div id="challengeList" class="learning-card-grid"></div><section id="challengeDetail" class="learning-detail" hidden></section></div>';
+    '<div class="learning-results-line"><span id="challengeResultsCount" role="status" aria-live="polite">Showing all challenges</span></div><div id="challengeList" class="learning-card-grid"></div><section id="challengeDetail" class="learning-detail" hidden></section></div>';
   progressPage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Challenge mastery, explored Array operations, curriculum status, and recent activity.</p></div></div><div id="progressStorageNotice"></div><div id="progressDashboard"></div></div>';
+  $("#challengeSearch").addEventListener("input", renderChallengeList);
+  $("#challengeOperation").addEventListener("change", renderChallengeList);
   $("#challengeDifficulty").addEventListener("change", renderChallengeList);
   $("#challengeStatus").addEventListener("change", renderChallengeList);
   progressPage.addEventListener("change", function (event) { if (event.target.id === "progressDifficultyFilter" || event.target.id === "progressMasteryFilter") renderProgress(); });
