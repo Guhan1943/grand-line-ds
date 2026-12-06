@@ -31,7 +31,7 @@ function click(selector) {
   handlers.click({ target: { closest(candidate) { return candidate === selector ? {} : null; } } });
 }
 function counter() {
-  const match = root.innerHTML.match(/Step (\\d+) of (\\d+)/);
+  const match = root.innerHTML.match(/Step (\d+) of (\d+)/);
   assert.ok(match, "step counter must render");
   return { current: Number(match[1]), total: Number(match[2]) };
 }
@@ -56,38 +56,38 @@ for (const id of ids) {
 assert.equal(api.has("missing"), false, "unknown lesson must not be mapped");
 
 api.show("3.7");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>20<\\/strong>/, "doubly linked list starts at 20");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>20</strong>'), "doubly linked list starts at 20");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>10<\\/strong>/, "doubly linked list moves highlight to 10");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>10</strong>'), "doubly linked list moves highlight to 10");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>20<\\/strong>/, "doubly linked list moves back to 20");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>20</strong>'), "doubly linked list moves back to 20");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>30<\\/strong>/, "doubly linked list moves highlight to 30");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>30</strong>'), "doubly linked list moves highlight to 30");
 
 api.show("5.6");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-queue-cell is-active[^>]*><strong>B<\\/strong>/, "circular queue highlights its front slot, not array slot zero");
+assert.ok(root.innerHTML.includes('lesson-queue-cell is-active"><strong>B</strong>'), "circular queue highlights its front slot, not array slot zero");
 
 api.show("6.6");
-assert.match(root.innerHTML, /lesson-tree-node is-active[^>]*>A<\\/span>/, "traversal tree uses matching A-F nodes");
+assert.ok(root.innerHTML.includes('lesson-tree-node is-active">A</span>'), "traversal tree uses matching A-F nodes");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-tree-node is-active[^>]*>B<\\/span>/, "traversal tree moves highlight to B");
+assert.ok(root.innerHTML.includes('lesson-tree-node is-active">B</span>'), "traversal tree moves highlight to B");
 
 api.show("3.6");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-detached-node[^]*newNode: 15[^]*next → 20/, "insertion step shows detached new node pointing to successor");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>10<\\/strong>/, "insertion step highlights predecessor");
+assert.ok(root.innerHTML.includes("lesson-detached-node") && root.innerHTML.includes("newNode: 15") && root.innerHTML.includes("next → 20"), "insertion step shows detached new node pointing to successor");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>10</strong>'), "insertion step highlights predecessor");
 click("[data-lesson-viz-next]");
-assert.match(root.innerHTML, /lesson-node is-active[^>]*><strong>15<\\/strong>/, "completed insertion highlights inserted node");
+assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>15</strong>'), "completed insertion highlights inserted node");
 
 api.show("3.7");
 predictionSelect.value = "backward";
 click("[data-lesson-viz-check]");
-assert.match(feedback.textContent, /^Correct\\./, "prediction check must provide correct feedback");
+assert.ok(feedback.textContent.startsWith("Correct."), "prediction check must provide correct feedback");
 
 assert.ok(css.includes(".lesson-detached-node"), "detached insertion node needs styling");
 assert.ok(css.includes("@media(max-width:600px)"), "visualizations must define mobile layout");
-assert.ok(index.includes("lesson-visualizations.js?v=20261207-1"), "visualization script must use cache-busted URL");
+assert.ok(index.includes("lesson-visualizations.js?v=20261207-2"), "visualization script must use cache-busted URL");
 assert.ok(index.includes("lesson-visualizations.css?v=20261207-1"), "visualization stylesheet must use cache-busted URL");
 
 console.log("Lesson visualization interaction audit passed: " + ids.length + " lessons; Next, Previous, Reset, end-state, active highlights, queue front, tree traversal, insertion state, prediction, and mobile CSS checks.");
