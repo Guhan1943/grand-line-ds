@@ -291,7 +291,7 @@ async function inspectPortableImport(file){
   if(!file)return;
   try{
     if(file.type!=="application/json"&&!file.name.toLowerCase().endsWith(".json"))throw new Error("Choose a .json Grand Line DSA backup.");
-    if(file.size>5*1024*1024)throw new Error("Backup files must be 5 MB or smaller.");
+    if(file.size>10*1024*1024)throw new Error("Backup files must be 10 MB or smaller.");
     const parsed=JSON.parse(await file.text()),validated=Portable.validateBackup(parsed);
     if(!validated.ok)throw new Error(validated.error);
     const local=localPortableState(true),plan=Portable.planImport(local,parsed,"merge",Date.now());
