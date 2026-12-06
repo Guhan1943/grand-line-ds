@@ -27,3 +27,42 @@
 .lesson-viz-controls button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.lesson-visualization{padding:12px}.lesson-viz-heading{display:grid}.lesson-viz-counter{justify-self:start}.lesson-viz-stage{padding:10px}.lesson-array-visual{gap:5px}.lesson-array-cell{min-width:48px;padding:8px 5px}.lesson-viz-predict-body{grid-template-columns:1fr}.lesson-viz-controls{align-items:stretch}.lesson-viz-controls>div{display:flex;gap:6px}.lesson-viz-controls button{min-height:38px}}
 @media(prefers-reduced-motion:reduce){.lesson-visualization *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Lesson visualizations: linked structures, linear ADTs, trees, heaps and graphs. */
+.lesson-linked-list{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;padding:8px}
+.lesson-node-wrap{display:grid;justify-items:center;gap:4px}
+.lesson-node{min-width:48px;display:grid;justify-items:center;padding:9px 10px;border:1px solid var(--workspace-border);border-radius:8px;background:var(--workspace-surface-raised)}
+.lesson-node strong{font:700 16px ui-monospace,monospace;color:var(--workspace-text)}
+.lesson-node span,.lesson-node-wrap small{font-size:9px;color:var(--workspace-muted)}
+.lesson-node.is-active,.lesson-stack-item.is-active,.lesson-queue-cell.is-active,.lesson-tree-node.is-active,.lesson-graph-node.is-active{border-color:var(--workspace-accent);background:color-mix(in srgb,var(--workspace-accent) 18%,var(--workspace-surface-raised));box-shadow:inset 0 0 0 1px var(--workspace-accent)}
+.lesson-node.is-inserted{border-style:dashed;border-color:var(--workspace-accent)}
+.lesson-link-arrow{font-size:18px;color:var(--workspace-accent)}
+.lesson-null,.lesson-link-return{font-size:10px;color:var(--workspace-muted);padding:5px}
+.lesson-stack-structure{display:grid;justify-items:center;gap:5px;width:min(100%,360px)}
+.lesson-structure-label{font-size:9px;letter-spacing:1px;font-weight:800;color:var(--workspace-accent)}
+.lesson-stack-item{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;padding:10px 13px;border:1px solid var(--workspace-border);border-radius:7px;background:var(--workspace-surface-raised)}
+.lesson-stack-item strong{font:700 15px ui-monospace,monospace}
+.lesson-stack-item span{font-size:9px;color:var(--workspace-muted)}
+.lesson-queue-structure{width:100%;max-width:520px}
+.lesson-queue-labels{display:flex;justify-content:space-between;margin:0 4px 8px;color:var(--workspace-accent);font-size:9px;font-weight:800;letter-spacing:1px}
+.lesson-queue-cell{display:grid;gap:5px;min-width:48px;padding:9px 7px;border:1px solid var(--workspace-border);border-radius:7px;background:var(--workspace-surface-raised);text-align:center}
+.lesson-queue-cell strong{font:700 15px ui-monospace,monospace}
+.lesson-queue-cell span{font-size:8px;color:var(--workspace-muted)}
+.lesson-queue-cell.is-empty{opacity:.45;border-style:dashed}
+.lesson-tree-structure{display:grid;gap:17px;width:min(100%,440px);padding:8px}
+.lesson-tree-level{display:flex;justify-content:space-around;gap:12px}
+.lesson-tree-node{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--workspace-border);border-radius:50%;background:var(--workspace-surface-raised);font:700 13px ui-monospace,monospace}
+.lesson-graph-structure{display:grid;justify-items:center;gap:16px;width:100%}
+.lesson-graph-edges{padding:9px 12px;border:1px dashed var(--workspace-border);border-radius:8px;color:var(--workspace-muted);font-size:11px;text-align:center}
+.lesson-graph-nodes{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.lesson-graph-node{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--workspace-border);border-radius:50%;background:var(--workspace-surface-raised);font-weight:750}
+.lesson-graph-node.is-visited{border-color:var(--workspace-accent);color:var(--workspace-accent)}
+@media(max-width:600px){
+ .lesson-linked-list{gap:3px;padding:4px}
+ .lesson-node{min-width:40px;padding:7px 6px}
+ .lesson-link-arrow{font-size:15px}
+ .lesson-graph-edges{font-size:9px}
+ .lesson-tree-structure{gap:12px}
+ .lesson-tree-level{gap:5px}
+}
