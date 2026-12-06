@@ -78,6 +78,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <link rel="stylesheet" href="./visualizer.css">
 <link rel="stylesheet" href="./workspace.css">
 <link rel="stylesheet" href="./experiment-workspace.css">
+<link rel="stylesheet" href="./learning-workspace.css">
 </head>
 <body>
 <div class="app-shell" id="appShell">
@@ -205,10 +206,10 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <div class="experiment-workspace" id="templatesWorkspace"></div>
     </section>
     <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
-      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">◇</div><div class="eyebrow">Learning</div><h2>Challenges</h2><p>Practice tasks, progressive hints, retries, and mastery tracking will be added in Phase 4.</p><div class="workspace-phase-note">Workspace shell ready · Challenge behavior is not part of Phase 1.</div></div>
+      <div id="challengesWorkspace"></div>
     </section>
     <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
-      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">↗</div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Your curriculum status remains available on Overview. The unified learning dashboard and challenge metrics are introduced in Phase 4.</p><div class="workspace-phase-note">Workspace shell ready · Progress dashboard behavior is not part of Phase 1.</div></div>
+      <div id="progressWorkspace"></div>
     </section>
     <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
       <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">⚙</div><div class="eyebrow">Account</div><h2>Settings</h2><p>Appearance, playback, accessibility, notifications, profile, and data controls will be introduced in Phase 5. Theme selection is available from the workspace header.</p><div class="workspace-phase-note">Workspace shell ready · Full settings behavior is not part of Phase 1.</div></div>
@@ -325,6 +326,7 @@ function loadProgress(){
 }
 function saveProgress(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));
+  window.dispatchEvent(new CustomEvent("grand-line:learning-progress-updated"));
 }
 function getStatus(id){
   return STATUS_LABELS[progress.statuses[id]] ? progress.statuses[id] : "not-started";
@@ -495,7 +497,17 @@ if(!sectionMap.has(progress.current)) progress.current = "1.1";
 renderLesson();
 renderRoadmap();
 updateSummary();
+window.GrandLineBook = {
+  getCurrentSection:function(){return progress.current;},
+  getStatus:getStatus,
+  setStatus:setStatus,
+  selectSection:selectSection,
+  getCurriculum:function(){return curriculum.map(function(chapter){return {number:chapter.number,title:chapter.title,sections:chapter.sections.map(function(section){return section.slice();})};});}
+};
 })();
 </script>
+<script src="./challenge-engine.js"></script>
+<script src="./learning-progress.js"></script>
+<script src="./workspace-learning.js"></script>
 </body>
 </html>
