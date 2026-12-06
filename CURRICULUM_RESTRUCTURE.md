@@ -86,8 +86,9 @@ A learner's personal status (not started / in progress / studied / mastered) is 
 - [ ] Record source page ranges and any figure/table dependencies.
 
 ### Phase B — Content audit and repair
-- [ ] Audit Chapters 1–2 for depth and missing worked examples.
+- [x] Source-audit Chapters 1–2 against the chapter body (Chapter 1, pp. 16–61; Chapter 2, pp. 62–74). Chapter 1 sections 1.1–1.28 and Chapter 2 sections 2.1–2.12 were checked in source order. Figure-only formulas/code in Chapter 1 problem sets remain explicitly partial and are not treated as fully transcribed. Chapter 2 now has explicit traces for call-stack memory, recursion versus iteration, binary backtracking, k-ary strings, eight-neighbor regions and the source recurrence T(n) = 2T(n − 1) + 2ⁿ.
 - [ ] Audit Chapters 3–7 for section-specific explanations, Java code and dry runs.
+  - [x] Chapter 3 source-audited against pp. 74–161. Replaced generic material in 3.3–3.12 with section-specific explanations and traces; corrected the unrelated StackDemo in 3.12. The XOR-pointer section is conceptual only for Java; figure-based unrolled-list formulas and skip-list implementation diagrams remain labelled source limitations. Java problem solutions still require independent compilation and verification.
 - [ ] Repair Chapter 8, including the newly indexed 8.6 and 8.7.
 - [ ] Audit Chapters 9–15 algorithm-by-algorithm.
 - [ ] Audit Chapters 16–21 concept-by-concept and problem-by-problem.
