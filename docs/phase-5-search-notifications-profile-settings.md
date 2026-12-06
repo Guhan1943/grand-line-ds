@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-5-search-notifications-profile-settings`  
 **Base:** `main` at Phase 4 merge commit `97b9707229a24deefdf516c3f5a78d15bd195e4f`  
-**Status:** Implementation in progress; final CI and browser/device acceptance checks are pending.  
+**Status:** Implementation prepared; GitHub Actions run #278 passed on branch head de91401d46564ed64f9d6ebf0811eea0382c437d. Real-browser/device and accessibility acceptance checks remain outstanding.  
 **Production deployment:** Not performed or authorized.
 
 ## Scope
@@ -67,13 +67,25 @@ Phase 5 implements the global workspace search, notification center, automatical
 
 ## Automated verification
 
-Pending final CI on the completed branch head. The Phase 5 suite is intended to verify:
-- Settings persistence, validation, critical notification preference locks, defaults, and corrupt-record preservation.
-- Notification unread/read/resolve/clear rules, unresolved critical protection, and history cap.
-- Unicode profile-name limit, fallback behavior, and avatar preset validation.
-- Search relevance ranking, category filtering, and empty results.
-- Search/notification/profile/settings DOM integration, shortcut and Escape behavior, IndexedDB avatar upload constraints, deletion scope, local-only UI, and responsive settings structure.
-- Existing Phase 0–4 regression tests and Java lesson/problem-set compilation.
+GitHub Actions run #278 (ID 47600299401) passed on branch head de91401d46564ed64f9d6ebf0811eea0382c437d.
+
+All workflow steps passed:
+- Curriculum and lesson validation.
+- Phase 1 workspace validation.
+- Phase 2 execution engine/history and visualizer contract tests.
+- Phase 3 experiment lifecycle, quota, migration, template, and integration tests.
+- Phase 4 challenge generation, learning progress, and integration tests.
+- Phase 5 settings persistence/validation, notification history and critical rules, Unicode profile normalization, search ranking/filtering, and app integration contract tests.
+- JavaScript syntax checks for visualizer, experiment, learning, search, and settings modules.
+- Java lesson/problem-set compilation: 54/54 snippets compiled.
+
+The Phase 5 suite verifies:
+- Critical error/save-failure categories cannot be disabled; unresolved critical notifications cannot be cleared.
+- Notification unread/read/resolve/clear rules and the 100-entry history cap.
+- Settings value validation, confirmed defaults recovery, and corrupt/unavailable storage handling.
+- Unicode display-name limit, initials fallback, preset/custom avatar metadata.
+- Search exact-match ranking, category filtering, and empty results.
+- Search/notification/profile/settings DOM integration, keyboard shortcut and Escape contracts, IndexedDB upload constraints, deletion boundaries, and local-only UI.
 
 ## Manual verification required
 
