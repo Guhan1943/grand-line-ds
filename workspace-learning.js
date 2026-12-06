@@ -368,6 +368,18 @@
   renderLessonActions();
   renderChallenges();
   renderProgress();
+  document.addEventListener("change", function (event) {
+    let sectionId = "";
+    if (event.target.id === "currentStatus" && window.GrandLineBook) sectionId = window.GrandLineBook.getCurrentSection();
+    else if (event.target.classList && event.target.classList.contains("section-select")) {
+      const match = String(event.target.getAttribute("aria-label") || "").match(/^Learning status for ([\\d.]+)/);
+      sectionId = match ? match[1] : "";
+    }
+    if (sectionId && ["not-started", "in-progress", "studied", "mastered"].includes(event.target.value)) {
+      Progress.setSectionStatus(sectionId, event.target.value);
+      renderProgress();
+    }
+  });
   document.addEventListener("grand-line:learning-progress-updated", function () {
     renderChallenges(); renderProgress();
   });
