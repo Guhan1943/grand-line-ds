@@ -8,8 +8,9 @@
     "test:engine": "node scripts/test-execution-engine.js",
     "test:visualizer": "node scripts/test-visualizer-contract.js",
     "test:experiments": "node scripts/test-experiment-store.js && node scripts/test-experiment-integration.js",
-    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:experiments && npm run test:challenges && npm run test:workspace-app && node scripts/compile-java-examples.js",
+    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:experiments && npm run test:challenges && npm run test:workspace-app && npm run test:portable && node scripts/compile-java-examples.js",
     "test:challenges": "node scripts/test-challenge-engine.js && node scripts/test-learning-progress.js && node scripts/test-learning-integration.js",
-    "test:workspace-app": "node scripts/test-workspace-services.js && node scripts/test-workspace-app.js"
+    "test:workspace-app": "node scripts/test-workspace-services.js && node scripts/test-workspace-app.js",
+    "test:portable": "node scripts/test-portable-data.js"
   }
 }
