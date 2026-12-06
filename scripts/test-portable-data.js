@@ -85,7 +85,7 @@ activeIncoming.active = Store.createExperiment({ name: "Shared experiment", oper
 const mergedExperiments = Portable.mergeExperiments(activeLocal, activeIncoming, "merge", now + 4);
 assert.equal(mergedExperiments.active.status, "paused");
 const secondActive = Store.emptyState();
-secondActive.active = Store.createExperiment({ operation: "traverse", inputs: { values: "3", argument: "", value: "" } }, now + 5);
+secondActive.active = Store.createExperiment({ name: "Shared experiment", operation: "traverse", inputs: { values: "3", argument: "", value: "" } }, now + 5);
 const twoSides = Portable.mergeExperiments(secondActive, activeIncoming, "merge", now + 6);
 assert.equal(twoSides.active.id, secondActive.active.id);
 assert.equal(twoSides.saved.length, 1);
