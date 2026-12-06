@@ -210,24 +210,171 @@ function updateSetting(path,node){
   if(group==="notifications"){renderNotificationCenter();renderNotificationBadge();}
 }
 function collectBackup(includeActive){
-  const exp=window.GrandLineExperiments&&window.GrandLineExperiments.getState?window.GrandLineExperiments.getState():null;
-  return {format:"grand-line-dsa-local-backup",schemaVersion:1,exportedAt:new Date().toISOString(),profile:profile,settings:settings.snapshot(),learningProgress:readJson("grandLineDSA.learningProgress.v1"),bookProgress:readJson("grandLineDSA.bookProgress.v1"),experiments:exp?{schemaVersion:exp.schemaVersion,saved:exp.saved,active:includeActive?exp.active:null}:null,templates:readJson("grandLineDSA.templates.v1")};
+  if(!Portable)throw new Error("Portable backup support is unavailable.");
+  const experiments=window.GrandLineExperiments,learning=window.GrandLineLearningProgress;
+  if(!settings.isHealthy()||!notices.isHealthy()||!profileHealthy||!learning||!learning.isHealthy()||!experiments||!experiments.isHealthy()||!experiments.isTemplateHealthy()){
+    throw new Error("One or more local data stores are unavailable or invalid. Resolve the storage warning before exporting a complete backup.");
+  }
+  return Portable.createBackup({
+    profile:profile,settings:settings.snapshot(),learningProgress:learning.snapshot(),
+    experiments:experiments.getState(),
+    templates:{schemaVersion:1,templates:experiments.getTemplates()}
+  },Boolean(includeActive));
 }
 function exportBackup(includeActive){
-  download("grand-line-dsa-backup-"+new Date().toISOString().slice(0,10)+".json",collectBackup(includeActive));
+  try{
+    const backup=collectBackup(includeActive);
+    download("grand-line-dsa-backup-"+new Date().toISOString().slice(0,10)+".json",backup);
+    return true;
+  }catch(error){toast(error.message||"Backup could not be created.");return false;}
+}
+function exportBackupWithChoice(){
+  const includeActive=window.confirm("Include the active experiment in this backup? It will always restore paused. Choose Cancel to export without the active experiment.");
+  return exportBackup(includeActive);
+}
+function writeRecords(records){
+  const keys=Object.keys(records),previous={},written=[];
+  try{keys.forEach(key=>{previous[key]=localStorage.getItem(key);});}
+  catch(error){return{ok:false,error:"Browser storage could not be read. No changes were applied."};}
+  try{
+    keys.forEach(key=>{
+      if(records[key]===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,records[key]);
+      written.push(key);
+    });
+    return{ok:true};
+  }catch(error){
+    let rollbackFailed=false;
+    written.reverse().forEach(key=>{try{if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);}catch(rollbackError){rollbackFailed=true;}});
+    return{ok:false,error:rollbackFailed?"Storage failed and automatic rollback was incomplete. Do not close this tab; export any recoverable data and inspect browser storage.":"Storage rejected the change. Previous records were restored; no import/reset was applied."};
+  }
+}
+function localPortableState(allowRecovery){
+  const learning=window.GrandLineLearningProgress,experiments=window.GrandLineExperiments;
+  const healthy=settings.isHealthy()&&profileHealthy&&learning&&learning.isHealthy()&&experiments&&experiments.isHealthy()&&experiments.isTemplateHealthy();
+  if(!healthy&&!allowRecovery)throw new Error("A local data store is unavailable or invalid. Merge is paused to protect existing records; use an explicitly confirmed Replace only if you intend to overwrite the affected local data.");
+  return{
+    profile:profileHealthy?profile:Services.normalizeProfile({}),
+    settings:settings.isHealthy()?settings.snapshot():Portable.DEFAULT_SETTINGS,
+    learningProgress:learning&&learning.isHealthy()?learning.snapshot():Portable.emptyProgress(),
+    experiments:experiments&&experiments.isHealthy()?experiments.getState():window.GrandLineExperimentStore.emptyState(),
+    templates:{schemaVersion:1,templates:experiments&&experiments.isTemplateHealthy()?experiments.getTemplates():[]},
+    builtInTemplateNames:experiments?experiments.getBuiltIns().map(item=>item.name):[]
+  };
+}
+let pendingPortableImport=null;
+function clearPortableImport(){
+  pendingPortableImport=null;
+  const preview=$("#portableImportPreview"),actions=$("#portableImportActions"),file=$("#portableImportFile");
+  if(preview){preview.hidden=true;preview.textContent="";}
+  if(actions)actions.hidden=true;
+  if(file)file.value="";
+}
+async function inspectPortableImport(file){
+  if(!file)return;
+  try{
+    if(file.type!=="application/json"&&!file.name.toLowerCase().endsWith(".json"))throw new Error("Choose a .json Grand Line DSA backup.");
+    if(file.size>5*1024*1024)throw new Error("Backup files must be 5 MB or smaller.");
+    const parsed=JSON.parse(await file.text()),validated=Portable.validateBackup(parsed);
+    if(!validated.ok)throw new Error(validated.error);
+    const local=localPortableState(false),plan=Portable.planImport(local,parsed,"merge",Date.now());
+    if(!plan.ok)throw new Error(plan.error);
+    pendingPortableImport={raw:parsed,local:local};
+    const preview=$("#portableImportPreview");
+    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate template names are automatically renamed.</p>";
+    preview.hidden=false;$("#portableImportActions").hidden=false;
+  }catch(error){
+    clearPortableImport();
+    const preview=$("#portableImportPreview");preview.textContent=error.message||"The backup could not be read.";preview.hidden=false;
+    toast(error.message||"Backup import failed.");
+  }
+}
+async function applyPortableImport(mode){
+  if(!pendingPortableImport)return;
+  const replacing=mode==="replace";
+  let local,plan;
+  try{
+    local=localPortableState(replacing);
+    if(!replacing&&window.GrandLineExperiments&&!window.GrandLineExperiments.flushSave())throw new Error("The active experiment could not be saved. Retry saving before importing.");
+    plan=Portable.planImport(local,pendingPortableImport.raw,replacing?"replace":"merge",Date.now());
+    if(!plan.ok)throw new Error(plan.error);
+    if(replacing){
+      const ok=await window.GrandLineWorkspace.confirm("Replace local profile, preferences, lesson/challenge progress, saved experiments, and custom templates with the validated backup? The current active experiment is retained if the backup does not contain one. This cannot be undone.","Replace local data");
+      if(!ok)return;
+    }else if(plan.preferencesChanged){
+      const applyPreferences=window.confirm("The backup contains different workspace preferences. Apply the imported theme, playback, accessibility, and notification preferences? Choose Cancel to keep your current preferences while merging learning data.");
+      if(!applyPreferences)plan.data.settings=local.settings;
+    }
+  }catch(error){toast(error.message||"Import could not be prepared.");return;}
+  const records={
+    "grandLineDSA.profile.v1":JSON.stringify(plan.data.profile),
+    "grandLineDSA.settings.v1":JSON.stringify(plan.data.settings),
+    "grandLineDSA.learningProgress.v1":JSON.stringify(plan.data.learningProgress),
+    "grandLineDSA.bookProgress.v1":JSON.stringify(plan.data.bookProgress),
+    "grandLineDSA.experiments.v1":JSON.stringify(plan.data.experiments),
+    "grandLineDSA.templates.v1":JSON.stringify(plan.data.templates)
+  };
+  const result=writeRecords(records);
+  if(!result.ok){toast(result.error);return;}
+  clearPortableImport();
+  toast(replacing?"Backup restored. Reloading the workspace.":"Backup merged. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
+}
+async function resetLearningProgress(){
+  const learning=window.GrandLineLearningProgress;
+  if(!learning||!learning.isHealthy()){toast("Learning progress storage is invalid or unavailable. No reset was applied.");return;}
+  let preview;
+  try{preview=Portable.resetPreview(learning.snapshot());}catch(error){toast(error.message);return;}
+  const includePreferences=$("#resetWorkspacePreferences")&&$("#resetWorkspacePreferences").checked;
+  const summary="This will reset:\n"+
+    "Lesson statuses — "+JSON.stringify(preview.lessonStatuses)+"\n"+
+    "Challenge records — "+preview.challengeRecords+"\n"+
+    "Attempts — "+preview.attempts+" · Hints used — "+preview.hintsUsed+"\n"+
+    "Explored operations — "+preview.operationsExplored+"\n"+
+    "Recent activity entries — "+preview.recentActivity+"\n\n"+
+    (includePreferences?"Workspace preferences will also return to defaults.":"Workspace preferences, profile, experiments, and templates will be preserved.");
+  if(window.confirm("Export a backup before resetting learning progress?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm(summary,"Confirm progress reset");
+  if(!confirmed)return;
+  const records={
+    "grandLineDSA.learningProgress.v1":JSON.stringify(Portable.emptyProgress()),
+    "grandLineDSA.bookProgress.v1":JSON.stringify({current:"1.1",statuses:{}}),
+    "grandLineDSA":null
+  };
+  if(includePreferences)records["grandLineDSA.settings.v1"]=JSON.stringify(Portable.DEFAULT_SETTINGS);
+  const result=writeRecords(records);
+  if(!result.ok){toast(result.error);return;}
+  toast("Learning progress reset. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
+}
+async function resetExperiments(){
+  const experiments=window.GrandLineExperiments;
+  if(!experiments||!experiments.isHealthy()){toast("Experiment storage is invalid or unavailable. No reset was applied.");return;}
+  const state=experiments.getState(),count=state.saved.length+(state.active?1:0);
+  if(window.confirm("Export a backup before resetting experiments?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm("Delete the active experiment and all "+count+" saved experiments? Learning progress, profile, workspace preferences, and custom templates will remain unchanged.","Confirm experiment reset");
+  if(!confirmed)return;
+  const result=writeRecords({"grandLineDSA.experiments.v1":JSON.stringify(window.GrandLineExperimentStore.emptyState())});
+  if(!result.ok){toast(result.error);return;}
+  toast("Experiments reset. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
 }
 async function deleteLocalProfile(){
-  const includeBackup=window.confirm("Would you like to export a backup before deleting? Choose Cancel to skip the backup; deletion confirmation follows.");
-  if(includeBackup)exportBackup(true);
-  const confirmed=window.confirm("Permanently delete the local profile, learning progress, book statuses, experiments, and custom templates from this browser? This cannot be undone.");
+  if(window.confirm("Export a backup before deleting the local profile and learning data?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm("Delete the local profile, learning progress, and active/saved experiments? A new Learner profile will be created on reload. Custom templates, notification history, and workspace preferences will be retained. This cannot be undone.","Delete local profile and learning data");
   if(!confirmed)return;
-  if(window.GrandLineExperiments&&window.GrandLineExperiments.clearAll)window.GrandLineExperiments.clearAll();
-  const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1"];
-  keys.forEach(key=>{try{localStorage.removeItem(key);}catch(error){}});
+  const nextProfile=Services.normalizeProfile({});
+  const result=writeRecords({
+    "grandLineDSA.profile.v1":JSON.stringify(nextProfile),
+    "grandLineDSA.learningProgress.v1":null,
+    "grandLineDSA.bookProgress.v1":null,
+    "grandLineDSA":null,
+    "grandLineDSA.experiments.v1":JSON.stringify(window.GrandLineExperimentStore.emptyState())
+  });
+  if(!result.ok){toast(result.error);return;}
   await removeAvatar();
-  profile=Services.normalizeProfile({});profileHealthy=true;try{localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){profileHealthy=false;}settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
-  toast("Local profile and learning data deleted. Reloading the workspace.");
-  setTimeout(()=>window.location.reload(),500);
+  toast("Local profile, progress, and experiments deleted. Templates and preferences were retained.");
+  setTimeout(()=>window.location.reload(),350);
 }
 function openProfileEditor(){
   $("#profileDisplayName").value=profile.displayName;
