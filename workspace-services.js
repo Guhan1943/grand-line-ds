@@ -73,7 +73,7 @@ function normalizeProfile(input){
   const p=input&&typeof input==="object"?input:{};
   const name=Array.from(String(p.displayName||"").trim()).slice(0,30).join("")||"Learner";
   const presets=["initials","compass","ship","anchor","sword","wave","book","star"];
-  return {schemaVersion:PROFILE_VERSION,displayName:name,avatarType:presets.includes(p.avatarType)?p.avatarType:"initials",avatarPreset:presets.includes(p.avatarPreset)?p.avatarPreset:"compass",avatarUpdatedAt:Number(p.avatarUpdatedAt)||0,createdAt:Number(p.createdAt)||Date.now(),updatedAt:Number(p.updatedAt)||Date.now()};
+  return {schemaVersion:PROFILE_VERSION,displayName:name,avatarType:["initials","preset","custom"].includes(p.avatarType)?p.avatarType:"initials",avatarPreset:presets.includes(p.avatarPreset)?p.avatarPreset:"compass",avatarUpdatedAt:Number(p.avatarUpdatedAt)||0,createdAt:Number(p.createdAt)||Date.now(),updatedAt:Number(p.updatedAt)||Date.now()};
 }
 function createSearchEngine(){
   function score(item,query){
