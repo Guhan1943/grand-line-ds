@@ -131,11 +131,11 @@ function launchSearchItem(item){
   if(item.action==="lesson"){nav.navigate("overview");$("#globalSearchDialog").close();setTimeout(()=>window.GrandLineBook.selectSection(item.sectionId,true),0);return;}
   if(item.action==="operation"){
     nav.navigate("visualizer");$("#globalSearchDialog").close();
-    setTimeout(()=>{const select=$("#vizOperation");if(select){select.value=item.operation;select.dispatchEvent(new Event("change",{bubbles:true}));}},0);return;
+    setTimeout(()=>{const button=Array.from(document.querySelectorAll("[data-operation]")).find(node=>node.dataset.operation===item.operation);if(button)button.click();},0);return;
   }
   if(item.action==="challenge"){
     nav.navigate("challenges");$("#globalSearchDialog").close();
-    setTimeout(()=>{const target=$('[data-open-challenge="'+CSS.escape(item.challengeId)+'"]');if(target)target.click();},0);return;
+    setTimeout(()=>{const target=Array.from(document.querySelectorAll("[data-open-challenge]")).find(node=>node.dataset.openChallenge===item.challengeId);if(target)target.click();},0);return;
   }
   if(item.action==="experiment"){nav.navigate("experiments");$("#globalSearchDialog").close();return;}
   if(item.action==="template"){nav.navigate("templates");$("#globalSearchDialog").close();return;}
