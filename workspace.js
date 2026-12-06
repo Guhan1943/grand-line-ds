@@ -1,12 +1,6 @@
 (function(){
 "use strict";
 const body=document.body;
-// Do not let mobile browsers restore an old scroll offset behind the sticky header.
-if("scrollRestoration" in history)history.scrollRestoration="manual";
-window.addEventListener("pageshow",function(event){
-  const initialHash=window.location.hash;
-  if(!event.persisted&&(!initialHash||initialHash==="#overview"))window.scrollTo(0,0);
-});
 const sidebar=document.getElementById("workspaceSidebar");
 const overlay=document.getElementById("workspaceOverlay");
 const pageRoot=document.getElementById("workspacePages");
