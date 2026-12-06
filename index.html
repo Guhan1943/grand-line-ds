@@ -478,7 +478,7 @@ function renderTopicRoadmap(root,search,filter){
       const concepts = (conceptsByTopic[topic.id] || []).filter(function(concept){
         const status = getStatus(concept.sectionId);
         const item = sectionMap.get(concept.sectionId);
-        const text = topic.title + " " + (item ? item.section[1] : "");
+        const text = topic.title + " " + concept.sectionId + " " + (item ? item.section[1] + " " + item.chapter.title : "");
         return (!search || text.toLowerCase().includes(search) || domain.title.toLowerCase().includes(search))
           && (filter === "all" || status === filter);
       });
