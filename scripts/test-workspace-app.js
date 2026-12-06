@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 const app=fs.readFileSync("workspace-app.js","utf8");
-const inlineScripts=[...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(match=>match[1]).filter(source=>source.trim());
+const inlineScripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(match=>match[1]).filter(source=>source.trim());
 assert.equal(inlineScripts.length,1,"the book renderer has one inline application script");
 assert.doesNotThrow(()=>new vm.Script(inlineScripts[0]),"the book renderer script must parse so lesson content can load");
 const css=fs.readFileSync("workspace-app.css","utf8");
