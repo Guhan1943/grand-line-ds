@@ -2,7 +2,7 @@
 
 **Repository:** `Guhan1943/grand-line-ds`  
 **Specification source:** `docs/visualizer-ux-decision-log.md`  
-**Status:** Prompts prepared; each phase requires separate project-owner authorization. Phases 0–5 are implemented and merged; Phase 6 is explicitly authorized and in progress. Production deployment remains separately gated.
+**Status:** Prompts prepared; each phase requires separate project-owner authorization. Phases 0–6 are implemented and merged; the project owner reports the Phase 6 release deployed to production. Phase 7 is explicitly authorized and in progress. Production deployment of Phase 7 remains separately gated.
 
 ## Instructions applying to every phase
 
@@ -178,6 +178,32 @@ Optimize normal animation toward 60 FPS on supported devices without dropping, d
 - Browser/device matrix and regression checks are completed.
 - Existing curriculum, lessons, and deployed baseline behavior are not unintentionally broken.
 - Release notes list verified behavior and known limitations; no production deployment occurs without separate authorization.
+
+---
+
+## Phase 7 — Java reference execution and synchronized visualization
+
+**Agent prompt**
+
+Extend the existing deterministic Array visualizer with a collapsible Java reference-code panel for all seven supported Array operations: traversal, access, update, insertion, deletion, linear search, and binary search. Keep the deterministic execution engine as the canonical source of algorithm state and results. Do not execute arbitrary learner-supplied Java code or introduce a remote code runner in this phase.
+
+Create readable, compilable Java reference implementations and an explicit, reviewed mapping from each pseudocode line to its Java source line. Every emitted execution step must carry the mapped Java line alongside its existing pseudocode line. The Java panel must display line numbers, highlight the line corresponding to the selected trace step, remain synchronized during Previous/Next/history selection/playback/replay/session restoration, and provide a copy-code action. Keep the panel optional/collapsible and persist its expansion preference independently of learning progress. A trace step with no verified mapping must show no Java highlight rather than guessing.
+
+Compile all seven reference snippets in CI. Add contract tests that build traces for each operation and verify that every step maps to a valid Java source line and that the map covers every pseudocode line. Preserve trace ordering, algorithm results, existing storage schemas, lesson behavior, and accessibility announcements. The Java panel must not alter execution timing, counters, or trace contents beyond adding verified source-line metadata.
+
+**Acceptance criteria**
+
+- All seven Array operations have readable Java reference implementations that compile with the repository's Java CI.
+- Each operation has an explicit mapping covering every pseudocode line.
+- Every emitted trace step carries the correct Java source line; unmapped lines remain null and are never guessed.
+- The active Java line stays synchronized with pseudocode and array state for manual navigation, history selection, autoplay, replay, and restored experiments.
+- Java panel expansion preference persists locally and is separate from learning progress and experiment records.
+- Copy action copies the complete operation-specific Java reference and reports clipboard failure accessibly.
+- Java code uses safe text rendering; no learner input is inserted as executable markup.
+- Existing trace IDs, sequence, before/after state, counters, and results remain unchanged.
+- Java mapping tests, visualizer contract tests, full regression suite, and Java compilation pass.
+- Manual browser checks cover all operations, line highlights, copy, keyboard access, theme contrast, mobile layout, and restored sessions.
+- No arbitrary Java execution service, authentication, cloud runner, or production deployment is included.
 
 ---
 

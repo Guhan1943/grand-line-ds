@@ -132,6 +132,10 @@ Build Steps, Previous, Next, Play/Pause, Reset, speed, step counter/progress. Di
 - Highlight current line and distinguish completed/current/upcoming lines.
 - Java code is optional in a collapsible panel, not tabs or side-by-side.
 - Highlight Java lines only where mapping is reliable; provide copy action.
+- Phase 7 confirms compilable Java reference implementations for all seven Array operations. Each deterministic trace step carries an explicit Java source-line mapping corresponding to its pseudocode line.
+- The Java panel remains optional/collapsible, displays line numbers, synchronizes on manual navigation, history selection, autoplay, replay, and session restore, and offers a copy action.
+- The deterministic Array engine remains authoritative. This phase does not execute arbitrary learner-supplied Java or add a remote code runner; Java snippets are compiled in CI and their trace-line maps are contract-tested.
+- Java panel expansion preference is persisted separately from learning progress and experiment records.
 
 ### Inputs and validation
 
@@ -300,6 +304,7 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Define local profile display-name validation, custom-avatar upload constraints, and initial-release account-management scope.
 - [x] Array-first shared engine strategy and execution trace/history architecture.
 - [x] Operation categories, playback, pseudocode, optional Java panel.
+- [x] Define Phase 7 Java reference implementations, explicit source-line mapping, synchronized highlighting, copy behavior, and local panel preference.
 - [x] Input validation/correction and animation fidelity.
 - [x] Challenge, hint, mastery, recommendation behavior.
 - [x] Progress dashboard and lesson integration.
@@ -325,4 +330,4 @@ The phased prompts and acceptance criteria are maintained in [`docs/visualizer-i
 
 ### Implementation status
 
-Phases 0–5 have been implemented and merged. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 6 is explicitly authorized and in progress on `feature/phase-6-data-portability-accessibility-release`; do not mark its requirements complete until automated and manual acceptance checks pass. Production deployment remains separately gated and has not been authorized.
+Phases 0–6 have been implemented and merged. The project owner reports that the Phase 6 release is deployed to production; deployment was not independently verified here. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 7 is explicitly authorized and in progress on `feature/phase-7-java-synchronized-visualization`. Do not merge or deploy Phase 7 without separate project-owner authorization.

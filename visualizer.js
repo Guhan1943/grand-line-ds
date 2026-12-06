@@ -6,7 +6,7 @@ const stylesheet=document.createElement("link");
 stylesheet.rel="stylesheet";
 stylesheet.href="./array-visualizer.css";
 document.head.append(stylesheet);
-const files=["execution-engine.js","execution-history.js","array-visualizer.js"];
+const files=["java-reference.js","execution-engine.js","execution-history.js","array-visualizer.js"];
 let index=0;
 function loadNext(){
 if(index>=files.length)return;
