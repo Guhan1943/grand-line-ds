@@ -163,7 +163,8 @@
     const start = function () {
       const opButton = document.querySelector('[data-operation="' + config.operation + '"]');
       if (window.GrandLineExperiments && window.GrandLineExperiments.startNew) {
-        window.GrandLineExperiments.startNew({ operation: config.operation, inputs: config.inputs });
+        const started = window.GrandLineExperiments.startNew({ operation: config.operation, inputs: config.inputs });
+        if (!started) return;
       } else if (opButton) opButton.click();
       const values = $("#vizValues"), argument = $("#vizArgument"), value = $("#vizValue");
       if (!values || !argument || !value) return;
@@ -263,6 +264,9 @@
   $("#challengeDifficulty").addEventListener("change", renderChallengeList);
   $("#challengeStatus").addEventListener("change", renderChallengeList);
   progressPage.addEventListener("change", function (event) { if (event.target.id === "progressDifficultyFilter" || event.target.id === "progressMasteryFilter") renderProgress(); });
+  challengePage.addEventListener("change", function (event) {
+    if (event.target.matches('input[name="challengeAnswer"]')) selectedAnswer = event.target.value;
+  });
   challengePage.addEventListener("click", function (event) {
     const open = event.target.closest("[data-open-challenge]");
     if (open) { selectChallenge(open.dataset.openChallenge); return; }
