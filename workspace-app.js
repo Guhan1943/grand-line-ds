@@ -206,7 +206,7 @@ async function deleteLocalProfile(){
   if(includeBackup)exportBackup(true);
   const confirmed=window.confirm("Permanently delete the local profile, learning progress, book statuses, experiments, and custom templates from this browser? This cannot be undone.");
   if(!confirmed)return;
-  const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1","grandLineDSA.templates.v1","grandLineDSA.notifications.v1"];
+  const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1"];
   keys.forEach(key=>{try{localStorage.removeItem(key);}catch(error){}});
   await removeAvatar();
   profile=Services.normalizeProfile({});settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
