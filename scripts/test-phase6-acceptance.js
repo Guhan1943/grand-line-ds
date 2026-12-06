@@ -8,6 +8,7 @@ const app = fs.readFileSync("workspace-app.js", "utf8");
 const visualizer = fs.readFileSync("array-visualizer.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("workspace-app.css", "utf8");
+const services = fs.readFileSync("workspace-services.js", "utf8");
 
 const values = Array.from({ length: 20 }, (_, index) => index + 1);
 const cases = [
@@ -45,10 +46,10 @@ const elapsed = performance.now() - started;
 assert.ok(traces === 70 && stepsChecked > 0);
 
 assert.ok(app.includes("function applyReducedMotion(mode)") && app.includes('"(prefers-reduced-motion: reduce)"'), "system reduced-motion preference is evaluated and observed");
-assert.ok(app.includes("function announceVisualizerStep(event)") && app.includes('mode==="balanced"') && app.includes('mode==="critical"'), "autoplay announcements are controlled by preference");
+assert.ok(app.includes("function announceVisualizerStep(event)") && app.includes('mode==="balanced"') && app.includes('mode==="all"'), "autoplay announcements are controlled by preference");
 assert.ok(visualizer.includes('grand-line:visualizer-step') && visualizer.includes('Current focus'), "visualizer publishes steps and exposes a non-color focus label");
 assert.ok(html.includes('id="visualizerAnnouncementRegion"') && html.includes('role="status"'), "dedicated screen-reader status region exists");
 assert.ok(css.includes(":focus-visible") && css.includes('html[data-reduced-motion="reduce"]') && css.includes(".visualizer-cell-status"), "visible focus, reduced motion, and textual status styles exist");
 assert.ok(app.includes("async function resetLearningProgress()") && app.includes("async function resetExperiments()") && app.includes("async function deleteLocalProfile()"), "progress, experiment, and profile deletion flows are distinct");
-assert.ok(app.includes('"grandLineDSA.settings.v1"') && app.includes('"grandLineDSA.experiments.v1"'), "reset/import storage scopes are explicit");
+assert.ok(services.includes('"grandLineDSA.settings.v1"') && app.includes('"grandLineDSA.experiments.v1"'), "reset/import storage scopes are explicit");
 console.log("Phase 6 acceptance checks passed: " + traces + " traces, " + stepsChecked + " reconstructed steps, " + elapsed.toFixed(1) + " ms in this Node environment.");
