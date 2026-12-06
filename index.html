@@ -79,6 +79,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <link rel="stylesheet" href="./workspace.css">
 <link rel="stylesheet" href="./experiment-workspace.css">
 <link rel="stylesheet" href="./learning-workspace.css">
+<link rel="stylesheet" href="./workspace-app.css">
 </head>
 <body>
 <div class="app-shell" id="appShell">
@@ -116,6 +117,9 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <div><div class="workspace-breadcrumb" id="workspaceBreadcrumb">Workspace / Overview</div><h1 class="workspace-page-title" id="workspacePageTitle">Overview</h1></div>
     </div>
     <div class="workspace-header-actions" id="workspaceHeaderActions">
+      <button class="workspace-action" id="workspaceSearchButton" type="button" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>
+      <button class="workspace-action" id="workspaceNotificationsButton" type="button" aria-label="Notifications">Notifications</button>
+      <button class="workspace-action workspace-profile-button" id="workspaceProfileButton" type="button" aria-label="Open Learner profile"><span class="profile-avatar profile-avatar-small" aria-hidden="true">LE</span><span class="profile-button-name">Learner</span></button>
       <button class="workspace-action" id="workspaceThemeToggle" type="button">Light theme</button>
     </div>
   </header>
@@ -212,12 +216,36 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <div id="progressWorkspace"></div>
     </section>
     <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
-      <div class="workspace-placeholder"><div class="workspace-placeholder-icon" aria-hidden="true">⚙</div><div class="eyebrow">Account</div><h2>Settings</h2><p>Appearance, playback, accessibility, notifications, profile, and data controls will be introduced in Phase 5. Theme selection is available from the workspace header.</p><div class="workspace-phase-note">Workspace shell ready · Full settings behavior is not part of Phase 1.</div></div>
+      <div class="settings-page-heading"><div><div class="eyebrow">Account</div><h2>Workspace settings</h2><p>Changes save automatically. Restoring defaults does not delete learning data.</p></div><button type="button" class="workspace-action" id="settingsRestoreDefaults">Restore defaults</button></div>
+      <div id="settingsWorkspace"></div>
     </section>
   </main>
   <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
   <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
-  <dialog class="workspace-dialog" id="workspaceDialog" aria-labelledby="workspaceDialogTitle"><div class="workspace-dialog-inner"><h2 id="workspaceDialogTitle">Workspace dialog</h2><p id="workspaceDialogMessage"></p><div class="workspace-header-actions"><button class="workspace-action" type="button" id="workspaceDialogCancel">Cancel</button><button class="workspace-action workspace-action-primary" type="button" id="workspaceDialogConfirm">Confirm</button></div></div></dialog>
+  <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
+  <div class="global-search-shell">
+    <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
+    <label class="global-search-input-wrap"><span class="sr-only">Search all workspace content</span><input id="globalSearchInput" type="search" placeholder="Search lessons, challenges, experiments, templates…" autocomplete="off"></label>
+    <div class="global-search-toolbar"><label>Category <select id="globalSearchCategory"><option value="all">All</option><option value="navigation">Navigation</option><option value="lessons">Lessons</option><option value="operations">Operations</option><option value="challenges">Challenges</option><option value="experiments">Experiments</option><option value="templates">Templates</option></select></label><label>Sort <select id="globalSearchSort"><option value="relevance">Relevance</option><option value="recent">Recently used</option><option value="alphabetical">Alphabetical</option><option value="difficulty">Difficulty</option><option value="recently-created">Recently created</option><option value="recently-modified">Recently modified</option></select></label><span id="globalSearchCount" aria-live="polite">0 results</span><button type="button" class="workspace-action" id="globalSearchExpand">Expand search</button></div>
+    <div class="global-search-body"><div id="globalSearchResults" class="global-search-results" role="listbox" aria-label="Search results"></div><aside id="globalSearchPreview" class="global-search-preview" aria-label="Result preview"><div class="search-preview-empty">Select a result to preview its details and available action.</div></aside></div>
+    <p class="settings-footnote">Shortcut: Ctrl+K on Windows/Linux or Cmd+K on macOS · Esc closes search</p>
+  </div>
+</dialog>
+<dialog class="workspace-dialog notification-center-dialog" id="notificationCenterDialog" aria-labelledby="notificationCenterTitle">
+  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Workspace activity</div><h2 id="notificationCenterTitle">Notifications</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('notificationCenterDialog').close()">Close</button></div><div id="notificationCenterContent"></div><button type="button" class="workspace-action" id="notificationPreferencesShortcut">Notification preferences</button></div>
+</dialog>
+<dialog class="workspace-dialog profile-menu-dialog" id="profileMenuDialog" aria-labelledby="profileMenuTitle">
+  <div class="dialog-content-shell"><div class="dialog-heading"><h2 id="profileMenuTitle">Local learner profile</h2><button type="button" class="workspace-action" onclick="document.getElementById('profileMenuDialog').close()">Close</button></div><div id="profileMenuContent"></div></div>
+</dialog>
+<dialog class="workspace-dialog profile-editor-dialog" id="profileEditorDialog" aria-labelledby="profileEditorTitle">
+  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Local profile</div><h2 id="profileEditorTitle">Edit profile</h2></div></div>
+    <label class="settings-field"><span>Display name</span><input id="profileDisplayName" type="text" maxlength="30" autocomplete="nickname"></label>
+    <fieldset class="profile-avatar-choices"><legend>Avatar</legend><label><input type="radio" name="profileAvatar" value="initials"><span>Initials</span></label><label><input type="radio" name="profileAvatar" value="compass"><span>⌖ Compass</span></label><label><input type="radio" name="profileAvatar" value="ship"><span>船 Ship</span></label><label><input type="radio" name="profileAvatar" value="anchor"><span>⚓ Anchor</span></label><label><input type="radio" name="profileAvatar" value="sword"><span>⚔ Sword</span></label><label><input type="radio" name="profileAvatar" value="wave"><span>〰 Wave</span></label><label><input type="radio" name="profileAvatar" value="book"><span>▤ Book</span></label><label><input type="radio" name="profileAvatar" value="star"><span>✦ Star</span></label></fieldset>
+    <label class="settings-field"><span>Custom image (PNG, JPEG, WebP · up to 2 MB)</span><input id="profileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="profileAvatarPreview" class="profile-avatar-preview" aria-live="polite">No new image selected</div>
+    <div class="dialog-actions"><button type="button" class="workspace-action" data-profile-cancel>Cancel</button><button type="button" class="workspace-action workspace-action-primary" data-profile-apply>Apply profile</button></div>
+  </div>
+</dialog>
+<dialog class="workspace-dialog" id="workspaceDialog" aria-labelledby="workspaceDialogTitle"><div class="workspace-dialog-inner"><h2 id="workspaceDialogTitle">Workspace dialog</h2><p id="workspaceDialogMessage"></p><div class="workspace-header-actions"><button class="workspace-action" type="button" id="workspaceDialogCancel">Cancel</button><button class="workspace-action workspace-action-primary" type="button" id="workspaceDialogConfirm">Confirm</button></div></div></dialog>
 </div>
 </div>
 <script src="./curriculum.js"></script>
@@ -509,5 +537,7 @@ window.GrandLineBook = {
 <script src="./challenge-engine.js"></script>
 <script src="./learning-progress.js"></script>
 <script src="./workspace-learning.js"></script>
+<script src="./workspace-services.js"></script>
+<script src="./workspace-app.js"></script>
 </body>
 </html>
