@@ -80,7 +80,7 @@ assert.equal(mergedProgress.recentActivity.length, 2);
 
 const activeLocal = Store.emptyState();
 const activeIncoming = Store.emptyState();
-activeIncoming.active = Store.createExperiment({ operation: "access", inputs: { values: "4, 8", argument: "1", value: "" } }, now + 3);
+activeIncoming.active = Store.createExperiment({ name: "Shared experiment", operation: "access", inputs: { values: "4, 8", argument: "1", value: "" } }, now + 3);
 const mergedExperiments = Portable.mergeExperiments(activeLocal, activeIncoming, "merge", now + 4);
 assert.equal(mergedExperiments.active.status, "paused");
 const secondActive = Store.emptyState();
@@ -90,6 +90,7 @@ assert.equal(twoSides.active.id, secondActive.active.id);
 assert.equal(twoSides.saved.length, 1);
 assert.equal(twoSides.saved[0].status, "paused");
 assert.notEqual(twoSides.saved[0].id, secondActive.active.id);
+assert.equal(twoSides.saved[0].name, "Shared experiment (2)");
 
 const local = {
   profile: profile("Local"), settings: settings("light"), learningProgress: progress(),
