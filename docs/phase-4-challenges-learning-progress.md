@@ -33,7 +33,7 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 
 - Adds related challenge and Array visualizer actions to the Array overview lesson (3.4), linear search lesson (11.4), and binary search lesson (11.6).
 - Opening a lesson example creates a separate experiment; the previous active experiment is retained by the Phase 3 lifecycle.
-- The visualizer context banner supports Reset to source example, Start fresh, and Return to lesson.
+- The visualizer context banner supports Reset to source example, Start fresh, and Return to lesson. Failed experiment saves are flushed/checked and require confirmation before lesson-context navigation can continue.
 - Return navigation restores the originating lesson section and saved scroll position.
 - Completing an Array operation records it as explored once and synchronizes the related lesson section status.
 
