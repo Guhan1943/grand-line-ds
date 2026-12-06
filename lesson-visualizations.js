@@ -86,7 +86,6 @@
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
   let current = null;
   let stepIndex = 0;
-  let predictionChecked = false;
 
   function visualMarkup(config, step) {
     if (config.type === "recursion") {
@@ -114,7 +113,7 @@
     root.innerHTML = '<div class="lesson-viz-heading"><div><div class="eyebrow">Concept visualization</div><h3>' + escapeHtml(current.title) + '</h3><p>' + escapeHtml(current.intro) + '</p></div><span class="lesson-viz-counter">Step ' + (stepIndex + 1) + ' of ' + current.steps.length + '</span></div>' +
       '<div class="lesson-viz-stage">' + visualMarkup(current, step) + '</div>' +
       '<p class="lesson-viz-explanation" aria-live="polite">' + escapeHtml(step.explanation) + '</p>' +
-      '<details class="lesson-viz-predict"><summary>Pause and predict the next step</summary><div class="lesson-viz-predict-body"><label for="lessonVizPrediction">What do you expect next?</label><select id="lessonVizPrediction"><option value="">Choose a prediction</option><option value="call">Another recursive call is added</option><option value="return">The most recent call returns</option><option value="inspect">The next array index is inspected</option><option value="continue">Continue to the next element</option><option value="right">Search the right half</option><option value="found">The target is found</option><option value="finish">The operation finishes</option></select><button type="button" class="subtle-button" data-lesson-viz-check>Check prediction</button><p id="lessonVizFeedback" role="status" aria-live="polite"></p></div></details>' +
+      '<details class="lesson-viz-predict" ' + (stepIndex === current.steps.length - 1 ? 'hidden' : '') + '><summary>Pause and predict the next step</summary><div class="lesson-viz-predict-body"><label for="lessonVizPrediction">What do you expect next?</label><select id="lessonVizPrediction"><option value="">Choose a prediction</option><option value="call">Another recursive call is added</option><option value="return">The most recent call returns</option><option value="inspect">The next array index is inspected</option><option value="continue">Continue to the next element</option><option value="right">Search the right half</option><option value="found">The target is found</option><option value="finish">The operation finishes</option></select><button type="button" class="subtle-button" data-lesson-viz-check>Check prediction</button><p id="lessonVizFeedback" role="status" aria-live="polite"></p></div></details>' +
       '<div class="lesson-viz-controls"><button type="button" class="subtle-button" data-lesson-viz-reset>Reset</button><div><button type="button" class="subtle-button" data-lesson-viz-prev ' + (stepIndex === 0 ? 'disabled' : '') + '>← Previous</button> <button type="button" class="workspace-action workspace-action-primary" data-lesson-viz-next ' + (stepIndex === current.steps.length - 1 ? 'disabled' : '') + '>Next step →</button></div></div>';
   }
 
@@ -123,7 +122,6 @@
     const config = examples[sectionId];
     current = config || null;
     stepIndex = 0;
-    predictionChecked = false;
     if (!root) return;
     if (!config) { root.hidden = true; root.innerHTML = ""; return; }
     render();
@@ -133,7 +131,7 @@
   document.addEventListener("click", event => {
     const root = document.getElementById("lessonVisualization");
     if (!root || !current) return;
-    if (event.target.closest("[data-lesson-viz-reset]")) { stepIndex = 0; predictionChecked = false; render(); return; }
+    if (event.target.closest("[data-lesson-viz-reset]")) { stepIndex = 0; render(); return; }
     if (event.target.closest("[data-lesson-viz-prev]") && stepIndex > 0) { stepIndex--; predictionChecked = false; render(); return; }
     if (event.target.closest("[data-lesson-viz-next]") && stepIndex < current.steps.length - 1) { stepIndex++; predictionChecked = false; render(); return; }
     if (event.target.closest("[data-lesson-viz-check]")) {
