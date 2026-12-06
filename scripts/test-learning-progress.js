@@ -67,10 +67,11 @@ const failing = api.createStore({ getItem() { return null; }, setItem() { throw 
 failing.load();
 assert.equal(failing.isHealthy(), false);
 const corruptRaw = "{not valid json";
-const corruptStorage = memoryStorage({ "grandLineDSA.learningProgress.v1": corruptRaw });
+const corruptStorage = memoryStorage({ "grandLineDSA.learningProgress.v1": corruptRaw, "grandLineDSA.bookProgress.v1": JSON.stringify({ current: "3.4", statuses: { "3.4": "studied" } }) });
 const corruptStore = api.createStore(corruptStorage);
 corruptStore.load();
 assert.equal(corruptStore.isHealthy(), false);
+assert.equal(corruptStore.getSectionStatus("3.4"), "studied", "readable legacy book progress remains visible when the new record is corrupt");
 assert.equal(corruptStore.setSectionStatus("3.4", "studied"), false);
 assert.equal(corruptStorage.getItem("grandLineDSA.learningProgress.v1"), corruptRaw, "corrupt records must not be overwritten");
 const unsupportedStorage = memoryStorage({ "grandLineDSA.learningProgress.v1": JSON.stringify({ schemaVersion: 99 }) });
