@@ -551,6 +551,7 @@ function renderRoadmap(){
   const root = document.getElementById("chapterList");
   const search = document.getElementById("sectionSearch").value.trim().toLowerCase();
   const filter = document.getElementById("statusFilter").value;
+  const openBefore = new Set(Array.from(root.querySelectorAll("details[open]")).map(function(node){return node.dataset.chapter;}));
   root.innerHTML = "";
   const domainSelect = document.getElementById("topicDomainFilter");
   domainSelect.hidden = roadmapView !== "topics";
@@ -561,7 +562,6 @@ function renderRoadmap(){
     updateSummary();
     return;
   }
-  const openBefore = new Set(Array.from(root.querySelectorAll("details[open]")).map(function(node){return node.dataset.chapter;}));
   if(openBefore.size === 0){
     const currentItem = sectionMap.get(progress.current);
     if(currentItem) openBefore.add(String(currentItem.chapter.number));
