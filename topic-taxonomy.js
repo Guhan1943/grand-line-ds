@@ -31,7 +31,7 @@
     { id: "stacks", title: "Stacks", domainId: "data-structures" },
     { id: "queues", title: "Queues", domainId: "data-structures" },
     { id: "trees", title: "Trees and Tree Traversals", domainId: "data-structures" },
-    { id: "binary-search-trees", title: "Binary Search and Balanced Trees", domainId: "data-structures" },
+    { id: "binary-search-trees", title: "Binary Search Trees and Balanced Trees", domainId: "data-structures" },
     { id: "heaps-priority-queues", title: "Heaps and Priority Queues", domainId: "data-structures" },
     { id: "disjoint-sets", title: "Disjoint Sets", domainId: "data-structures" },
     { id: "graphs", title: "Graph Representations and Algorithms", domainId: "data-structures" },
@@ -313,7 +313,7 @@
     "19.5": ["dynamic-programming"],
     "19.6": ["dynamic-programming"],
     "19.7": ["dynamic-programming"],
-    "19.8": ["dynamic-programming", "string-matching"],
+    "19.8": ["dynamic-programming"],
     "19.9": ["dynamic-programming"],
 
     "20.1": ["complexity-classes"],
