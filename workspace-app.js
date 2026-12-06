@@ -337,6 +337,14 @@ async function applyPortableImport(mode){
   toast(replacing?"Backup restored. Reloading the workspace.":"Backup merged. Reloading the workspace.");
   setTimeout(()=>window.location.reload(),350);
 }
+function flushExperimentBeforeTransition(){
+  const experiments=window.GrandLineExperiments;
+  if(experiments&&experiments.isHealthy()&&!experiments.flushSave()){
+    toast("The active experiment could not be saved. Retry saving before resetting data.");
+    return false;
+  }
+  return true;
+}
 async function resetLearningProgress(){
   const learning=window.GrandLineLearningProgress;
   if(!learning||!learning.isHealthy()){toast("Learning progress storage is invalid or unavailable. No reset was applied.");return;}
@@ -359,6 +367,7 @@ async function resetLearningProgress(){
     "grandLineDSA":null
   };
   if(includePreferences)records["grandLineDSA.settings.v1"]=JSON.stringify(Portable.DEFAULT_SETTINGS);
+  if(!flushExperimentBeforeTransition())return;
   const result=writeRecords(records);
   if(!result.ok){toast(result.error);return;}
   toast("Learning progress reset. Reloading the workspace.");
@@ -371,6 +380,7 @@ async function resetExperiments(){
   if(window.confirm("Export a backup before resetting experiments?")){if(!exportBackup(true))return;}
   const confirmed=await window.GrandLineWorkspace.confirm("Delete the active experiment and all "+count+" saved experiments? Learning progress, profile, workspace preferences, and custom templates will remain unchanged.","Confirm experiment reset");
   if(!confirmed)return;
+  if(!flushExperimentBeforeTransition())return;
   const result=writeRecords({"grandLineDSA.experiments.v1":JSON.stringify(window.GrandLineExperimentStore.emptyState())});
   if(!result.ok){toast(result.error);return;}
   toast("Experiments reset. Reloading the workspace.");
@@ -380,6 +390,7 @@ async function deleteLocalProfile(){
   if(window.confirm("Export a backup before deleting the local profile and learning data?")){if(!exportBackup(true))return;}
   const confirmed=await window.GrandLineWorkspace.confirm("Delete the local profile, learning progress, and active/saved experiments? A new Learner profile will be created on reload. Custom templates, notification history, and workspace preferences will be retained. This cannot be undone.","Delete local profile and learning data");
   if(!confirmed)return;
+  if(!flushExperimentBeforeTransition())return;
   const nextProfile=Services.normalizeProfile({});
   const result=writeRecords({
     "grandLineDSA.profile.v1":JSON.stringify(nextProfile),
