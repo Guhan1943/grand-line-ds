@@ -141,10 +141,12 @@
     const title = $("#lessonTitle");
     const lessonName = title ? title.textContent.replace(/^[\\d.]+\\s*·\\s*/, "") : "your current lesson";
     const config = sectionOperations[sectionId];
-    const challenge = Engine.list({ sectionId: sectionId, difficulty: "beginner" })[0] || null;
+    const prediction = Engine.list({ sectionId: sectionId, difficulty: "beginner" })[0] || null;
+    const practice = Engine.list({ sectionId: sectionId, difficulty: "intermediate" })[0] || null;
     const stage = panel.querySelector('[data-guided-stage="learn"]');
     const learnButton = panel.querySelector('[data-guided-action="learn"]');
     const visualizeButton = panel.querySelector('[data-guided-action="visualize"]');
+    const predictButton = panel.querySelector('[data-guided-action="predict"]');
     const practiceButton = panel.querySelector('[data-guided-action="practice"]');
     const current = $("#guidedLearningCurrent");
     const description = $("#guidedLearningDescription");
@@ -160,19 +162,26 @@
     }
     if (learnButton) learnButton.textContent = status === "not-started" ? "Start current lesson" : "Continue current lesson";
     if (visualizeButton) {
-      visualizeButton.disabled = !config;
-      visualizeButton.textContent = config ? "Open lesson example" : "Open visualizer";
+      visualizeButton.disabled = false;
+      visualizeButton.textContent = config ? "Open lesson example" : "Explore visualizer";
       visualizeButton.setAttribute("aria-describedby", "guidedLearningDescription");
     }
+    if (predictButton) {
+      predictButton.disabled = false;
+      predictButton.textContent = prediction ? "Predict this result" : "Explore predictions";
+      predictButton.title = prediction ? "Predict the result of a related beginner challenge" : "Browse the available prediction challenges";
+    }
     if (practiceButton) {
-      practiceButton.disabled = !challenge;
-      practiceButton.textContent = challenge ? "Start beginner challenge" : "No linked challenge yet";
-      practiceButton.title = challenge ? "Practise a challenge related to this lesson" : "A challenge for this lesson has not been added yet";
+      practiceButton.disabled = false;
+      practiceButton.textContent = practice ? "Try an intermediate task" : "Browse practice tasks";
+      practiceButton.title = practice ? "Practise a related task independently" : "Browse the available practice challenges";
     }
     const visualStage = panel.querySelector('[data-guided-stage="visualize"]');
+    const predictStage = panel.querySelector('[data-guided-stage="predict"]');
     const practiceStage = panel.querySelector('[data-guided-stage="practice"]');
-    if (visualStage) visualStage.dataset.state = config ? "available" : "unavailable";
-    if (practiceStage) practiceStage.dataset.state = challenge ? "available" : "unavailable";
+    if (visualStage) visualStage.dataset.state = config ? "available" : "explore";
+    if (predictStage) predictStage.dataset.state = prediction ? "available" : "explore";
+    if (practiceStage) practiceStage.dataset.state = practice ? "available" : "explore";
   }
   function runGuidedAction(action) {
     const sectionId = window.GrandLineLearning && window.GrandLineLearning.getCurrentSection();
@@ -193,8 +202,9 @@
       else if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("visualizer");
       return;
     }
-    if (action === "practice") {
-      const item = Engine.list({ sectionId: sectionId, difficulty: "beginner" })[0];
+    if (action === "predict" || action === "practice") {
+      const difficulty = action === "predict" ? "beginner" : "intermediate";
+      const item = Engine.list({ sectionId: sectionId, difficulty: difficulty })[0] || Engine.list({ difficulty: difficulty })[0];
       if (!item) return;
       selectChallenge(item.id);
       if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
