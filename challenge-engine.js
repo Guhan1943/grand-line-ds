@@ -28,6 +28,16 @@
       { values: [-8, -2, 3, 5, 13, 21, 34], index: 6, value: 0, target: 34 }
     ]
   };
+  const COMPLEXITY = { traverse: "O(n)", access: "O(1)", update: "O(1)", insert: "O(n)", delete: "O(n)", linearSearch: "O(n)", binarySearch: "O(log n)" };
+  const COMPLEXITY_HINTS = {
+    traverse: ["Traversal visits every element.", "The number of visits grows with array length n.", "A full pass performs work proportional to n."],
+    access: ["The requested index is already known.", "A direct array index reads one slot.", "No loop or shift is required, regardless of n."],
+    update: ["The index is supplied.", "Replacing one slot is a direct write.", "No scan or shift is required."],
+    insert: ["Insertion may need to move existing elements.", "The worst position is the front, where the whole suffix shifts.", "Up to n elements may move, so the worst case grows linearly."],
+    delete: ["Deletion may need to close the gap.", "The worst position is the front, where every later element shifts.", "Up to n - 1 elements may move."],
+    linearSearch: ["The target may be at the end or absent.", "In the worst case every element is checked.", "The number of comparisons grows linearly with n."],
+    binarySearch: ["The input is sorted and the search range is halved.", "Each comparison cuts the remaining range roughly in half.", "The number of halvings needed to reach one element grows logarithmically."]
+  };
   const HINTS = {
     traverse: [
       "Traversal visits elements in index order; it does not change the array.",
@@ -99,10 +109,10 @@
       input.values.sort((a, b) => a - b);
       if (difficulty === "interview") input.target = 4;
     }
-    const expected = compute(operation, input);
+    let expected = compute(operation, input);
     const label = OPERATION_LABELS[operation];
     const id = "array-" + operation + "-" + difficulty + "-" + (variant + 1);
-    const detail = {
+    let detail = {
       traverse: "the order in which each element is visited",
       access: "the value stored at the requested zero-based index",
       update: "the array after replacing one value",
@@ -119,6 +129,11 @@
     if (operation === "delete") prompt = "After deleting the value at index " + input.index + ", what is the array?";
     if (operation === "linearSearch") prompt = "Using linear search, what is the first index of target " + input.target + " in " + arrayText(input.values) + "?";
     if (operation === "binarySearch") prompt = "Using binary search, what index contains target " + input.target + " in the sorted array " + arrayText(input.values) + "?";
+    if (difficulty === "interview") {
+      expected = COMPLEXITY[operation];
+      detail = "worst-case time complexity";
+      prompt = "What is the worst-case time complexity of " + label.toLowerCase() + " on a standard array?";
+    }
     const wrong = [];
     if (operation === "access") wrong.push(String(input.values[0]), String(input.values[input.values.length - 1]), String(input.index));
     else if (operation === "linearSearch" || operation === "binarySearch") wrong.push(String(input.values.indexOf(input.target) + 1), "-1", String(input.values.length));
@@ -130,7 +145,9 @@
       if (operation === "delete") changed.splice(Math.min(input.index + 1, changed.length - 1), 1);
       wrong.push(arrayText(changed), arrayText(input.values), arrayText(input.values.slice().reverse()));
     }
-    const options = Array.from(new Set([expected].concat(wrong))).slice(0, 4);
+    const options = difficulty === "interview"
+      ? [expected, "O(1)", "O(log n)", "O(n)", "O(n²)"].filter((value, index, list) => list.indexOf(value) === index).slice(0, 4)
+      : Array.from(new Set([expected].concat(wrong))).slice(0, 4);
     while (options.length < 4) options.push("Not enough information");
     const explanations = {
       traverse: "A traversal visits each index once from left to right. The array itself is unchanged.",
@@ -145,17 +162,19 @@
       id: id, title: label + " · " + difficulty + " " + (variant + 1),
       structure: "Array", operation: operation, operationLabel: label,
       difficulty: difficulty, sectionIds: SECTION_MAP[operation].slice(),
-      description: "Predict the result of one Array operation.",
+      description: difficulty === "interview" ? "Interview check: analyze the worst-case cost of an Array operation." : "Predict the result of one Array operation.",
       prompt: prompt, inputs: {
         values: input.values.join(", "),
         argument: operation === "access" || operation === "update" || operation === "insert" || operation === "delete" ? String(input.index) : String(input.target),
         value: operation === "update" || operation === "insert" ? String(input.value) : ""
       },
-      expectedAnswer: expected, options: options, hints: HINTS[operation].slice(),
-      explanation: explanations[operation], resultFocus: detail,
-      misconception: operation === "binarySearch"
-        ? "Binary search requires ascending input and narrows a range; it is not a scan from the first element."
-        : "Check the zero-based index and whether the operation changes the array length or only reads it.",
+      expectedAnswer: expected, options: options, hints: (difficulty === "interview" ? COMPLEXITY_HINTS[operation] : HINTS[operation]).slice(),
+      explanation: explanations[operation] + (difficulty === "interview" ? " Worst-case time complexity: " + expected + "." : ""), resultFocus: detail,
+      misconception: difficulty === "interview"
+        ? "Distinguish direct indexed work, a full scan, element shifting, and repeatedly halving a sorted search range."
+        : operation === "binarySearch"
+          ? "Binary search requires ascending input and narrows a range; it is not a scan from the first element."
+          : "Check the zero-based index and whether the operation changes the array length or only reads it.",
       generated: variant > 0
     };
   }
