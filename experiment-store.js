@@ -86,19 +86,26 @@
     return true;
   }
   function normalizeTemplate(raw) {
+    const allowedDifficulties = ["beginner", "intermediate", "interview", "all"];
     if (!raw || typeof raw !== "object" || typeof raw.id !== "string" || !raw.id ||
-        typeof raw.name !== "string" || !raw.name.trim() ||
+        typeof raw.name !== "string" || !raw.name.trim() || raw.name.trim().length > 80 ||
+        (raw.schemaVersion != null && raw.schemaVersion !== VERSION) ||
+        (raw.description != null && (typeof raw.description !== "string" || raw.description.length > 240)) ||
+        (raw.category != null && !TEMPLATE_CATEGORIES.includes(raw.category)) ||
+        (raw.difficulty != null && !allowedDifficulties.includes(raw.difficulty)) ||
+        (raw.createdAt != null && !Number.isFinite(raw.createdAt)) ||
+        (raw.updatedAt != null && !Number.isFinite(raw.updatedAt)) ||
         !OPERATIONS.includes(raw.operation) || !validInputs(raw.inputs) || !validTemplateContent(raw.operation, raw.inputs)) return null;
     return {
       schemaVersion: VERSION,
       id: raw.id,
-      name: raw.name.trim().slice(0, 80),
-      description: typeof raw.description === "string" ? raw.description.slice(0, 240) : "",
+      name: raw.name.trim(),
+      description: typeof raw.description === "string" ? raw.description : "",
       structure: "Array",
       operation: raw.operation,
       inputs: { values: raw.inputs.values, argument: raw.inputs.argument, value: raw.inputs.value },
       category: TEMPLATE_CATEGORIES.includes(raw.category) ? raw.category : "custom",
-      difficulty: ["beginner", "intermediate", "interview", "all"].includes(raw.difficulty) ? raw.difficulty : "all",
+      difficulty: allowedDifficulties.includes(raw.difficulty) ? raw.difficulty : "all",
       createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
       updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now()
     };
