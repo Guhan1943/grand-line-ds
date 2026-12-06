@@ -218,8 +218,10 @@ function openProfileEditor(){
   $("#profileEditorDialog").showModal();
 }
 function init(){
+  let hadSettingsRecord=true;
+  try{hadSettingsRecord=localStorage.getItem(Services.SETTINGS_KEY)!==null;}catch(error){}
   settings.load();notices.load();
-  try { if (!localStorage.getItem(Services.SETTINGS_KEY)) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme);
+  try { if (!hadSettingsRecord) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme);
       const oldSpeed=localStorage.getItem("grandLineDSA.visualizer.speed.v1"),speedMap={"auto":"automatic","0.5":"0.5x","1":"1x","2":"2x"};
       if(speedMap[oldSpeed])settings.update("playback","speed",speedMap[oldSpeed]);
     } } catch(error) {}
