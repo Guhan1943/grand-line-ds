@@ -23,6 +23,10 @@ jobs:
         run: npm run test:engine
       - name: Validate Array visualizer controls and synchronization
         run: npm run test:visualizer
+      - name: Validate lesson visualization navigation and active states
+        run: npm run test:lesson-visualizations
+      - name: Check lesson visualization JavaScript syntax
+        run: node --check lesson-visualizations.js
       - name: Validate Java reference source and trace-line mappings
         run: npm run test:java-reference
       - name: Validate experiment lifecycle, persistence, and templates
