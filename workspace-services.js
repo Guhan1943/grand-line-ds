@@ -16,9 +16,14 @@ const DEFAULT_SETTINGS={
   dataPrivacy:{}
 };
 function safeParse(raw){try{return raw===null?null:JSON.parse(raw);}catch(error){return null;}}
+function resolveStorage(storage){
+  if(storage)return storage;
+  try{return root.localStorage;}
+  catch(error){return{getItem:function(){throw error;},setItem:function(){throw error;},removeItem:function(){throw error;}};}
+}
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function createSettingsStore(storage){
-  const io=storage||root.localStorage; let state=clone(DEFAULT_SETTINGS),healthy=true,blocked=false;
+  const io=resolveStorage(storage); let state=clone(DEFAULT_SETTINGS),healthy=true,blocked=false;
   function load(){
     try{
       const raw=io.getItem(SETTINGS_KEY);
@@ -46,7 +51,7 @@ function createSettingsStore(storage){
   return {load,save,update,restoreDefaults,snapshot,isHealthy:()=>healthy};
 }
 function createNotificationStore(storage,clock){
-  const io=storage||root.localStorage,now=clock||Date.now;let state={schemaVersion:NOTIFICATION_VERSION,items:[]},healthy=true,blocked=false;
+  const io=resolveStorage(storage),now=clock||Date.now;let state={schemaVersion:NOTIFICATION_VERSION,items:[]},healthy=true,blocked=false;
   function load(){
     try{const raw=io.getItem(NOTIFICATION_KEY);if(raw===null){save();return snapshot();}
       const parsed=safeParse(raw);
@@ -102,7 +107,7 @@ function createSearchEngine(){
   }
   return {score,search};
 }
-const api={NOTIFICATION_KEY,SETTINGS_KEY,PROFILE_KEY,CATEGORIES,DEFAULT_SETTINGS:clone(DEFAULT_SETTINGS),createSettingsStore,createNotificationStore,normalizeProfile,createSearchEngine};
+const api={NOTIFICATION_KEY,SETTINGS_KEY,PROFILE_KEY,CATEGORIES,DEFAULT_SETTINGS:clone(DEFAULT_SETTINGS),createSettingsStore,createNotificationStore,normalizeProfile,createSearchEngine,resolveStorage};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.GrandLineWorkspaceServices=api;
 })(typeof window!=="undefined"?window:globalThis);
