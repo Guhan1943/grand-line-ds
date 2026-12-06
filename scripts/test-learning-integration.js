@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const index = fs.readFileSync("index.html", "utf8");
 const ui = fs.readFileSync("workspace-learning.js", "utf8");
 const engine = fs.readFileSync("challenge-engine.js", "utf8");
@@ -24,5 +25,6 @@ const visualizations = fs.readFileSync("lesson-visualizations.js", "utf8");
 assert.ok(visualizations.includes('"3.4"') && visualizations.includes('"11.4"') && visualizations.includes('"11.6"') && visualizations.includes('"2.2"'), "initial visualization set must cover arrays, linear search, binary search, and recursion");
 assert.ok(visualizations.includes("data-lesson-viz-next") && visualizations.includes("data-lesson-viz-prev") && visualizations.includes("data-lesson-viz-reset"), "embedded visualizations must support stepping and reset");
 assert.ok(visualizations.includes("data-lesson-viz-check"), "embedded visualizations must support prediction checkpoints");
+assert.doesNotThrow(() => new vm.Script(visualizations), "lesson visualization module must parse as JavaScript");
 assert.ok(index.includes('id="lessonVisualization"'), "visualization must live inside the lesson panel");
 console.log("Phase 4 integration contract tests passed.");
