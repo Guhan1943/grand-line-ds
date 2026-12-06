@@ -98,8 +98,8 @@ function buildSearchIndex(){
   const exp=window.GrandLineExperiments;
   if(exp){
     const state=exp.getState();
-    [state&&state.active].concat(state&&state.saved||[]).filter(Boolean).forEach(item=>push({id:"experiment:"+item.id,category:"experiments",title:item.name,description:item.structure+" · "+item.operation+" · "+item.status,keywords:[item.operation,item.structure,item.status],createdAt:item.createdAt,updatedAt:item.updatedAt,lastUsedAt:item.lastOpenedAt,action:"experiment",recordId:item.id}));
-    (exp.getBuiltIns()||[]).concat(exp.getTemplates()||[]).forEach(item=>push({id:"template:"+item.id,category:"templates",title:item.name,description:item.description+" · "+item.operation,keywords:[item.operation,item.difficulty,item.category],createdAt:item.createdAt,updatedAt:item.updatedAt,action:"template",recordId:item.id}));
+    [state&&state.active].concat(state&&state.saved||[]).filter(Boolean).forEach(item=>push({id:"experiment:"+item.id,category:"experiments",title:item.name,description:item.structure+" · "+item.operation+" · "+item.status,keywords:[item.operation,item.structure,item.status],createdAt:item.createdAt,updatedAt:item.updatedAt,lastUsedAt:item.lastOpenedAt,metadata:"Values: "+(item.inputs&&item.inputs.values||"(empty)")+" · Argument: "+(item.inputs&&item.inputs.argument||"—"),action:"experiment",recordId:item.id}));
+    (exp.getBuiltIns()||[]).concat(exp.getTemplates()||[]).forEach(item=>push({id:"template:"+item.id,category:"templates",title:item.name,description:item.description+" · "+item.operation,keywords:[item.operation,item.difficulty,item.category],createdAt:item.createdAt,updatedAt:item.updatedAt,metadata:"Values: "+(item.inputs&&item.inputs.values||"(empty)")+" · Argument: "+(item.inputs&&item.inputs.argument||"—"),action:"template",recordId:item.id}));
   }
   searchItems=items;
 }
@@ -117,7 +117,7 @@ function renderSearchPreview(){
   const root=$("#globalSearchPreview");if(!root)return;
   if(!searchPreview){root.innerHTML='<div class="search-preview-empty">Select a result to preview its details and available action.</div>';return;}
   const item=searchPreview;
-  root.innerHTML='<div class="eyebrow">'+esc(searchCategoryLabel(item.category))+'</div><h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p><div class="search-preview-meta">'+(item.difficulty?'<span>'+esc(item.difficulty)+'</span>':"")+(item.operation?'<span>'+esc(item.operation)+'</span>':"")+'</div><div class="search-preview-actions"><button type="button" class="workspace-action workspace-action-primary" data-search-open="'+esc(item.id)+'">'+(item.category==="experiments"||item.category==="templates"?"View in workspace":"Open")+'</button><button type="button" class="workspace-action" data-search-back>Back to results</button></div>';
+  root.innerHTML='<div class="eyebrow">'+esc(searchCategoryLabel(item.category))+'</div><h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p>'+(item.metadata?'<p class="search-preview-metadata">'+esc(item.metadata)+'</p>':"")+'<div class="search-preview-meta">'+(item.difficulty?'<span>'+esc(item.difficulty)+'</span>':"")+(item.operation?'<span>'+esc(item.operation)+'</span>':"")+'</div><div class="search-preview-actions"><button type="button" class="workspace-action workspace-action-primary" data-search-open="'+esc(item.id)+'">'+(item.category==="experiments"||item.category==="templates"?"View in workspace":"Open")+'</button><button type="button" class="workspace-action" data-search-back>Back to results</button></div>';
 }
 function openSearch(full){
   buildSearchIndex();searchFull=Boolean(full);searchPreview=null;
