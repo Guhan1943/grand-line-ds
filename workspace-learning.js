@@ -160,7 +160,14 @@
     if ($("#progressDifficultyFilter")) $("#progressDifficultyFilter").value = progressDifficulty;
     if ($("#progressMasteryFilter")) $("#progressMasteryFilter").value = progressMastery;
   }
+  function withExperimentSaveGuard(action) {
+    if (!window.GrandLineExperiments || !window.GrandLineExperiments.flushSave || window.GrandLineExperiments.flushSave()) { action(); return; }
+    if (window.GrandLineWorkspace && window.GrandLineWorkspace.confirm) {
+      window.GrandLineWorkspace.confirm("The latest experiment changes could not be saved. Your in-memory work remains in this tab, but continuing may risk losing it. Continue?", "Unsaved experiment changes").then(function (confirmed) { if (confirmed) action(); });
+    } else if (window.GrandLineWorkspace) window.GrandLineWorkspace.toast("The experiment could not be saved. Navigation was stopped to protect your work.");
+  }
   function openVisualizer(config) {
+    withExperimentSaveGuard(function () {
     lessonContext = config;
     if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("visualizer");
     let attempts = 0;
@@ -186,6 +193,7 @@
       renderLessonContext();
     };
     start();
+    });
   }
   function renderLessonContext() {
     const root = $("#dsaVisualizer");
@@ -204,16 +212,18 @@
       '<button class="workspace-action workspace-action-primary" data-return-lesson type="button">Return to lesson</button></div>';
   }
   function returnToLesson() {
-    const context = lessonContext;
-    lessonContext = null;
-    const banner = $("#lessonContextBanner");
-    if (banner) banner.remove();
-    if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage ? context.sourcePage : "overview");
-    if (context && context.lessonId && window.GrandLineBook) window.GrandLineBook.selectSection(context.lessonId, false);
-    window.setTimeout(function () {
-      if (context && Number.isFinite(context.scrollY)) window.scrollTo(0, context.scrollY);
-      else if ($("#lessonPanel")) $("#lessonPanel").scrollIntoView({ block: "start" });
-    }, 0);
+    withExperimentSaveGuard(function () {
+      const context = lessonContext;
+      lessonContext = null;
+      const banner = $("#lessonContextBanner");
+      if (banner) banner.remove();
+      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage ? context.sourcePage : "overview");
+      if (context && context.lessonId && window.GrandLineBook) window.GrandLineBook.selectSection(context.lessonId, false);
+      window.setTimeout(function () {
+        if (context && Number.isFinite(context.scrollY)) window.scrollTo(0, context.scrollY);
+        else if ($("#lessonPanel")) $("#lessonPanel").scrollIntoView({ block: "start" });
+      }, 0);
+    });
   }
   function resetLessonExample() {
     if (!lessonContext) return;
