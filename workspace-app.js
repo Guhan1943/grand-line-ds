@@ -311,7 +311,7 @@ async function applyPortableImport(mode){
   let local,plan;
   try{
     local=localPortableState(replacing);
-    if(!replacing&&window.GrandLineExperiments&&!window.GrandLineExperiments.flushSave())throw new Error("The active experiment could not be saved. Retry saving before importing.");
+    if(window.GrandLineExperiments&&window.GrandLineExperiments.isHealthy()&&!window.GrandLineExperiments.flushSave())throw new Error("The active experiment could not be saved. Retry saving before importing.");
     plan=Portable.planImport(local,pendingPortableImport.raw,replacing?"replace":"merge",Date.now());
     if(!plan.ok)throw new Error(plan.error);
     if(replacing){
