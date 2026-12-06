@@ -213,8 +213,9 @@ async function deleteLocalProfile(){
 }
 function openProfileEditor(){
   $("#profileDisplayName").value=profile.displayName;
-  $$('input[name="profileAvatar"]').forEach(node=>node.checked=node.value===(profile.avatarType==="preset"?profile.avatarPreset:profile.avatarType));
+  $('input[name="profileAvatar"]').forEach(node=>node.checked=node.value===(profile.avatarType==="preset"?profile.avatarPreset:profile.avatarType));
   $("#profileAvatarFile").value="";avatarDraft=null;
+  const preview=$("#profileAvatarPreview");preview.innerHTML=profile.avatarType==="custom"&&avatarUrl?avatarMarkup("large"):"No new image selected";preview.dataset.previewUrl="";
   $("#profileEditorDialog").showModal();
 }
 function init(){
@@ -348,6 +349,7 @@ async function applyProfileEdit(){
   if(avatarDraft){try{await storeAvatar(avatarDraft);saveProfile({displayName:name,avatarType:"custom"});}catch(error){toast(error.message||"Avatar could not be stored in this browser.");return;}}
   else if(avatarValue==="initials"){await removeAvatar();saveProfile({displayName:name,avatarType:"initials"});}
   else if(PRESETS[avatarValue]){await removeAvatar();saveProfile({displayName:name,avatarType:"preset",avatarPreset:avatarValue});}
+  else if(avatarValue==="custom")saveProfile({displayName:name,avatarType:"custom"});
   else saveProfile({displayName:name,avatarType:"initials"});
   $("#profileEditorDialog").close();renderProfile();toast("Profile updated.");
 }
