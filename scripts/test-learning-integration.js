@@ -27,5 +27,10 @@ assert.ok(!ui.includes("renderGuidedLearning") && !ui.includes("runGuidedAction"
 assert.ok(visualizations.includes('"3.4"') && visualizations.includes('"11.4"') && visualizations.includes('"11.6"') && visualizations.includes('"2.2"'), "initial visualizations must cover arrays, search and recursion");
 assert.ok(visualizations.includes("data-lesson-viz-next") && visualizations.includes("data-lesson-viz-prev") && visualizations.includes("data-lesson-viz-reset"), "visualizations must support stepping and reset");
 assert.ok(visualizations.includes("data-lesson-viz-check"), "visualizations must support prediction checkpoints");
+assert.ok(visualizations.includes('"3.1"') && visualizations.includes('"3.6"') && visualizations.includes('"3.7"') && visualizations.includes('"3.8"'), "linked-list visualizations must cover singly, doubly and circular structures");
+assert.ok(visualizations.includes('"4.1"') && visualizations.includes('"4.5"') && visualizations.includes('"5.1"') && visualizations.includes('"5.6"'), "stack and queue visualizations must cover core operations and implementations");
+assert.ok(visualizations.includes('"6.1"') && visualizations.includes('"6.3"') && visualizations.includes('"6.6"') && visualizations.includes('"6.11"'), "tree visualizations must cover structure, traversal and BST search");
+assert.ok(visualizations.includes('"7.5"') && visualizations.includes('"7.6"') && visualizations.includes('"9.4"') && visualizations.includes('"9.5"'), "heap and graph visualizations must cover heap order, insertion, representation and BFS");
+assert.ok(visualizations.includes('lesson-linked-list') && visualizations.includes('lesson-stack-structure') && visualizations.includes('lesson-queue-structure') && visualizations.includes('lesson-tree-structure') && visualizations.includes('lesson-graph-structure'), "each data structure family must have a dedicated renderer");
 assert.doesNotThrow(() => new vm.Script(visualizations), "lesson visualization module must parse");
 console.log("Lesson visualization integration contract tests passed.");
