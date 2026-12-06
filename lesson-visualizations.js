@@ -105,8 +105,8 @@
       intro: "Each node has both prev and next references, so traversal can move in either direction.",
       steps: [
         { nodes: [10,20,30], active: 1, explanation: "Node 20 has a previous node (10) and a next node (30).", prediction: "backward" },
-        { nodes: [10,20,30], active: 1, direction: "backward", explanation: "Follow prev from 20 to reach 10.", prediction: "forward" },
-        { nodes: [10,20,30], active: 1, direction: "forward", explanation: "Follow next from 20 to reach 30. Both links must stay consistent after updates.", prediction: "finish" }
+        { nodes: [10,20,30], active: 0, direction: "backward", explanation: "Follow prev from 20 to reach 10. The current node is now 10.", prediction: "forward" },
+        { nodes: [10,20,30], active: 2, direction: "forward", explanation: "Follow next from 20 to reach 30. The current node is now 30. Both links must stay consistent after updates.", prediction: "finish" }
       ]
     },
     "3.8": {
