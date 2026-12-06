@@ -42,6 +42,7 @@ function backup(overrides) {
 }
 const valid = Portable.validateBackup(backup());
 assert.equal(valid.ok, true);
+assert.equal(Portable.validateBackup(Object.assign(backup(), { format: "grand-line-dsa-local-backup" })).ok, true, "previous Phase 5 backup format remains importable");
 const withActive = Store.emptyState();
 withActive.active = Store.createExperiment({ operation: "traverse", inputs: { values: "1, 2", argument: "", value: "" } }, now);
 const noActiveBackup = Portable.createBackup({
@@ -115,7 +116,20 @@ const replacePlan = Portable.planImport(local, incomingBackup, "replace", now + 
 assert.equal(replacePlan.ok, true);
 assert.equal(replacePlan.data.profile.displayName, "Roronoa");
 assert.equal(replacePlan.data.settings.appearance.theme, "dark");
+const customProfileBackup = backup({ profile: Object.assign(profile("Custom"), { avatarType: "custom" }) });
+const customPlan = Portable.planImport(local, customProfileBackup, "replace", now + 10);
+assert.equal(customPlan.ok, true);
+assert.equal(customPlan.avatarFallback, true);
+assert.equal(customPlan.data.profile.avatarType, "initials");
 assert.equal(Portable.resetPreview(progress()).attempts, 1);
 assert.equal(Portable.resetPreview(progress()).lessonStatuses.studied, 1);
 assert.equal(Portable.emptyProgress().schemaVersion, 1);
+const fullLocal = Store.emptyState();
+fullLocal.active = Store.createExperiment({ name: "Local active", operation: "traverse", inputs: { values: "1", argument: "", value: "" } }, now + 11);
+fullLocal.saved = Array.from({ length: 20 }, (_, index) => {
+  const item = Store.createExperiment({ name: "Saved " + index, operation: "traverse", inputs: { values: "1", argument: "", value: "" } }, now + 12 + index);
+  item.status = "paused";
+  return item;
+});
+assert.throws(() => Portable.mergeExperiments(fullLocal, activeIncoming, "merge", now + 40), /20 saved-experiment limit/);
 console.log("Phase 6 portable-data tests passed.");
