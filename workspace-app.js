@@ -5,7 +5,7 @@ if(!Services)return;
 const $=(selector,root)=> (root||document).querySelector(selector);
 const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
 const settings=Services.createSettingsStore(),notices=Services.createNotificationStore(),searchEngine=Services.createSearchEngine();
-let profile=Services.normalizeProfile({}),searchItems=[],searchRows=[],searchPreview=null,searchFull=false,avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
+let profile=Services.normalizeProfile({}),searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
 const SETTINGS_CATEGORIES=[
   ["appearance","Appearance"],["playback","Playback"],["accessibility","Accessibility"],["notifications","Notifications"],["profile","Profile"],["dataPrivacy","Data & Privacy"]
 ];
@@ -107,8 +107,14 @@ function buildSearchIndex(){
 function searchCategoryLabel(category){return ({navigation:"Navigation",lessons:"Lessons",operations:"Operations",challenges:"Challenges",experiments:"Experiments",templates:"Templates"})[category]||category;}
 function renderSearchResults(){
   const root=$("#globalSearchResults");if(!root)return;
+  if(searchIndexFailed){
+    const previous=searchRows.length?searchRows.map(item=>'<button type="button" class="search-result" data-search-result="'+esc(item.id)+'"><span class="search-result-category">'+esc(searchCategoryLabel(item.category))+'</span><span class="search-result-title">'+esc(item.title)+'</span><span class="search-result-description">'+esc(item.description)+'</span></button>').join(""):'<div class="search-empty">No previous results are available.</div>';
+    root.innerHTML='<div class="search-error-banner" role="alert"><strong>Search refresh failed</strong><span>Showing previous results for “'+esc(lastSuccessfulQuery||"the last successful query")+'”. These are not matches for the current query.</span><button type="button" class="workspace-action" data-search-retry>Retry</button></div>'+previous;
+    const count=$("#globalSearchCount");if(count)count.textContent=searchRows.length+" previous results";
+    return;
+  }
   const q=$("#globalSearchInput").value,category=$("#globalSearchCategory").value,sort=$("#globalSearchSort").value;
-  searchRows=searchEngine.search(searchItems,q,{category,sort});
+  searchRows=searchEngine.search(searchItems,q,{category,sort});lastSuccessfulQuery=q;
   root.innerHTML=searchRows.length?searchRows.map(item=>'<button type="button" class="search-result" data-search-result="'+esc(item.id)+'"><span class="search-result-category">'+esc(searchCategoryLabel(item.category))+'</span><span class="search-result-title">'+esc(item.title)+'</span><span class="search-result-description">'+esc(item.description)+'</span></button>').join(""):'<div class="search-empty"><strong>No results found</strong><span>Try a different term or clear the category filter.</span><button type="button" class="workspace-action" data-search-clear>Clear search</button></div>';
   const count=$("#globalSearchCount");if(count)count.textContent=searchRows.length+" results";
   if(searchPreview&&!searchRows.some(x=>x.id===searchPreview.id))searchPreview=null;
@@ -121,15 +127,13 @@ function renderSearchPreview(){
   root.innerHTML='<div class="eyebrow">'+esc(searchCategoryLabel(item.category))+'</div><h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p>'+(item.metadata?'<p class="search-preview-metadata">'+esc(item.metadata)+'</p>':"")+'<div class="search-preview-meta">'+(item.difficulty?'<span>'+esc(item.difficulty)+'</span>':"")+(item.operation?'<span>'+esc(item.operation)+'</span>':"")+'</div><div class="search-preview-actions"><button type="button" class="workspace-action workspace-action-primary" data-search-open="'+esc(item.id)+'">'+(item.category==="experiments"||item.category==="templates"?"View in workspace":"Open")+'</button><button type="button" class="workspace-action" data-search-back>Back to results</button></div>';
 }
 function openSearch(full){
-  const previousItems=searchItems.slice(),dialog=$("#globalSearchDialog");
-  searchFull=Boolean(full);searchPreview=null;dialog.classList.toggle("is-full-search",searchFull);
-  try{buildSearchIndex();}
+  const previousItems=searchItems.slice(),previousRows=searchRows.slice(),previousPreview=searchPreview,dialog=$("#globalSearchDialog");
+  searchFull=Boolean(full);dialog.classList.toggle("is-full-search",searchFull);
+  try{buildSearchIndex();searchIndexFailed=false;searchPreview=null;}
   catch(error){
-    searchItems=previousItems;
-    const root=$("#globalSearchResults");
-    root.innerHTML='<div class="search-empty" role="alert"><strong>Search is temporarily unavailable</strong><span>The local index could not be refreshed. Previous results are retained and may not match the current query.</span><button type="button" class="workspace-action" data-search-retry>Retry</button></div>';
+    searchItems=previousItems;searchRows=previousRows;searchPreview=previousPreview;searchIndexFailed=true;
     if(!dialog.open)dialog.showModal();
-    $("#globalSearchInput").focus();return;
+    renderSearchResults();renderSearchPreview();$("#globalSearchInput").focus();return;
   }
   if(!dialog.open)dialog.showModal();
   $("#globalSearchInput").value=$("#globalSearchInput").value||"";
