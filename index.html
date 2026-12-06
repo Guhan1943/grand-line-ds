@@ -104,6 +104,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
     <div class="workspace-nav-group">
       <div class="workspace-nav-label">Workspace</div>
       <button class="workspace-nav-link" type="button" aria-label="Overview" title="Overview" data-workspace-target="overview"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Overview</span></button>
+      <button class="workspace-nav-link" type="button" aria-label="Curriculum" title="Curriculum" data-workspace-target="curriculum"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Curriculum</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Visualizer" title="Visualizer" data-workspace-target="visualizer"><span class="workspace-nav-icon" aria-hidden="true">▦</span><span class="workspace-nav-text">Visualizer</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Experiments" title="Experiments" data-workspace-target="experiments"><span class="workspace-nav-icon" aria-hidden="true">◫</span><span class="workspace-nav-text">Experiments</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Templates" title="Templates" data-workspace-target="templates"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Templates</span></button>
@@ -129,6 +130,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <div><div class="workspace-breadcrumb" id="workspaceBreadcrumb">Workspace / Overview</div><h1 class="workspace-page-title" id="workspacePageTitle">Overview</h1></div>
     </div>
     <div class="workspace-header-actions" id="workspaceHeaderActions">
+      <div class="workspace-page-actions" id="workspacePageActions"></div>
       <button class="workspace-action" id="workspaceSearchButton" type="button" aria-keyshortcuts="Control+K Meta+K">Search <kbd>Ctrl K</kbd></button>
       <button class="workspace-action" id="workspaceNotificationsButton" type="button" aria-label="Notifications">Notifications</button>
       <button class="workspace-action workspace-profile-button" id="workspaceProfileButton" type="button" aria-label="Open Learner profile"><span class="profile-avatar profile-avatar-small" aria-hidden="true">LE</span><span class="profile-button-name">Learner</span></button>
@@ -142,6 +144,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div class="eyebrow">Your learning path</div>
   <h2>Master Data Structures and Algorithms.</h2>
   <p>Build problem-solving skills through structured topics, practical Java examples, visual learning tools, and interview-style challenges. Track your progress as you move from understanding to independent implementation.</p>
+  <div class="overview-hero-actions"><button class="workspace-action workspace-action-primary" type="button" data-workspace-target="curriculum">Explore curriculum <span aria-hidden="true">→</span></button><button class="workspace-action" type="button" onclick="document.getElementById('lessonPanel').scrollIntoView({behavior:'smooth',block:'start'})">Continue current lesson</button></div>
 </section>
 
 <section class="stats" aria-label="Learning progress summary">
@@ -179,7 +182,21 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 
 <section class="panel" id="visualizerPanel"><div id="dsaVisualizer"></div></section>
 
-<section class="panel" id="roadmapPanel">
+
+
+<footer>
+  <span>GRAND LINE DSA · INDEPENDENT DSA LEARNING</span>
+  <span>Progress is saved in this browser.</span>
+  <details class="content-credits"><summary>Content credits</summary><p>Some lesson explanations and practice material are adapted from <em>Data Structures and Algorithms Made Easy</em>, 5th edition, by Narasimha Karumanchi. Java examples, learning workflows, visualizers, and workspace tools are maintained for Grand Line DSA.</p></details>
+</footer>
+</div>
+    </section>
+    <section class="workspace-page" id="page-curriculum" data-workspace-page="curriculum" aria-label="Curriculum" hidden>
+      <div class="curriculum-page-intro">
+        <div><div class="eyebrow">Your learning path</div><h2>Curriculum</h2><p>Explore every DSA domain, choose a lesson, and track your understanding as you progress.</p></div>
+        <div class="curriculum-page-summary"><span>Structured learning</span><strong>Concepts · Java · Practice · Mastery</strong></div>
+      </div>
+      <div id="curriculumContent"><section class="panel" id="roadmapPanel">
   <div class="panel-heading">
     <div><h2>Explore DSA topics</h2><p>Browse concepts by domain, open lessons, and track mastery.</p></div>
     <button type="button" class="subtle-button" id="resetProgress">Reset learning progress</button>
@@ -200,14 +217,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div id="topicList" class="topic-list-root"></div>
 
   <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
-</section>
-
-<footer>
-  <span>GRAND LINE DSA · INDEPENDENT DSA LEARNING</span>
-  <span>Progress is saved in this browser.</span>
-  <details class="content-credits"><summary>Content credits</summary><p>Some lesson explanations and practice material are adapted from <em>Data Structures and Algorithms Made Easy</em>, 5th edition, by Narasimha Karumanchi. Java examples, learning workflows, visualizers, and workspace tools are maintained for Grand Line DSA.</p></details>
-</footer>
-</div>
+</section></div>
     </section>
     <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
       <!-- Existing visualizer DOM is moved here by workspace.js; one instance is retained. -->
@@ -412,7 +422,10 @@ function selectSection(id,scroll){
   saveProgress();
   renderLesson();
   renderRoadmap();
-  if(scroll) document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll){
+    if(window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()==="curriculum")window.GrandLineWorkspace.navigate("overview");
+    window.setTimeout(function(){const panel=document.getElementById("lessonPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});},0);
+  }
 }
 function renderLesson(){
   const item = sectionMap.get(progress.current) || sectionMap.get("1.1");

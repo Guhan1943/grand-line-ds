@@ -116,3 +116,67 @@ body[data-theme="light"] .workspace-placeholder{background:#fff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Phase 1 — modern learning dashboard and first-class curriculum */
+.workspace-page{animation:page-enter .2s ease both}
+@keyframes page-enter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.workspace-content-shell .intro{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,42px);margin:0 0 18px;border:1px solid var(--workspace-border);border-radius:16px;background:radial-gradient(ellipse at 90% 10%,rgba(130,198,176,.12),transparent 38%),linear-gradient(135deg,var(--workspace-surface),var(--workspace-surface-raised));overflow:hidden}
+.workspace-content-shell .intro:after{content:"";position:absolute;width:220px;height:220px;right:-100px;bottom:-140px;border:1px solid rgba(130,198,176,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(130,198,176,.025),0 0 0 48px rgba(130,198,176,.02);pointer-events:none}
+.workspace-content-shell .intro .eyebrow{color:var(--workspace-accent);letter-spacing:1.4px}
+.workspace-content-shell .intro h2{max-width:680px;margin:9px 0 10px;font-size:clamp(28px,3.5vw,40px);line-height:1.12;letter-spacing:-1.1px}
+.workspace-content-shell .intro p{max-width:650px;font-size:13px;line-height:1.7;color:var(--workspace-muted)}
+.overview-hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.overview-hero-actions button{min-height:40px;padding:9px 14px}
+.workspace-content-shell .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.workspace-content-shell .stat{position:relative;min-height:102px;padding:17px 18px;border-radius:12px;background:var(--workspace-surface);border-color:var(--workspace-border);transition:border-color .16s ease,transform .16s ease}
+.workspace-content-shell .stat:hover{border-color:rgba(130,198,176,.55);transform:translateY(-2px)}
+.workspace-content-shell .stat strong{font-size:28px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.workspace-content-shell .stat span{font-size:9px;letter-spacing:.8px}
+.workspace-content-shell #lessonPanel{padding:clamp(17px,2.4vw,25px);border-radius:14px;scroll-margin-top:96px}
+.workspace-content-shell #lessonPanel .lesson-top{align-items:center}
+.workspace-content-shell #lessonPanel .lesson-top h2{font-size:clamp(20px,2.4vw,26px);letter-spacing:-.4px}
+.workspace-content-shell #lessonPanel .lesson-body{max-width:900px;font-size:13px;line-height:1.8}
+.workspace-content-shell #lessonPanel .lesson-footer{padding-top:12px;border-top:1px solid var(--workspace-border)}
+.curriculum-page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:2px 0 18px;padding:4px 0 18px;border-bottom:1px solid var(--workspace-border)}
+.curriculum-page-intro h2{margin:5px 0 6px;font-size:clamp(25px,3vw,32px);letter-spacing:-.7px}
+.curriculum-page-intro p{max-width:680px;margin:0;color:var(--workspace-muted);font-size:12px;line-height:1.65}
+.curriculum-page-summary{display:grid;gap:5px;padding:11px 13px;border:1px solid var(--workspace-border);border-radius:9px;background:var(--workspace-surface);white-space:nowrap}
+.curriculum-page-summary span{color:var(--workspace-muted);font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+.curriculum-page-summary strong{font-size:10px;font-weight:600}
+#curriculumContent #roadmapPanel{margin:0;padding:clamp(15px,2vw,22px);border-radius:13px}
+#curriculumContent #roadmapPanel .panel-heading{align-items:center}
+#curriculumContent #roadmapPanel .panel-heading h2{font-size:17px}
+#curriculumContent #roadmapPanel .roadmap-tools{grid-template-columns:minmax(220px,1fr) minmax(170px,220px)}
+#curriculumContent #roadmapPanel .topic-domain-select{max-width:320px}
+#curriculumContent #roadmapPanel .chapter{background:var(--workspace-surface-raised);border-color:var(--workspace-border)}
+#curriculumContent #roadmapPanel .chapter summary{min-height:58px}
+#curriculumContent #roadmapPanel .section-open{min-height:38px}
+#curriculumContent #roadmapPanel .status-note{border-radius:8px;line-height:1.7}
+.workspace-nav-group+.workspace-nav-group{padding-top:2px}
+@media(max-width:900px){
+ .workspace-content-shell .intro{align-items:flex-start;flex-direction:column}
+ .curriculum-page-intro{align-items:flex-start;flex-direction:column}
+ .curriculum-page-summary{white-space:normal;width:100%}
+}
+@media(max-width:700px){
+ .workspace-content-shell .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-content-shell .stat{min-height:88px;padding:13px}
+ .workspace-content-shell .stat strong{font-size:24px}
+ #curriculumContent #roadmapPanel .roadmap-tools{grid-template-columns:1fr}
+ #curriculumContent #roadmapPanel .topic-domain-select{max-width:none}
+}
+@media(max-width:420px){
+ .workspace-content-shell .intro{padding:22px 18px}
+ .overview-hero-actions{width:100%}
+ .overview-hero-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){.workspace-page{animation:none}.workspace-content-shell .stat{transition:none}}
+
+
+.workspace-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){
+ .workspace-header-actions{max-width:62%;gap:5px}
+ .workspace-page-actions{gap:5px}
+ .workspace-page-actions .workspace-action{font-size:10px;padding:6px 8px}
+}

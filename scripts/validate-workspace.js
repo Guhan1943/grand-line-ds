@@ -4,12 +4,17 @@ const assert = require("node:assert/strict");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("workspace.css", "utf8");
 const js = fs.readFileSync("workspace.js", "utf8");
-const destinations = ["overview", "visualizer", "experiments", "templates", "challenges", "progress", "settings"];
+const destinations = ["overview", "curriculum", "visualizer", "experiments", "templates", "challenges", "progress", "settings"];
 for (const destination of destinations) {
   assert.match(html, new RegExp('data-workspace-target="' + destination + '"'), "missing navigation item: " + destination);
   assert.match(html, new RegExp('data-workspace-page="' + destination + '"'), "missing page shell: " + destination);
 }
 assert.equal((html.match(/id="visualizerPanel"/g) || []).length, 1, "visualizer must have exactly one mounted panel");
+assert.equal((html.match(/id="roadmapPanel"/g) || []).length, 1, "curriculum roadmap must remain unique");
+assert.match(html, /id="curriculumContent"/, "curriculum must have a dedicated mount point");
+assert.match(html, /data-workspace-target="curriculum"/, "overview must link directly to curriculum");
+assert.match(js, /curriculumContent\.append\(roadmap\)/, "curriculum must retain and move the original roadmap panel");
+assert.match(js, /workspacePageActions/, "page actions must not replace persistent global header controls");
 assert.equal((html.match(/id="dsaVisualizer"/g) || []).length, 1, "visualizer root must be unique");
 assert.match(html, /aria-label="Primary navigation"/);
 assert.match(html, /aria-controls="workspaceSidebar"/);
