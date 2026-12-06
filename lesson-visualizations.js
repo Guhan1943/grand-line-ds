@@ -96,7 +96,7 @@
       intro: "When the predecessor is known, insertion needs two reference updates. Finding that predecessor is a separate traversal cost.",
       steps: [
         { nodes: [10,20,30], active: 0, explanation: "We already have a reference to node 10 and want to insert 15 after it.", prediction: "save" },
-        { nodes: [10,15,20,30], active: 1, inserted: 15, linkStage: 1, explanation: "First set newNode.next = node10.next. The new node now points to 20; node 10 still points to 20 until the second update.", prediction: "relink" },
+        { nodes: [10,20,30], active: 0, inserted: 15, linkStage: 1, explanation: "First set newNode.next = node10.next. The detached new node now points to 20; the original list remains 10 → 20 → 30.", prediction: "relink" },
         { nodes: [10,15,20,30], active: 1, inserted: 15, linkStage: 2, explanation: "Then set node10.next = newNode. The list is now 10 → 15 → 20 → 30.", prediction: "finish" }
       ]
     },
@@ -256,7 +256,8 @@
       }).join('<span class="lesson-link-arrow">' + (config.type === "doubly" ? '⇄' : '→') + '</span>');
       const end = config.type === "circular" ? '<span class="lesson-link-return">↶ tail.next → head</span>' : '<span class="lesson-null">' + (step.terminal ? 'next = null · stop' : 'next') + '</span>';
       const direction = config.type === "doubly" ? '<p class="lesson-viz-note">prev ← current → next · ' + (step.direction || 'forward') + ' traversal</p>' : '';
-      return '<div class="lesson-linked-list" aria-label="Linked list nodes">' + nodes + end + '</div>' + direction;
+      const detached = config.type === "list" && step.linkStage === 1 ? '<div class="lesson-detached-node"><strong>newNode: 15</strong><span>next → 20</span></div>' : '';
+      return '<div class="lesson-linked-list" aria-label="Linked list nodes">' + nodes + end + '</div>' + detached + direction;
     }
     if (config.type === "stack") {
       return '<div class="lesson-stack-structure" aria-label="Stack with top at the top"><div class="lesson-structure-label">TOP ↓</div>' +
