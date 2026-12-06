@@ -228,7 +228,7 @@ function updateSetting(path,node){
 function collectBackup(includeActive){
   if(!Portable)throw new Error("Portable backup support is unavailable.");
   const experiments=window.GrandLineExperiments,learning=window.GrandLineLearningProgress;
-  if(!settings.isHealthy()||!notices.isHealthy()||!profileHealthy||!learning||!learning.isHealthy()||!experiments||!experiments.isHealthy()||!experiments.isTemplateHealthy()){
+  if(!settings.isHealthy()||!profileHealthy||!learning||!learning.isHealthy()||!experiments||!experiments.isHealthy()||!experiments.isTemplateHealthy()){
     throw new Error("One or more local data stores are unavailable or invalid. Resolve the storage warning before exporting a complete backup.");
   }
   return Portable.createBackup({
@@ -297,7 +297,7 @@ async function inspectPortableImport(file){
     if(!plan.ok)throw new Error(plan.error);
     pendingPortableImport={raw:parsed,local:local};
     const preview=$("#portableImportPreview");
-    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate template names are automatically renamed.</p>";
+    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate experiment and template names are automatically disambiguated. Custom avatar image bytes are not included; imported custom avatars use initials.</p>";
     preview.hidden=false;$("#portableImportActions").hidden=false;
   }catch(error){
     clearPortableImport();
