@@ -37,7 +37,7 @@ assert.equal(store.recordOperationExplored("traverse"), false, "replaying an exp
 assert.equal(store.stats().operationsExplored, 1);
 const canonical = JSON.parse(oldStorage.getItem(api.key));
 assert.equal(canonical.schemaVersion, 1);
-assert.equal(JSON.parse(oldStorage.getItem("grandLineDSA.bookProgress.v1")).statuses["11.4"], "studied");
+assert.equal(JSON.parse(oldStorage.getItem("grandLineDSA.bookProgress.v1")).statuses["11.4"], "mastered");
 const legacyStorage = memoryStorage({
   "grandLineDSA": JSON.stringify({ bookProgress: { current: "3.4", studied: { "3.4": true, "4.1": true } } })
 });
