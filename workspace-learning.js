@@ -106,12 +106,21 @@
       '</p></div><button class="workspace-action workspace-action-primary" data-open-challenge="' +
       escapeHtml(next.challenge.id) + '" type="button">Start recommended challenge</button></div>';
   }
+  function renderStorageNotices() {
+    const html = Progress.isHealthy() ? "" : '<div class="learning-storage-warning" role="alert">Learning progress storage is unavailable or contains an unsupported record. Existing data has been preserved; progress changes may not survive reload.</div>';
+    const challengeNotice = $("#challengeStorageNotice");
+    const progressNotice = $("#progressStorageNotice");
+    if (challengeNotice) challengeNotice.innerHTML = html;
+    if (progressNotice) progressNotice.innerHTML = html;
+  }
   function renderChallenges() {
+    renderStorageNotices();
     renderRecommendation();
     renderChallengeList();
     renderChallengeDetail();
   }
   function renderProgress() {
+    renderStorageNotices();
     const root = $("#progressDashboard");
     if (!root) return;
     const stats = Progress.stats();
@@ -272,10 +281,10 @@
     footer.insertBefore(actions, $("#nextSection", footer));
   }
   challengePage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Challenges</h2><p>Practice the Array operations with curated tasks and deterministic variations. Hints are optional; retries are unlimited.</p></div></div>' +
-    '<div id="challengeRecommendation"></div><div class="learning-filters"><label>Difficulty<select id="challengeDifficulty"><option value="all">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label>' +
+    '<div id="challengeStorageNotice"></div><div id="challengeRecommendation"></div><div class="learning-filters"><label>Difficulty<select id="challengeDifficulty"><option value="all">All difficulties</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label>' +
     '<label>Status<select id="challengeStatus"><option value="all">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="mastered">Mastered</option></select></label></div>' +
     '<div id="challengeList" class="learning-card-grid"></div><section id="challengeDetail" class="learning-detail" hidden></section></div>';
-  progressPage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Challenge mastery, explored Array operations, curriculum status, and recent activity.</p></div></div><div id="progressDashboard"></div></div>';
+  progressPage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Challenge mastery, explored Array operations, curriculum status, and recent activity.</p></div></div><div id="progressStorageNotice"></div><div id="progressDashboard"></div></div>';
   $("#challengeDifficulty").addEventListener("change", renderChallengeList);
   $("#challengeStatus").addEventListener("change", renderChallengeList);
   progressPage.addEventListener("change", function (event) { if (event.target.id === "progressDifficultyFilter" || event.target.id === "progressMasteryFilter") renderProgress(); });
