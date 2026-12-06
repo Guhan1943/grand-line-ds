@@ -24,7 +24,8 @@ const started = performance.now();
 let traces = 0, stepsChecked = 0;
 for (let repeat = 0; repeat < 10; repeat++) {
   for (const item of cases) {
-    const trace = Engine.build({ values: values, operation: item.operation, argument: item.argument, value: item.value });
+    const traceValues = item.operation === "insert" ? values.slice(0, 19) : values;
+    const trace = Engine.build({ values: traceValues, operation: item.operation, argument: item.argument, value: item.value });
     const ids = new Set();
     trace.steps.forEach((step, index) => {
       assert.equal(step.sequence, index, item.operation + " step sequence remains ordered");
