@@ -67,7 +67,7 @@
       label: "Array insertion",
       code: [
         "static int[] insert(int[] array, int index, int value) {",
-        "    int[] result = Arrays.copyOf(array, array.length + 1);",
+        "    int[] result = java.util.Arrays.copyOf(array, array.length + 1);",
         "    for (int i = array.length - 1; i >= index; i--) {",
         "        result[i + 1] = result[i];",
         "    }",
@@ -81,11 +81,11 @@
       label: "Array deletion",
       code: [
         "static int[] delete(int[] array, int index) {",
-        "    int[] result = Arrays.copyOf(array, array.length);",
+        "    int[] result = java.util.Arrays.copyOf(array, array.length);",
         "    for (int i = index; i < result.length - 1; i++) {",
         "        result[i] = result[i + 1];",
         "    }",
-        "    return Arrays.copyOf(result, result.length - 1);",
+        "    return java.util.Arrays.copyOf(result, result.length - 1);",
         "}"
       ],
       lineMap: [3, 4, 5, 6]
