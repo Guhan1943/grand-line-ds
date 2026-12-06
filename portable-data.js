@@ -40,7 +40,7 @@
     } };
   }
   function validateProfile(raw) {
-    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.displayName !== "string" ||
+    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.displayName !== "string" || !raw.displayName.trim() || raw.displayName !== raw.displayName.trim() ||
         Array.from(raw.displayName).length > 30 || !["initials", "preset", "custom"].includes(raw.avatarType) ||
         (raw.createdAt != null && !finite(raw.createdAt)) || (raw.updatedAt != null && !finite(raw.updatedAt)) || (raw.avatarUpdatedAt != null && !finite(raw.avatarUpdatedAt)) ||
         !["initials", "compass", "ship", "anchor", "sword", "wave", "book", "star"].includes(raw.avatarPreset)) {
@@ -49,14 +49,14 @@
     return { ok: true, value: clone(raw) };
   }
   function validateProgress(raw) {
-    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.current !== "string" ||
+    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.current !== "string" || !/^\\d+(\\.\\d+)+$/.test(raw.current) ||
         !object(raw.sections) || !object(raw.challenges) || !object(raw.operations) ||
         !Array.isArray(raw.recentActivity) || raw.recentActivity.length > 30 ||
         (raw.updatedAt != null && !finite(raw.updatedAt))) return { ok: false, error: "Learning progress is malformed or unsupported." };
     for (const status of Object.values(raw.sections)) if (!SECTION_STATUSES.includes(status)) return { ok: false, error: "Learning progress contains an invalid lesson status." };
     for (const [id, record] of Object.entries(raw.challenges)) {
       if (!id || !object(record) || !CHALLENGE_STATUSES.includes(record.status) || !Array.isArray(record.attempts) ||
-          !finite(record.hintsUsed) || !finite(record.correctCount) ||
+          !finite(record.hintsUsed) || record.hintsUsed < 0 || !Number.isInteger(record.hintsUsed) || !finite(record.correctCount) || record.correctCount < 0 || !Number.isInteger(record.correctCount) ||
           (record.lastAttemptAt != null && !finite(record.lastAttemptAt))) return { ok: false, error: "A challenge progress record is invalid." };
       const attemptIds = new Set();
       for (const attempt of record.attempts) {
