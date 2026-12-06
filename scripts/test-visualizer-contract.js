@@ -37,6 +37,7 @@ assert.ok(ui.includes("renderJava(step)") && ui.includes("Current Java line:"), 
 assert.ok(!engine.includes(".sort("), "The execution engine must never sort input implicitly.");
 assert.ok(css.includes("@media(max-width:600px)"), "Visualizer must define a narrow-screen layout.");
 assert.ok(css.includes(".viz-operation-card:focus-visible"), "Operation cards need visible keyboard focus.");
+assert.ok(css.includes(".viz-input-field[hidden]{display:none}"), "Operation-specific inputs marked hidden must not be forced visible by the grid display rule.");
 assert.ok(css.includes("var(--workspace-surface-raised)"), "Visualizer surfaces must follow shared theme tokens.");
 assert.ok(css.includes('body[data-theme="light"] .visualizer-error'), "Validation errors need readable light-theme contrast.");
 
