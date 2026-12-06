@@ -8,6 +8,7 @@
     "test:engine": "node scripts/test-execution-engine.js",
     "test:visualizer": "node scripts/test-visualizer-contract.js",
     "test:experiments": "node scripts/test-experiment-store.js && node scripts/test-experiment-integration.js",
-    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:experiments && node scripts/compile-java-examples.js"
+    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:experiments && npm run test:challenges && node scripts/compile-java-examples.js",
+    "test:challenges": "node scripts/test-challenge-engine.js && node scripts/test-learning-progress.js && node scripts/test-learning-integration.js"
   }
 }
