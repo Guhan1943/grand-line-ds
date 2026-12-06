@@ -124,7 +124,7 @@ function renderSearchResults(){
   }
   const q=$("#globalSearchInput").value,category=$("#globalSearchCategory").value,sort=$("#globalSearchSort").value;
   searchRows=searchEngine.search(searchItems,q,{category,sort});lastSuccessfulQuery=q;
-  root.innerHTML=searchRows.length?searchRows.map(item=>'<button type="button" class="search-result" data-search-result="'+esc(item.id)+'"><span class="search-result-category">'+esc(searchCategoryLabel(item.category))+'</span><span class="search-result-title">'+esc(item.title)+'</span><span class="search-result-description">'+esc(item.description)+'</span></button>').join(""):'<div class="search-empty"><strong>No results found</strong><span>Try a different term or clear the category filter.</span><button type="button" class="workspace-action" data-search-clear>Clear search</button></div>';
+  root.innerHTML=searchRows.length?searchRows.map(item=>'<button type="button" class="search-result" data-search-result="'+esc(item.id)+'"><span class="search-result-category">'+esc(searchCategoryLabel(item.category))+'</span><span class="search-result-title">'+esc(item.title)+'</span><span class="search-result-description">'+esc(item.description)+'</span></button>').join(""):'<div class="search-empty"><strong>No results found</strong><span>Try another term or browse a related category.</span><div class="search-related-categories"><button type="button" data-search-category="lessons">Lessons</button><button type="button" data-search-category="operations">Operations</button><button type="button" data-search-category="challenges">Challenges</button><button type="button" data-search-category="experiments">Experiments</button><button type="button" data-search-category="templates">Templates</button></div><button type="button" class="workspace-action" data-search-clear>Clear search</button></div>';
   const count=$("#globalSearchCount");if(count)count.textContent=searchRows.length+" results";
   if(searchPreview&&!searchRows.some(x=>x.id===searchPreview.id))searchPreview=null;
   renderSearchPreview();
@@ -268,6 +268,8 @@ function init(){
   $("#globalSearchExpand").addEventListener("click",()=>{searchFull=!searchFull;searchDialog.classList.toggle("is-full-search",searchFull);});
   $("#globalSearchResults").addEventListener("click",event=>{
     if(event.target.closest("[data-search-retry]")){openSearch(searchFull);return;}
+    const categoryButton=event.target.closest("[data-search-category]");
+    if(categoryButton){$("#globalSearchCategory").value=categoryButton.dataset.searchCategory;$("#globalSearchCategory").dispatchEvent(new Event("change",{bubbles:true}));return;}
     const button=event.target.closest("[data-search-result]");
     if(button){searchPreview=searchRows.find(x=>x.id===button.dataset.searchResult)||null;renderSearchPreview();}
     if(event.target.closest("[data-search-clear]")){$("#globalSearchInput").value="";searchPreview=null;renderSearchResults();}
