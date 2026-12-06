@@ -1,8 +1,8 @@
 # Phase 3 — Experiments, Templates, and Persistence
 
-**Branch:** \`feature/phase-3-experiments-templates-persistence\`  
-**Base:** \`main\` after Phase 2 PR #5 merge  
-**Status:** Final automated CI passed; real-browser/device verification remains before marking Phase 3 complete.  
+**Branch:** `feature/phase-3-experiments-templates-persistence`  
+**Base:** `main` after Phase 2 PR #5 merge  
+**Status:** Merged in PR #6; final automated CI passed. Real-browser/device verification remains outstanding.  
 **Production deployment:** Not performed.
 
 ## Scope delivered
@@ -11,8 +11,8 @@ Phase 3 adds a local-first experiment workspace and a separate template library.
 
 ### Experiment data model
 
-- Versioned experiment storage key: \`grandLineDSA.experiments.v1\`.
-- Versioned template storage key: \`grandLineDSA.templates.v1\`.
+- Versioned experiment storage key: `grandLineDSA.experiments.v1`.
+- Versioned template storage key: `grandLineDSA.templates.v1`.
 - Existing book progress keys and workspace preference keys remain unchanged.
 - One active experiment is stored separately from up to 20 saved experiments.
 - Saved records use Paused, Completed, or Archived states; the active record is separate.
@@ -48,25 +48,25 @@ Phase 3 adds a local-first experiment workspace and a separate template library.
 - Preview displays the template inputs and the active experiment values that will be replaced. Applying requires confirmation, saves the current experiment, starts a new experiment, and rebuilds its trace.
 - JSON export/import is supported for custom templates.
 - Imports validate file type, size, schema, every record, and operation-specific input constraints before applying. A failed validation performs no partial merge.
-- Imports merge by default; existing templates are never overwritten. Duplicate names are disambiguated with suffixes such as \`(2)\`.
+- Imports merge by default; existing templates are never overwritten. Duplicate names are disambiguated with suffixes such as `(2)`.
 - Imported template metadata is retained; only the imported ID/category and conflicting name are normalized for the local library.
 
 ## Files changed
 
-- \`experiment-store.js\` — browser-independent versioned schema, validation, migration, lifecycle transitions, template CRUD, and import/export helpers.
-- \`workspace-experiments.js\` — local storage adapter, autosave/retry, experiment and template pages, lifecycle actions, import/export, and unsaved-change warnings.
-- \`experiment-workspace.css\` — responsive session, experiment, and template presentation.
-- \`array-visualizer.js\` — active session controls, operation-to-experiment switching, input autosave, paused playback state, and trace reconstruction on restore.
-- \`index.html\` — experiment/template page integration and ordered module loading.
-- \`scripts/test-experiment-store.js\` — lifecycle, quota, migration, template CRUD, and import validation tests.
-- \`scripts/test-experiment-integration.js\` — application integration and storage separation contract tests.
-- \`package.json\` — \`test:experiments\` and aggregate test integration.
-- \`.github/workflows/validate-lessons.yml\` — Phase 3 test and syntax-check steps.
-- \`docs/phase-3-experiments-templates-persistence.md\` — this report.
+- `experiment-store.js` — browser-independent versioned schema, validation, migration, lifecycle transitions, template CRUD, and import/export helpers.
+- `workspace-experiments.js` — local storage adapter, autosave/retry, experiment and template pages, lifecycle actions, import/export, and unsaved-change warnings.
+- `experiment-workspace.css` — responsive session, experiment, and template presentation.
+- `array-visualizer.js` — active session controls, operation-to-experiment switching, input autosave, paused playback state, and trace reconstruction on restore.
+- `index.html` — experiment/template page integration and ordered module loading.
+- `scripts/test-experiment-store.js` — lifecycle, quota, migration, template CRUD, and import validation tests.
+- `scripts/test-experiment-integration.js` — application integration and storage separation contract tests.
+- `package.json` — `test:experiments` and aggregate test integration.
+- `.github/workflows/validate-lessons.yml` — Phase 3 test and syntax-check steps.
+- `docs/phase-3-experiments-templates-persistence.md` — this report.
 
 ## Automated verification
 
-GitHub Actions run **47596341944** passed on final branch head \`22f622384d91425fad340993dcf13ab3bc2981f1\`.
+GitHub Actions run **47596341944** passed on final branch head `22f622384d91425fad340993dcf13ab3bc2981f1`.
 
 All workflow steps passed:
 - Curriculum and lesson validation.
@@ -107,4 +107,4 @@ No real-browser or physical-device verification has been performed. Check:
 
 ## Review and deployment
 
-The implementation is isolated on the branch named above. No changes were pushed directly to \`main\`, no PR has been merged, and no production deployment was initiated.
+The implementation is isolated on the branch named above. No changes were pushed directly to `main`, no PR has been merged, and no production deployment was initiated.

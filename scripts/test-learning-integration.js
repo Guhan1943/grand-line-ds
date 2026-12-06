@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const index = fs.readFileSync("index.html", "utf8");
+const ui = fs.readFileSync("workspace-learning.js", "utf8");
+const engine = fs.readFileSync("challenge-engine.js", "utf8");
+const progress = fs.readFileSync("learning-progress.js", "utf8");
+assert.ok(index.includes('id="challengesWorkspace"') && index.includes('id="progressWorkspace"'));
+assert.ok(index.includes('src="./challenge-engine.js"') && index.includes('src="./learning-progress.js"') && index.includes('src="./workspace-learning.js"'));
+assert.ok(index.includes("window.GrandLineBook ="), "lesson progress/navigation API must be exposed");
+assert.ok(ui.includes("data-reveal-hint") && ui.includes("hintsShown < 3"), "hint ladder must be progressive and capped at three hints per attempt");
+assert.ok(ui.includes("data-submit-answer") && ui.includes("Progress.recordAttempt"), "challenge submissions must persist attempts");
+assert.ok(ui.includes("data-return-lesson") && ui.includes("data-reset-lesson-example") && ui.includes("data-start-fresh"), "lesson context must support return, reset, and fresh start");
+assert.ok(ui.includes("withExperimentSaveGuard") && ui.includes("flushSave"), "lesson navigation must protect failed experiment saves");
+assert.ok(ui.includes("progressDifficultyFilter") && ui.includes("progressMasteryFilter"), "progress dashboard must filter by difficulty and mastery");
+assert.ok(ui.includes("recordOperationExplored") && progress.includes("state.operations[operation]"), "operation exploration must be idempotent");
+assert.ok(engine.includes("binarySearch") && engine.includes("SECTION_MAP"));
+console.log("Phase 4 integration contract tests passed.");

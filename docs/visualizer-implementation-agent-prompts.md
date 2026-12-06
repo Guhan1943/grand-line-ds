@@ -2,7 +2,7 @@
 
 **Repository:** `Guhan1943/grand-line-ds`  
 **Specification source:** `docs/visualizer-ux-decision-log.md`  
-**Status:** Prompts prepared; implementation is not authorized until the project owner explicitly approves it.
+**Status:** Prompts prepared; each phase requires separate project-owner authorization. Phase 4 is authorized and in progress; later phases remain gated.
 
 ## Instructions applying to every phase
 
