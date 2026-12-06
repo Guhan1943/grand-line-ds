@@ -122,3 +122,10 @@ The restructuring is complete only when:
 ## 7. Progress reset note
 
 Learning records are browser-local. Use **Settings → Reset learning progress** in the deployed application to clear lesson statuses, challenge attempts, hints, explored operations and recent activity. The reset flow previews the data and asks for confirmation; it can offer a backup first. It does not delete the learner profile, saved experiments or templates. Curriculum changes must never silently reset learner data.
+
+
+### Post-merge textbook content audit
+- Follow-up audit branch: `audit/textbook-traces-and-java-coverage`.
+- Detailed trace and Java coverage log: [TEXTBOOK_CONTENT_AUDIT.md](TEXTBOOK_CONTENT_AUDIT.md).
+- 225/225 lessons now have section-specific trace panels; 91 have Java code panels and 134 remain conceptual, mathematical, comparative or survey-oriented by design.
+- Keep the follow-up PR in draft until its latest validation run and exact source/edge-case review are complete.
