@@ -172,3 +172,11 @@ body[data-theme="light"] .workspace-placeholder{background:#fff}
  .overview-hero-actions button{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.workspace-page{animation:none}.workspace-content-shell .stat{transition:none}}
+
+
+.workspace-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:560px){
+ .workspace-header-actions{max-width:62%;gap:5px}
+ .workspace-page-actions{gap:5px}
+ .workspace-page-actions .workspace-action{font-size:10px;padding:6px 8px}
+}
