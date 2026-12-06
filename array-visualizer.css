@@ -10,6 +10,7 @@
 .viz-operation-card:focus-visible,.viz-history-list button:focus-visible{outline:2px solid var(--workspace-accent-strong);outline-offset:2px}
 .viz-input-panel{border:1px solid var(--workspace-border);border-radius:10px;padding:13px;background:var(--workspace-surface-raised)}
 .viz-input-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,.8fr) minmax(110px,.8fr);gap:10px;align-items:end}
+.viz-input-field[hidden]{display:none}
 .viz-input-field{display:grid;gap:5px;color:var(--workspace-muted);font-size:10px;font-weight:650}
 .viz-input-field span{font-weight:400;font-size:9px}
 .viz-input-field input{width:100%;color:var(--workspace-text)}
