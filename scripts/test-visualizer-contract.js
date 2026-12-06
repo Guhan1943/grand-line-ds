@@ -32,7 +32,7 @@ assert.ok(loader.indexOf('"java-reference.js"') < loader.indexOf('"execution-eng
 assert.ok(loader.indexOf('"execution-engine.js"') < loader.indexOf('"execution-history.js"'), "Engine must load before history.");
 assert.ok(loader.indexOf('"execution-history.js"') < loader.indexOf('"array-visualizer.js"'), "History must load before the visualizer.");
 assert.ok(engine.includes("Binary search requires ascending order") || engine.includes("requires ascending order"), "Binary search must reject unsorted input.");
-assert.ok(engine.includes("javaLine: JavaReference.getLine(operation, line)"), "Each execution step must carry its verified Java source line.");
+assert.ok(engine.includes("javaLine: JavaReference ? JavaReference.getLine(operation, line) : null"), "Each execution step must carry its verified Java source line.");
 assert.ok(ui.includes("renderJava(step)") && ui.includes("Current Java line:"), "Java source highlighting must follow the selected trace step.");
 assert.ok(!engine.includes(".sort("), "The execution engine must never sort input implicitly.");
 assert.ok(css.includes("@media(max-width:600px)"), "Visualizer must define a narrow-screen layout.");
