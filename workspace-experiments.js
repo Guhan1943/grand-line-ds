@@ -466,9 +466,20 @@
   loadData();
   renderExperimentPage();
   renderTemplates();
+  function clearAllExperiments() {
+    if (saveTimer !== null) window.clearTimeout(saveTimer);
+    saveTimer = null;
+    pendingSave = false;
+    state = Store.emptyState();
+    const saved = persistExperiments();
+    renderExperimentPage();
+    renderSessionSwitcher();
+    return saved;
+  }
   window.GrandLineExperiments = {
     getState: getState,
     getActive: getActive,
+    clearAll: clearAllExperiments,
     getTemplates: function () { return JSON.parse(JSON.stringify(templates)); },
     getBuiltIns: function () { return JSON.parse(JSON.stringify(builtIns)); },
     ensureActive: function (config) {
