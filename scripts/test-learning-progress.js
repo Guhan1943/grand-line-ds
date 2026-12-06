@@ -24,7 +24,7 @@ assert.equal(store.getSectionStatus("11.6"), "mastered");
 const challenge = { id: "array-linearSearch-beginner-1", title: "Linear search", difficulty: "beginner", sectionIds: ["11.4"] };
 assert.equal(store.recordAttempt(challenge, { correct: false, hintsUsed: 1, answer: "wrong" }), true);
 assert.equal(store.snapshot().challenges[challenge.id].status, "in-progress");
-store.recordAttempt(challenge, { correct: true, hintsUsed: 2, answer: "2" });
+store.recordAttempt(challenge, { correct: true, hintsUsed: 3, answer: "2" });
 assert.equal(store.snapshot().challenges[challenge.id].status, "completed", "hinted correct answer is Completed");
 assert.equal(store.getSectionStatus("11.4"), "studied");
 const recommendationEngine = {
@@ -44,10 +44,13 @@ freshRecommendationStore.recordAttempt(weakChallenge, { correct: false, hintsUse
 freshRecommendationStore.recordAttempt(weakChallenge, { correct: false, hintsUsed: 0, answer: "x" });
 assert.equal(freshRecommendationStore.recommendation(recommendationEngine).challenge.id, "weak", "repeated misses prioritize a weak area");
 store.recordAttempt(challenge, { correct: true, hintsUsed: 0, answer: "2" });
-assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "independent correct attempt grants Mastered");
+assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "correct attempt without all three hints grants Mastered");
 store.recordAttempt(challenge, { correct: false, hintsUsed: 0, answer: "wrong" });
 assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "mastery is never downgraded by a later miss");
-assert.equal(store.stats().attempts, 4, "attempts are retained without a retry limit");
+const twoHintChallenge = { id: "array-access-intermediate-1", title: "Access", difficulty: "intermediate", sectionIds: [] };
+store.recordAttempt(twoHintChallenge, { correct: true, hintsUsed: 2, answer: "8" });
+assert.equal(store.snapshot().challenges[twoHintChallenge.id].status, "mastered", "using fewer than all three hints may still earn Mastered");
+assert.equal(store.stats().attempts, 5, "attempts are retained without a retry limit");
 assert.equal(store.recordOperationExplored("traverse"), true);
 assert.equal(store.recordOperationExplored("traverse"), false, "replaying an explored operation must not inflate progress");
 assert.equal(store.stats().operationsExplored, 1);
