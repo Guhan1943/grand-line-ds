@@ -186,7 +186,7 @@
       root.insertBefore(banner, root.firstChild);
     }
     banner.innerHTML = '<div><div class="eyebrow">Lesson context</div><strong>' + escapeHtml(lessonContext.label) +
-      '</strong><p>The lesson example is loaded into a separate experiment. Your previous experiment remains saved.</p></div>' +
+      '</strong><p>The ' + (lessonContext.lessonId ? "lesson" : "challenge") + ' example is loaded into a separate experiment. Your previous experiment remains saved.</p></div>' +
       '<div class="lesson-context-actions"><button class="subtle-button" data-reset-lesson-example type="button">Reset to lesson example</button>' +
       '<button class="subtle-button" data-start-fresh type="button">Start fresh</button>' +
       '<button class="workspace-action workspace-action-primary" data-return-lesson type="button">Return to lesson</button></div>';
@@ -275,8 +275,8 @@
       syncSectionStatuses(item, result, hintsShown);
       feedback = result;
       renderChallengeDetail(); renderChallengeList(); renderRecommendation(); renderProgress();
-      if (result.correct && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Challenge progress saved.");
-      else if (!Progress.isHealthy() && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result.");
+      if (!Progress.isHealthy() && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result.");
+      else if (result.correct && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Challenge progress saved.");
       return;
     }
     if (event.target.closest("[data-visualize-challenge]")) {
