@@ -162,12 +162,13 @@
       if (replaced.active) replaced.active.status = "paused";
       return replaced;
     }
-    const result = clone(local.state), usedIds = new Set([result.active].concat(result.saved).filter(Boolean).map(item => item.id));
+    const result = clone(local.state), existing = [result.active].concat(result.saved).filter(Boolean), usedIds = new Set(existing.map(item => item.id)), usedNames = existing.map(item => item.name);
     const additions = [];
-    if (!result.active && incoming.state.active) { result.active = clone(incoming.state.active); result.active.status = "paused"; }
+    if (!result.active && incoming.state.active) { result.active = clone(incoming.state.active); result.active.status = "paused"; result.active.name = ExperimentStore.uniqueName(result.active.name, usedNames); usedNames.push(result.active.name); }
     const sources = incoming.state.saved.concat(incoming.state.active && local.state.active ? [incoming.state.active] : []);
     sources.forEach((source, index) => {
       const item = clone(source);
+      item.name = ExperimentStore.uniqueName(item.name, usedNames); usedNames.push(item.name);
       if (usedIds.has(item.id)) item.id = "import-" + Number(now || Date.now()).toString(36) + "-" + (index + 1);
       while (usedIds.has(item.id)) item.id += "-copy";
       usedIds.add(item.id);
