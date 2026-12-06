@@ -60,6 +60,8 @@ assert.equal(Portable.validateBackup(activeBackup).ok, true);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { unexpected: "browser data" })).ok, false);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { schemaVersion: 99 })).ok, false);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { learningProgress: { schemaVersion: 1 } })).ok, false);
+const invalidCounter = progress(); invalidCounter.challenges["array-traverse-beginner"].hintsUsed = -1;
+assert.equal(Portable.validateBackup(Object.assign(backup(), { learningProgress: invalidCounter })).ok, false, "negative aggregate counters are rejected");
 assert.equal(Portable.validateBackup(Object.assign(backup(), { bookProgress: { current: "1.1", statuses: {} } })).ok, false);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { settings: Object.assign(settings(), { notifications: Object.assign(settings().notifications, { errors: false }) }) })).ok, false);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { experiments: { schemaVersion: 1, active: null, saved: [ { id: "bad" } ] } })).ok, false);
