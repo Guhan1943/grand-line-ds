@@ -1,4 +1,6 @@
 #dsaVisualizer{min-width:0}
+/* Component display rules must not override the semantic hidden attribute. */
+#dsaVisualizer [hidden]{display:none!important}
 .viz-operation-picker{display:grid;grid-template-columns:1fr 2fr 2fr;gap:12px;margin:16px 0}
 .viz-operation-group{min-width:0;border:1px solid var(--workspace-border);border-radius:9px;padding:11px;background:var(--workspace-surface-raised)}
 .viz-operation-group h3{margin:0 0 9px;color:var(--workspace-muted);font-size:10px;letter-spacing:.8px;text-transform:uppercase}
