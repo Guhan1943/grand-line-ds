@@ -120,10 +120,19 @@ function renderSearchPreview(){
   root.innerHTML='<div class="eyebrow">'+esc(searchCategoryLabel(item.category))+'</div><h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p>'+(item.metadata?'<p class="search-preview-metadata">'+esc(item.metadata)+'</p>':"")+'<div class="search-preview-meta">'+(item.difficulty?'<span>'+esc(item.difficulty)+'</span>':"")+(item.operation?'<span>'+esc(item.operation)+'</span>':"")+'</div><div class="search-preview-actions"><button type="button" class="workspace-action workspace-action-primary" data-search-open="'+esc(item.id)+'">'+(item.category==="experiments"||item.category==="templates"?"View in workspace":"Open")+'</button><button type="button" class="workspace-action" data-search-back>Back to results</button></div>';
 }
 function openSearch(full){
-  buildSearchIndex();searchFull=Boolean(full);searchPreview=null;
-  const dialog=$("#globalSearchDialog");dialog.classList.toggle("is-full-search",searchFull);
+  const previousItems=searchItems.slice(),dialog=$("#globalSearchDialog");
+  searchFull=Boolean(full);searchPreview=null;dialog.classList.toggle("is-full-search",searchFull);
+  try{buildSearchIndex();}
+  catch(error){
+    searchItems=previousItems;
+    const root=$("#globalSearchResults");
+    root.innerHTML='<div class="search-empty" role="alert"><strong>Search is temporarily unavailable</strong><span>The local index could not be refreshed. Previous results are retained and may not match the current query.</span><button type="button" class="workspace-action" data-search-retry>Retry</button></div>';
+    if(!dialog.open)dialog.showModal();
+    $("#globalSearchInput").focus();return;
+  }
+  if(!dialog.open)dialog.showModal();
   $("#globalSearchInput").value=$("#globalSearchInput").value||"";
-  dialog.showModal();renderSearchResults();$("#globalSearchInput").focus();
+  renderSearchResults();$("#globalSearchInput").focus();
 }
 function launchSearchItem(item){
   if(!item)return;
@@ -235,6 +244,7 @@ function init(){
   $("#globalSearchSort").addEventListener("change",renderSearchResults);
   $("#globalSearchExpand").addEventListener("click",()=>{searchFull=!searchFull;searchDialog.classList.toggle("is-full-search",searchFull);});
   $("#globalSearchResults").addEventListener("click",event=>{
+    if(event.target.closest("[data-search-retry]")){openSearch(searchFull);return;}
     const button=event.target.closest("[data-search-result]");
     if(button){searchPreview=searchRows.find(x=>x.id===button.dataset.searchResult)||null;renderSearchPreview();}
     if(event.target.closest("[data-search-clear]")){$("#globalSearchInput").value="";searchPreview=null;renderSearchResults();}
