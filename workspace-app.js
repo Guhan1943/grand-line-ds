@@ -57,7 +57,7 @@ function emitNotice(input){
   const critical=Boolean(input.critical)||input.category==="errors"||input.category==="save-failures";
   if(!critical&&prefs[input.category]===false)return null;
   const record=notices.add(input);
-  if(critical||window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()!=="visualizer")renderNoticeToast(record);
+  if(!window.GrandLineWorkspace||window.GrandLineWorkspace.getCurrentPage()!=="visualizer")renderNoticeToast(record);
   renderNotificationBadge();return record;
 }
 function renderNoticeToast(item){
@@ -168,11 +168,12 @@ function updateSetting(path,node){
   if(!ok){toast("Settings could not be saved. Retry after checking browser storage.");return;}
   if(group==="appearance"&&key==="theme"&&window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(value);
   if(group==="playback"){
-    const speed=$("#vizSpeed"),detail=$("#vizDetailMode");
-    if(key==="speed"&&speed)speed.value=value;
-    if(key==="detailMode"&&detail){detail.value=value;detail.dispatchEvent(new Event("change",{bubbles:true}));}
+    const speed=$("#vizSpeed");
+    if(key==="speed"&&speed){const map={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"};speed.value=map[value]||"auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}
+    if(key==="detailMode"){const detail=document.querySelector('[data-detail="'+value+'"]');if(detail)detail.click();}
   }
   if(group==="accessibility"&&key==="reducedMotion")document.documentElement.dataset.reducedMotion=value;
+  if(group==="accessibility"&&key==="announcements")document.documentElement.dataset.announcements=value;
   if(group==="notifications"){renderNotificationCenter();renderNotificationBadge();}
 }
 function collectBackup(includeActive){
@@ -237,6 +238,13 @@ function init(){
   document.addEventListener("keydown",event=>{
     const editing=event.target&&(event.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!editing){event.preventDefault();if(!searchDialog.open)openSearch(false);else $("#globalSearchInput").focus();}
+    const interactive=event.target&&event.target.closest&&event.target.closest("button,a,input,textarea,select,[contenteditable=true]");
+    if(!editing&&!interactive&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()==="visualizer"&&settings.snapshot().accessibility.keyboardShortcuts&&!searchDialog.open){
+      const actions={" ":"vizPlay","ArrowLeft":"vizPrev","ArrowRight":"vizNext","Home":"vizReset","r":"vizReset","R":"vizReset"};
+      if(actions[event.key]){const control=document.getElementById(actions[event.key]);if(control&&!control.disabled){event.preventDefault();control.click();}}
+      else if(event.key==="End"){const next=document.getElementById("vizNext");if(next&&!next.disabled){event.preventDefault();let guard=0;while(next&&!next.disabled&&guard++<600)next.click();}}
+      else if(event.key==="?"){event.preventDefault();toast("Visualizer shortcuts: Space play/pause · ←/→ step · Home/R reset · End final step.");}
+    }
     if(event.key==="Escape"&&searchDialog.open&&searchFull){searchFull=false;searchDialog.classList.remove("is-full-search");}
   });
   $("#notificationCenterContent").addEventListener("click",event=>{
