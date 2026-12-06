@@ -234,6 +234,9 @@
     const records = Object.values(progress.challenges);
     return {
       lessonStatuses: statuses,
+      totalLessonStatuses: Object.keys(progress.sections).length,
+      masteredChallenges: records.filter(item => item.status === "mastered").length,
+      completedChallenges: records.filter(item => item.status === "completed" || item.status === "mastered").length,
       challengeRecords: records.length,
       attempts: records.reduce((sum, item) => sum + item.attempts.length, 0),
       hintsUsed: records.reduce((sum, item) => sum + item.hintsUsed, 0),
