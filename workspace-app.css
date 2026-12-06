@@ -130,3 +130,6 @@ body[data-theme="light"] .workspace-action-danger{color:#9b3429}
 @media(prefers-reduced-motion:reduce){
  .workspace-toast,.search-result,.settings-category{transition:none!important}
 }
+
+html[data-reduced-motion="reduce"] *,html[data-reduced-motion="reduce"] *::before,html[data-reduced-motion="reduce"] *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+html[data-reduced-motion="no-preference"] *,html[data-reduced-motion="no-preference"] *::before,html[data-reduced-motion="no-preference"] *::after{scroll-behavior:smooth!important;transition-duration:.18s!important;animation-duration:.18s!important;animation-iteration-count:initial!important}
