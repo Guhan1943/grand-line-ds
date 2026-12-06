@@ -379,7 +379,7 @@
     if (!template) return;
     const message = "Apply “" + template.name + "” to a new experiment?\n\nArray values: " + (template.inputs.values || "(empty)") + "\nArgument: " + (template.inputs.argument || "—") + "\nValue: " + (template.inputs.value || "—") + "\n\nYour current experiment will be saved and kept.";
     if (!await confirmAction(message, "Preview and apply template")) return;
-    startNew({ name: template.name, operation: template.operation, inputs: template.inputs });
+    startNew({ name: template.name, operation: template.operation, inputs: template.inputs, builtInputs: template.inputs });
   }
   function saveActiveAsTemplate() {
     const active = state.active;
