@@ -16,7 +16,7 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 - Challenge variations are generated from fixed, reproducible scenario data; binary-search inputs are always ascending.
 - Beginner and Intermediate challenges predict operation results; Interview challenges ask for the operation’s worst-case time complexity. Each challenge has answer choices, operation-specific feedback, misconception guidance, and three progressive hints: Observation, Direction, and Strong clue.
 - Hints are optional and revealed one at a time. Incorrect answers are not recorded automatically.
-- Retries are unlimited. A correct attempt with one or more hints earns Completed; an independent correct attempt with no hints earns Mastered. A later incorrect attempt cannot downgrade Mastered.
+- Retries are unlimited. A correct attempt that reveals all three hints earns Completed; a correct attempt that does not reveal all three hints may earn Mastered. A later incorrect attempt cannot downgrade Mastered.
 - No points, XP, streak rewards, or leaderboards are introduced.
 
 ## Learning progress and persistence
