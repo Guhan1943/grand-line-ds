@@ -120,6 +120,11 @@ assert.equal(Store.parseTemplateImport(JSON.stringify({ format: "wrong", schemaV
 assert.equal(Store.parseTemplateImport(JSON.stringify({
   format: "grand-line-dsa-templates",
   schemaVersion: 1,
+  templates: [{ id: "bad-binary", name: "Unsorted", operation: "binarySearch", inputs: { values: "3, 1, 2", argument: "1", value: "" } }]
+})).ok, false, "Operation-specific validation rejects unsorted binary-search templates.");
+assert.equal(Store.parseTemplateImport(JSON.stringify({
+  format: "grand-line-dsa-templates",
+  schemaVersion: 1,
   templates: [template, { name: "Invalid", operation: "not-an-operation", inputs: {} }]
 })).ok, false, "Invalid imports are rejected as a whole.");
 assert.equal(Store.deleteTemplate(customTemplates, "tpl-1").length, 0);
