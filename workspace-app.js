@@ -455,11 +455,14 @@ function init(){
   });
   $("#settingsWorkspace").addEventListener("click",event=>{
     if(event.target.closest("[data-settings-retry]")){const ok=settings.save();const status=$("#settingsSaveStatus"),retry=$("#settingsRetrySave");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";if(retry)retry.hidden=ok;return;}
+    if(event.target.closest("[data-import-cancel]")){clearPortableImport();return;}
+    const importMode=event.target.closest("[data-import-mode]");if(importMode){applyPortableImport(importMode.dataset.importMode);return;}
     const category=event.target.closest("[data-settings-category]");if(category){activeSettingsCategory=category.dataset.settingsCategory;renderSettings();}
     const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);
   });
   $("#settingsWorkspace").addEventListener("change",event=>{
     if(event.target.id==="settingsCategorySelect"){activeSettingsCategory=event.target.value;renderSettings();return;}
+    if(event.target.id==="portableImportFile"){inspectPortableImport(event.target.files&&event.target.files[0]);return;}
     if(event.target.dataset.setting)updateSetting(event.target.dataset.setting,event.target);
   });
   $("#settingsWorkspace").addEventListener("change",event=>{
@@ -509,8 +512,10 @@ function handleProfileAction(action){
   if(action==="edit"){openProfileEditor();$("#profileMenuDialog").close();}
   if(action==="progress"){window.GrandLineWorkspace.navigate("progress");$("#profileMenuDialog").close();}
   if(action==="settings"){window.GrandLineWorkspace.navigate("settings");$("#profileMenuDialog").close();}
-  if(action==="backup"){exportBackup(true);toast("Local backup exported.");}
+  if(action==="backup"){const checkbox=$("#backupIncludeActive");if(checkbox)exportBackup(checkbox.checked);else exportBackupWithChoice();}
   if(action==="delete"){deleteLocalProfile();}
+  if(action==="reset-progress"){resetLearningProgress();}
+  if(action==="reset-experiments"){resetExperiments();}
 }
 async function applyProfileEdit(){
   const name=Array.from($("#profileDisplayName").value.trim()).slice(0,30).join("")||"Learner";
