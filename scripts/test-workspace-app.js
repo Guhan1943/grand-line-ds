@@ -4,8 +4,6 @@ const fs=require("node:fs");
 const html=fs.readFileSync("index.html","utf8");
 const app=fs.readFileSync("workspace-app.js","utf8");
 const css=fs.readFileSync("workspace-app.css","utf8");
-const shell=fs.readFileSync("workspace.js","utf8");
-const shellCss=fs.readFileSync("workspace.css","utf8");
 assert.equal((html.match(/<header\\b/g)||[]).length,1,"the workspace has a single shared header; the legacy Overview header is removed");
 assert.ok(!html.includes("Book-aligned roadmap · 5th edition"),"the duplicate legacy Overview masthead is not rendered");
 assert.ok(html.includes('id="globalSearchDialog"')&&html.includes('id="globalSearchInput"'),"global search dialog and input are integrated");
