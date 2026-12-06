@@ -116,8 +116,8 @@ function buildSearchIndex(){
   const items=[],push=item=>items.push(item);
   const nav=[["overview","Overview"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
   nav.forEach(([id,title])=>push({id:"nav:"+id,category:"navigation",title,description:"Open the "+title+" workspace page.",keywords:[id],action:"navigate",target:id}));
-  const book=window.GrandLineBook&&window.GrandLineBook.getCurriculum?window.GrandLineBook.getCurriculum():[];
-  book.forEach(chapter=>chapter.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Chapter "+chapter.number+" · "+chapter.title,keywords:[chapter.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));
+  const modules=window.GrandLineLearning&&window.GrandLineLearning.getCurriculum?window.GrandLineLearning.getCurriculum():[];
+  modules.forEach(module=>module.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Module "+module.number+" · "+module.title,keywords:[module.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));
   const operations=window.GrandLineChallengeEngine&&window.GrandLineChallengeEngine.operations||{};
   const learningSnapshot=window.GrandLineLearningProgress&&window.GrandLineLearningProgress.snapshot?window.GrandLineLearningProgress.snapshot():{operations:{},challenges:{}};
   Object.keys(operations).forEach(key=>push({id:"operation:"+key,category:"operations",title:operations[key],description:"Array operation · Open the visualizer.",keywords:[key,"array",operations[key]],lastUsedAt:learningSnapshot.operations[key]&&learningSnapshot.operations[key].completedAt||0,action:"operation",operation:key}));
@@ -170,7 +170,7 @@ function launchSearchItem(item){
   if(!item)return;
   const nav=window.GrandLineWorkspace;
   if(item.action==="navigate"){nav.navigate(item.target);$("#globalSearchDialog").close();return;}
-  if(item.action==="lesson"){nav.navigate("overview");$("#globalSearchDialog").close();setTimeout(()=>window.GrandLineBook.selectSection(item.sectionId,true),0);return;}
+  if(item.action==="lesson"){nav.navigate("overview");$("#globalSearchDialog").close();setTimeout(()=>window.GrandLineLearning.selectSection(item.sectionId,true),0);return;}
   if(item.action==="operation"){
     nav.navigate("visualizer");$("#globalSearchDialog").close();
     setTimeout(()=>{const button=Array.from(document.querySelectorAll("[data-operation]")).find(node=>node.dataset.operation===item.operation);if(button)button.click();},0);return;
