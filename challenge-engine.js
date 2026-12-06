@@ -95,7 +95,10 @@
       values: scenario.values.slice(), index: scenario.index,
       value: scenario.value, target: scenario.target
     };
-    if (operation === "binarySearch") input.values.sort((a, b) => a - b);
+    if (operation === "binarySearch") {
+      input.values.sort((a, b) => a - b);
+      if (difficulty === "interview") input.target = 4;
+    }
     const expected = compute(operation, input);
     const label = OPERATION_LABELS[operation];
     const id = "array-" + operation + "-" + difficulty + "-" + (variant + 1);
