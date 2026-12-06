@@ -447,7 +447,8 @@
       const description = window.prompt("Description:", item.description);
       if (description === null) return;
       try {
-        templates = Store.updateTemplate(templates, id, { name: name.trim() || item.name, description: description, inputs: { values: values, argument: argument, value: value } }, Date.now());
+        const unique = Store.uniqueName(name.trim() || item.name, allTemplateNames().filter(existing => existing.toLocaleLowerCase() !== item.name.toLocaleLowerCase()));
+        templates = Store.updateTemplate(templates, id, { name: unique, description: description, inputs: { values: values, argument: argument, value: value } }, Date.now());
         persistTemplates();
       } catch (error) { toast(error.message); }
     }
@@ -491,6 +492,9 @@
       if (event.target.id !== "templateImportFile" || !event.target.files || !event.target.files[0]) return;
       const file = event.target.files[0];
       try {
+        if (file.type && file.type !== "application/json" && !file.name.toLowerCase().endsWith(".json")) {
+          throw new Error("Choose a JSON template file.");
+        }
         const parsed = Store.parseTemplateImport(await file.text());
         if (!parsed.ok) throw new Error(parsed.error);
         const merged = Store.mergeTemplates(templates, parsed.templates, builtIns.map(item => item.name), Date.now());
