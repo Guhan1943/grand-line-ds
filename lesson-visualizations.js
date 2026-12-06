@@ -249,6 +249,44 @@
         (step.stack.length ? step.stack.slice().reverse().map((frame, index) => '<div class="lesson-stack-frame"><span>Frame ' + (index + 1) + '</span><strong>' + escapeHtml(frame) + '</strong></div>').join("") : '<p class="lesson-viz-empty">The call stack is empty.</p>') +
         '</div><p class="lesson-viz-note">Top of stack: ' + (step.stack.length ? escapeHtml(step.stack[step.stack.length - 1]) : "none") + '</p>';
     }
+    if (config.type === "list" || config.type === "doubly" || config.type === "circular") {
+      const nodes = step.nodes.map((value, index) => {
+        const active = step.active === index;
+        const inserted = value === step.inserted;
+        return '<div class="lesson-node-wrap"><div class="lesson-node' + (active ? ' is-active' : '') + (inserted ? ' is-inserted' : '') + '"><strong>' + escapeHtml(value) + '</strong><span>data</span></div><small>' + (index === 0 ? 'head' : 'node') + '</small></div>';
+      }).join('<span class="lesson-link-arrow">' + (config.type === "doubly" ? '⇄' : '→') + '</span>');
+      const end = config.type === "circular" ? '<span class="lesson-link-return">↶ tail.next → head</span>' : '<span class="lesson-null">' + (step.terminal ? 'next = null · stop' : 'next') + '</span>';
+      const direction = config.type === "doubly" ? '<p class="lesson-viz-note">prev ← current → next · ' + (step.direction || 'forward') + ' traversal</p>' : '';
+      return '<div class="lesson-linked-list" aria-label="Linked list nodes">' + nodes + end + '</div>' + direction;
+    }
+    if (config.type === "stack") {
+      return '<div class="lesson-stack-structure" aria-label="Stack with top at the top"><div class="lesson-structure-label">TOP ↓</div>' +
+        (step.items.length ? step.items.slice().reverse().map((value,index) => '<div class="lesson-stack-item' + (index === 0 ? ' is-active' : '') + '"><strong>' + escapeHtml(value) + '</strong><span>' + (index === 0 ? 'top' : 'item') + '</span></div>').join('') : '<p class="lesson-viz-empty">Stack is empty</p>') +
+        '<div class="lesson-structure-label">BOTTOM</div></div><p class="lesson-viz-note">Operation: ' + escapeHtml(step.action) + (step.removed !== undefined ? ' · removed ' + escapeHtml(step.removed) : '') + '</p>';
+    }
+    if (config.type === "queue") {
+      const cells = step.items.map((value,index) => '<div class="lesson-queue-cell' + (value === null ? ' is-empty' : '') + (index === 0 && value !== null ? ' is-active' : '') + '"><strong>' + (value === null ? '—' : escapeHtml(value)) + '</strong><span>slot ' + index + '</span></div>').join('');
+      return '<div class="lesson-queue-structure"><div class="lesson-queue-labels"><span>FRONT</span><span>REAR</span></div><div class="lesson-array-visual">' + cells + '</div></div><p class="lesson-viz-note">Operation: ' + escapeHtml(step.action) + (step.removed !== undefined ? ' · removed ' + escapeHtml(step.removed) : '') + (step.front !== undefined ? ' · front index ' + step.front + ' · rear index ' + step.rear : '') + '</p>';
+    }
+    if (config.type === "tree" || config.type === "bst" || config.type === "tree-traversal") {
+      const tree = config.type === "tree" ? [['A'],['B','C'],['D','E','F']] : [['8'],['4','12'],['2','6','10','14']];
+      const active = String(step.active);
+      const levels = tree.map(level => '<div class="lesson-tree-level">' + level.map(value => '<span class="lesson-tree-node' + (active === value ? ' is-active' : '') + '">' + value + '</span>').join('') + '</div>').join('');
+      const note = config.type === "tree-traversal" ? '<p class="lesson-viz-note">' + step.mode + ' · visit order: ' + step.order.join(' → ') + '</p>' : config.type === "bst" ? '<p class="lesson-viz-note">Search path: ' + step.path.concat([step.active]).join(' → ') + '</p>' : '<p class="lesson-viz-note">Root · parent/child relationships · leaf nodes</p>';
+      return '<div class="lesson-tree-structure" aria-label="Tree diagram">' + levels + '</div>' + note;
+    }
+    if (config.type === "heap") {
+      const values = step.values;
+      const cells = values.map((value,index) => '<div class="lesson-array-cell' + (step.active === index ? ' is-active' : '') + '"><strong>' + value + '</strong><span>index ' + index + (index === 0 ? ' · root' : '') + '</span></div>').join('');
+      return '<div class="lesson-array-visual" aria-label="Heap array representation">' + cells + '</div><p class="lesson-viz-note">parent(i) = floor((i − 1) / 2) · left(i) = 2i + 1 · right(i) = 2i + 2</p>';
+    }
+    if (config.type === "graph") {
+      const vertices = ["A","B","C","D","E"];
+      const visited = step.visited || [];
+      const nodes = vertices.map(value => '<span class="lesson-graph-node' + (step.active === value ? ' is-active' : '') + (visited.includes(value) ? ' is-visited' : '') + '">' + value + '</span>').join('');
+      const edges = '<div class="lesson-graph-edges">A — B · A — C · B — D · C — E</div>';
+      return '<div class="lesson-graph-structure" aria-label="Graph vertices and edges">' + edges + '<div class="lesson-graph-nodes">' + nodes + '</div></div><p class="lesson-viz-note">Visited: ' + visited.join(', ') + (step.frontier ? ' · queue: ' + step.frontier.join(', ') : '') + '</p>';
+    }
     const cells = config.values.map((value, index) => {
       const active = step.active === index || step.mid === index;
       const eliminated = (step.eliminated || []).includes(index);
@@ -271,12 +309,28 @@
     finish: "The operation finishes"
   };
 
+  Object.assign(predictionLabels, {
+    follow: "Follow the next reference", null: "Reach a null link", save: "Connect the new node first",
+    relink: "Update the predecessor link", backward: "Follow the previous reference",
+    forward: "Follow the next reference", next: "Move to the next node", head: "Return to head",
+    push: "Push another item", pop: "Pop the top item", peek: "Observe the top without removing",
+    enqueue: "Add an item at the rear", dequeue: "Remove the front item", children: "Inspect a child node",
+    left: "Move to the left child", right: "Move to the right child", found: "The target is found",
+    level: "Visit nodes level by level", child: "Check a child against its parent",
+    parent: "Compare with the parent", swap: "Swap with the parent", neighbor: "Visit a neighboring vertex"
+  });
+
   function predictionChoices(config) {
-    const choices = config.type === "array" ? ["inspect", "finish"]
-      : config.type === "search" ? ["continue", "found"]
-      : config.type === "binary" ? ["right", "found"]
-      : ["call", "return", "finish"];
-    return choices.map(value => '<option value="' + value + '">' + predictionLabels[value] + '</option>').join("");
+    const choicesByType = {
+      array: ["inspect", "finish"], search: ["continue", "found"], binary: ["right", "found"],
+      recursion: ["call", "return", "finish"], list: ["follow", "null", "finish"],
+      doubly: ["backward", "forward", "finish"], circular: ["next", "head", "finish"],
+      stack: ["push", "peek", "pop", "finish"], queue: ["enqueue", "dequeue", "finish"],
+      tree: ["children", "left", "right", "finish"], bst: ["left", "right", "found"],
+      "tree-traversal": ["left", "right", "level", "finish"], heap: ["child", "parent", "swap", "finish"],
+      graph: ["neighbor", "dequeue", "finish"]
+    };
+    return (choicesByType[config.type] || ["finish"]).map(value => '<option value="' + value + '">' + predictionLabels[value] + '</option>').join("");
   }
 
   function render() {
