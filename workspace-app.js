@@ -6,7 +6,7 @@ if(!Services)return;
 const $=(selector,root)=> (root||document).querySelector(selector);
 const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
 const settings=Services.createSettingsStore(),notices=Services.createNotificationStore(),searchEngine=Services.createSearchEngine();
-let profile=Services.normalizeProfile({}),profileHealthy=true,searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
+let profile=Services.normalizeProfile({}),profileHealthy=true,lastAnnouncedStep=0,searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
 const SETTINGS_CATEGORIES=[
   ["appearance","Appearance"],["playback","Playback"],["accessibility","Accessibility"],["notifications","Notifications"],["profile","Profile"],["dataPrivacy","Data & Privacy"]
 ];
@@ -187,12 +187,28 @@ function renderSettings(){
 function field(label,control,value){
   return '<label class="settings-field"><span>'+esc(label)+'</span><span class="settings-control">'+control+'</span></label>';
 }
+function applyReducedMotion(mode){
+  const reduced=mode==="reduce"||(mode==="system"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  document.documentElement.dataset.reducedMotion=reduced?"reduce":"no-preference";
+}
 function applyAnnouncementPreference(mode){
-  const array=document.getElementById("vizArray"),explanation=document.getElementById("vizExplanation"),completion=document.getElementById("vizCompletion");
-  if(array)array.setAttribute("aria-live",mode==="all"?"polite":"off");
-  if(explanation)explanation.setAttribute("aria-live",mode==="critical"?"off":"polite");
-  if(completion)completion.setAttribute("aria-live","polite");
+  ["vizArray","vizExplanation","vizCompletion"].forEach(id=>{const node=document.getElementById(id);if(node)node.setAttribute("aria-live","off");});
+  const region=document.getElementById("visualizerAnnouncementRegion");
+  if(region)region.setAttribute("aria-live","polite");
   document.documentElement.dataset.announcements=mode;
+  lastAnnouncedStep=0;
+}
+function announceVisualizerStep(event){
+  const detail=event.detail||{},region=document.getElementById("visualizerAnnouncementRegion");
+  if(!region)return;
+  const mode=settings.snapshot().accessibility.announcements||"balanced";
+  const eventType=String(detail.eventType||"").toLowerCase();
+  const critical=/match|found|not-found|boundary|complete|error|finished/.test(eventType);
+  const step=Number(detail.step)||0,automatic=Boolean(detail.automatic);
+  const announce=!automatic||mode==="all"||critical||(mode==="balanced"&&step>0&&step%5===0);
+  if(!announce||step===lastAnnouncedStep)return;
+  lastAnnouncedStep=step;
+  region.textContent="Step "+step+" of "+detail.total+". "+String(detail.explanation||"");
 }
 function updateSetting(path,node){
   const [group,key]=path.split("."),value=node.type==="checkbox"?node.checked:node.value;
@@ -205,7 +221,7 @@ function updateSetting(path,node){
     if(key==="speed"){const map={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"},stored=map[value]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",stored);}catch(error){}if(speed){speed.value=stored;speed.dispatchEvent(new Event("change",{bubbles:true}));}}
     if(key==="detailMode"){try{localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",value);}catch(error){}const detail=document.querySelector("[data-detail="+value+"]");if(detail)detail.click();}
   }
-  if(group==="accessibility"&&key==="reducedMotion")document.documentElement.dataset.reducedMotion=value;
+  if(group==="accessibility"&&key==="reducedMotion")applyReducedMotion(value);
   if(group==="accessibility"&&key==="announcements")applyAnnouncementPreference(value);
   if(group==="notifications"){renderNotificationCenter();renderNotificationBadge();}
 }
@@ -401,9 +417,12 @@ function init(){
   const speedMap={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"},storedSpeed=speedMap[playbackDefaults.speed]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",storedSpeed);}catch(error){}if(speedControl)speedControl.value=storedSpeed;
   try{localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",playbackDefaults.detailMode);}catch(error){}
   if(playbackDefaults.detailMode==="detailed"){const detailed=document.querySelector("[data-detail=detailed]");if(detailed)detailed.click();}
-  document.documentElement.dataset.reducedMotion=settings.snapshot().accessibility.reducedMotion;
+  applyReducedMotion(settings.snapshot().accessibility.reducedMotion);
   applyAnnouncementPreference(settings.snapshot().accessibility.announcements);
   const searchDialog=$("#globalSearchDialog");
+  document.addEventListener("grand-line:visualizer-step",announceVisualizerStep);
+  const motionQuery=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+  if(motionQuery){const onMotionChange=()=>{if(settings.snapshot().accessibility.reducedMotion==="system")applyReducedMotion("system");};if(motionQuery.addEventListener)motionQuery.addEventListener("change",onMotionChange);else if(motionQuery.addListener)motionQuery.addListener(onMotionChange);}
   document.addEventListener("grand-line:theme-changed",event=>settings.update("appearance","theme",event.detail.theme));
   document.addEventListener("grand-line:playback-speed-changed",event=>{const map={auto:"automatic","0.5":"0.5x","1":"1x","2":"2x"};settings.update("playback","speed",map[event.detail.speed]||"automatic");});
   document.addEventListener("grand-line:playback-detail-changed",event=>settings.update("playback","detailMode",event.detail.detailMode));
@@ -471,7 +490,7 @@ function init(){
   $("#settingsRestoreDefaults").addEventListener("click",async()=>{
     const ok=await window.GrandLineWorkspace.confirm("Restore Appearance, Playback, Accessibility, and Notification settings to defaults? Learning progress, experiments, profile, and templates will not be deleted.","Restore settings defaults");
     if(!ok)return;
-    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");try{localStorage.setItem("grandLineDSA.visualizer.speed.v1","auto");localStorage.setItem("grandLineDSA.visualizer.detailMode.v1","standard");}catch(error){}const speed=$("#vizSpeed");if(speed){speed.value="auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}const standard=document.querySelector("[data-detail=standard]");if(standard)standard.click();document.documentElement.dataset.reducedMotion="system";applyAnnouncementPreference("balanced");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
+    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");try{localStorage.setItem("grandLineDSA.visualizer.speed.v1","auto");localStorage.setItem("grandLineDSA.visualizer.detailMode.v1","standard");}catch(error){}const speed=$("#vizSpeed");if(speed){speed.value="auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}const standard=document.querySelector("[data-detail=standard]");if(standard)standard.click();applyReducedMotion("system");applyAnnouncementPreference("balanced");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
     else toast("Settings defaults could not be saved.");
   });
   $("#profileMenuContent").addEventListener("click",event=>{const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);});
