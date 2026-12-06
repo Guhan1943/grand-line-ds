@@ -7,7 +7,8 @@
 - The current lesson identifier and title are shown in the path.
 - Lesson status changes update the path guidance.
 - The visualizer action opens the lesson-linked Array example where a mapping exists, or the standalone visualizer otherwise.
-- Prediction uses a Beginner challenge; independent practice uses an Intermediate challenge. If the current lesson has no linked challenge, the action opens the corresponding challenge bank rather than presenting a dead end.
+- The visualizer now has an optional “Pause and predict” checkpoint before advancing each trace step. It checks the predicted event category and then reveals the actual step explanation.
+- The guided prediction action uses a Beginner challenge; independent practice uses an Intermediate challenge. If the current lesson has no linked challenge, the action opens the corresponding challenge bank rather than presenting a dead end.
 - The path adapts to narrow viewports and uses semantic ordered-list markup.
 
 ### Keyboard and navigation accessibility
@@ -28,6 +29,7 @@ The following already existed and are reused:
 ## Automated checks added
 - Guided learning stage and action integration assertions.
 - Prediction-versus-practice challenge difficulty assertions.
+- Visualizer prediction controls, next-step classification, and explanatory feedback contract assertions.
 - Skip-link, page-heading focus, and mobile drawer focus-restoration assertions.
 
 ## Manual acceptance still required
@@ -39,3 +41,4 @@ Automated checks do not replace real browser and assistive-technology testing. B
 5. Reduced-motion behavior while stepping and autoplaying traces.
 6. Representative mobile-device animation responsiveness and visualizer readability.
 7. Guided path behavior for both mapped Array lessons and lessons without linked challenge/visualizer examples.
+8. Visualizer prediction checkpoints across array mutations, comparisons, variable/index updates, and completion events.
