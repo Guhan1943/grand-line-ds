@@ -9,7 +9,7 @@ const DEFAULT_PREFERENCES={"errors":true,"save-failures":true,"experiment-activi
 const DEFAULT_SETTINGS={
   schemaVersion:SETTINGS_VERSION,
   appearance:{theme:"system"},
-  playback:{speed:"automatic",detailMode:"standard",autoplay:false},
+  playback:{speed:"automatic",detailMode:"standard"},
   accessibility:{reducedMotion:"system",keyboardShortcuts:true,announcements:"balanced"},
   notifications:Object.assign({},DEFAULT_PREFERENCES),
   profile:{},
