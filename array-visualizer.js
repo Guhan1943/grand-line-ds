@@ -26,6 +26,7 @@ root.innerHTML=[
 '<div class="viz-playback"><div class="viz-playback-controls"><button type="button" id="vizReset" disabled>Reset</button><button type="button" id="vizPrev" disabled>← Previous</button><button type="button" id="vizNext" disabled>Next →</button><button type="button" id="vizPlay" disabled>Play</button><label class="viz-speed-control">Speed<select id="vizSpeed"><option value="auto">Automatic</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option></select></label></div>',
 '<div class="viz-progress-row"><span id="vizStep">Step 0 of 0</span><span id="vizEvent">Waiting for trace</span></div><div class="viz-progress-track" role="progressbar" id="vizProgress" aria-label="Execution progress" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="vizProgressFill"></span></div></div>',
 '<div class="viz-explanation" id="vizExplanation" aria-live="polite">Choose an operation and build steps to begin.</div>',
+'<details class="viz-prediction-panel" id="vizPredictionPanel"><summary>Pause and predict the next step</summary><div class="viz-prediction-body"><p id="vizPredictionPrompt">Build a trace, then predict what changes before moving forward.</p><fieldset id="vizPredictionChoices"><legend>What will happen next?</legend><label><input type="radio" name="vizPrediction" value="array-change"> The array contents change</label><label><input type="radio" name="vizPrediction" value="comparison"> A comparison or condition is checked</label><label><input type="radio" name="vizPrediction" value="control-step"> An index, value, or control variable is read or updated</label><label><input type="radio" name="vizPrediction" value="finish"> The algorithm finishes</label></fieldset><button type="button" class="workspace-action workspace-action-primary" id="vizPredictionCheck" disabled>Check prediction</button><p id="vizPredictionFeedback" role="status" aria-live="polite" hidden></p></div></details>',
 '<div class="viz-analysis-grid"><section class="viz-analysis-card"><h4>Pseudocode</h4><ol class="viz-pseudocode" id="vizPseudocode"><li>Build a trace to view synchronized pseudocode.</li></ol></section><details class="viz-analysis-card viz-inspector" id="vizInspector" open><summary>Execution state</summary><div id="vizInspectorBody"><p class="viz-muted">Variables and counters appear here.</p></div></details></div>',
 '<details class="viz-analysis-card viz-java-panel" id="vizJavaPanel"><summary>Java reference · synchronized with execution</summary><div class="viz-java-toolbar"><span id="vizJavaLineStatus" role="status" aria-live="polite">Build steps to highlight the corresponding Java line.</span><button type="button" class="subtle-button" id="vizCopyJava">Copy Java code</button></div><ol class="viz-java-code" id="vizJavaCode"></ol><p class="viz-muted">This is a reference implementation, not an arbitrary Java execution sandbox. Highlighting follows the deterministic Array trace.</p></details>',
 '<details class="viz-history-panel"><summary>Execution history <span id="vizHistoryCount">0 steps</span></summary><ol id="vizHistory" class="viz-history-list"></ol></details>',
@@ -51,7 +52,7 @@ delete:"Choose an existing index. Following elements will shift left.",
 linearSearch:"Enter a target. The first matching index is returned.",
 binarySearch:"Enter a target in an ascending array. The visualizer never sorts silently."
 };
-let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard",inspectorManual=false,builtInputs=null;
+let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard",inspectorManual=false,builtInputs=null,predictionChoice="",predictionFeedback=null;
 try{const savedDetail=window.localStorage.getItem("grandLineDSA.visualizer.detailMode.v1");if(savedDetail==="standard"||savedDetail==="detailed")detailMode=savedDetail;}catch(error){}
 const SPEED_KEY="grandLineDSA.visualizer.speed.v1";
 const INSPECTOR_KEY="grandLineDSA.visualizer.inspector.v1";
@@ -174,6 +175,23 @@ resultDescription(trace.result),
 ].forEach(text=>{const p=document.createElement("p");p.textContent=text;wrap.append(p);});
 $("vizResult").innerHTML="";$("vizResult").append(wrap);
 }
+function expectedPrediction(nextStep){
+if(!nextStep||nextStep.eventType==="complete")return "finish";
+if(Array.isArray(nextStep.changes)&&nextStep.changes.length)return "array-change";
+if(["compare","loop-condition","condition","compare-direction","bounds"].includes(nextStep.eventType))return "comparison";
+return "control-step";
+}
+function renderPrediction(){
+const panel=$("vizPredictionPanel"),prompt=$("vizPredictionPrompt"),choices=$("vizPredictionChoices"),check=$("vizPredictionCheck"),feedback=$("vizPredictionFeedback");
+const next=trace&&trace.steps[cursor+1];
+const available=Boolean(next);
+if(!panel||!prompt||!choices||!check||!feedback)return;
+choices.disabled=!available;check.disabled=!available||!predictionChoice;
+prompt.textContent=available?"Before moving to step "+(cursor+2)+", predict the next change.":"There is no next step. The current trace is complete.";
+if(!available){predictionChoice="";predictionFeedback=null;}
+if(predictionFeedback){feedback.hidden=false;feedback.textContent=predictionFeedback;}
+else{feedback.hidden=true;feedback.textContent="";}
+}
 function draw(){
 if(!trace)return;const step=trace.steps[cursor],state=window.ArrayExecutionHistory.reconstruct(history,cursor);
 if(!inspectorManual)$("vizInspector").open=detailMode==="detailed"||!["start","complete","empty"].includes(step.eventType);
@@ -182,7 +200,7 @@ $("vizStep").textContent="Step "+(cursor+1)+" of "+trace.steps.length;$("vizEven
 $("vizProgress").setAttribute("aria-valuemax",String(trace.steps.length));$("vizProgress").setAttribute("aria-valuenow",String(cursor+1));
 $("vizProgressFill").style.width=((cursor+1)/trace.steps.length*100)+"%";
 $("vizPrev").disabled=cursor<=0;$("vizNext").disabled=cursor>=trace.steps.length-1;$("vizPlay").disabled=cursor>=trace.steps.length-1;$("vizReset").disabled=cursor===0;
-renderPseudocode(step);renderJava(step);renderInspector(step);renderHistory();renderCompletion();
+renderPseudocode(step);renderJava(step);renderInspector(step);renderHistory();renderCompletion();predictionChoice="";predictionFeedback=null;renderPrediction();
 document.dispatchEvent(new CustomEvent("grand-line:visualizer-step",{detail:{step:cursor+1,total:trace.steps.length,eventType:step.eventType,explanation:step.explanation,automatic:timer!==null}}));
 saveSession(false,false);
 }
@@ -201,6 +219,14 @@ root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
 $("vizInspector").addEventListener("toggle",()=>{if(inspectorManual){try{window.localStorage.setItem(INSPECTOR_KEY,$("vizInspector").open?"open":"closed");}catch(error){}saveSession(true);}});
 $("vizJavaPanel").addEventListener("toggle",()=>{try{window.localStorage.setItem(JAVA_PANEL_KEY,$("vizJavaPanel").open?"open":"closed");}catch(error){}});
+$("vizPredictionChoices").addEventListener("change",event=>{if(event.target.name==="vizPrediction"){predictionChoice=event.target.value;predictionFeedback=null;renderPrediction();}});
+$("vizPredictionCheck").addEventListener("click",()=>{
+const next=trace&&trace.steps[cursor+1];
+if(!next||!predictionChoice)return;
+const correct=predictionChoice===expectedPrediction(next);
+predictionFeedback=(correct?"Correct. ":"Not quite. ")+next.explanation;
+renderPrediction();
+});
 $("vizCopyJava").addEventListener("click",()=>{const reference=window.ArrayJavaReference.get(operation);if(!navigator.clipboard||!navigator.clipboard.writeText){$("vizJavaLineStatus").textContent="Clipboard access is unavailable in this browser context.";return;}navigator.clipboard.writeText(reference.code).then(()=>{$("vizJavaLineStatus").textContent="Java reference copied.";}).catch(()=>$("vizJavaLineStatus").textContent="Could not copy Java reference. Select the code to copy it manually.");});
 $("vizValues").addEventListener("input",()=>{updateInputs();saveSession(true);});$("vizArgument").addEventListener("input",()=>saveSession(true));$("vizValue").addEventListener("input",()=>saveSession(true));$("vizExamplePreset").addEventListener("change",()=>{applyPreset($("vizExamplePreset").value);saveSession(true);});$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
 $("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();saveSession(true);});
