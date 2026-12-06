@@ -80,11 +80,8 @@
         { stack: ["factorial(4)"], explanation: "factorial(3) returns. Only factorial(4) remains.", prediction: "return" },
         { stack: [], explanation: "factorial(4) returns. All frames have been removed.", prediction: "finish" }
       ]
-    }
-  };
-
-
-    "3.1": {
+    },
+"3.1": {
       type: "list", title: "Singly linked list structure",
       intro: "Each node stores a value and a reference to the next node. Start at head and follow links; the last link is null.",
       steps: [
@@ -238,6 +235,7 @@
         { active: "E", visited: ["A","B","C","D","E"], frontier: [], explanation: "Dequeue E. The frontier is empty, so BFS is complete.", prediction: "finish" }
       ]
     },
+  };
 
   const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
   let current = null;
