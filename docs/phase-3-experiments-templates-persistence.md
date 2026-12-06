@@ -2,7 +2,7 @@
 
 **Branch:** \`feature/phase-3-experiments-templates-persistence\`  
 **Base:** \`main\` after Phase 2 PR #5 merge  
-**Status:** Implementation prepared for review; final PR CI and real-browser verification are required before marking Phase 3 complete.  
+**Status:** Final automated CI passed; real-browser/device verification remains before marking Phase 3 complete.  
 **Production deployment:** Not performed.
 
 ## Scope delivered
@@ -66,16 +66,18 @@ Phase 3 adds a local-first experiment workspace and a separate template library.
 
 ## Automated verification
 
-An initial GitHub Actions run **47595941883** passed all configured steps on the earlier Phase 3 commit, including:
+GitHub Actions run **47596341944** passed on final branch head \`22f622384d91425fad340993dcf13ab3bc2981f1\`.
+
+All workflow steps passed:
 - Curriculum and lesson validation.
 - Phase 1 workspace validation.
 - Phase 2 execution engine/history tests.
-- Phase 2 visualizer contract tests.
-- Phase 3 experiment store and integration contract tests.
-- JavaScript syntax checks for the new experiment modules and existing visualizer modules.
-- Existing Java lesson/problem-set compilation.
+- Phase 2 visualizer control and synchronization tests.
+- Phase 3 lifecycle, quota, migration, template CRUD/import, and integration contract tests.
+- JavaScript syntax checks for the visualizer and experiment modules.
+- Java lesson/problem-set compilation: **54/54** snippets compiled.
 
-Additional schema-validation, template-import, and metadata-preservation refinements were committed after that run. The final PR workflow must pass on the final branch head before this phase is marked automated-verified.
+The Phase 3 tests verify the 20-saved-item limit including archived items, restore-at-capacity behavior, additive version-zero migration, operation-specific template validation, invalid-import rejection without partial merge, duplicate-name disambiguation, metadata preservation, and no-autoplay restoration.
 
 ## Manual verification still required
 
@@ -101,6 +103,7 @@ No real-browser or physical-device verification has been performed. Check:
 - Template export/import covers custom templates. Learning progress backup/import and profile deletion remain in later phases.
 - The 20 saved-experiment limit includes archived records; users must delete an item to free a slot.
 - Performance has not been measured on physical devices.
+- GitHub Actions reports upstream deprecation warnings for the current setup-node/setup-java action versions; the workflow still passes.
 
 ## Review and deployment
 
