@@ -55,3 +55,5 @@
 @media(max-width:900px){.learning-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.learning-workspace{width:min(100% - 24px,1180px);padding-top:18px}.learning-card-grid,.learning-progress-grid,.learning-stats-grid{grid-template-columns:1fr 1fr}.learning-recommendation,.lesson-context-banner{align-items:flex-start;flex-direction:column}.learning-detail-heading{align-items:flex-start;flex-direction:column}.learning-activity li{flex-direction:column}.learning-activity li span{text-align:left}}
 @media(max-width:420px){.learning-card-grid,.learning-progress-grid,.learning-stats-grid{grid-template-columns:1fr}.learning-actions>*{width:100%}}
+
+.learning-storage-warning{padding:11px 13px;border:1px solid var(--gold);border-left:3px solid var(--gold);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12px;margin:12px 0}
