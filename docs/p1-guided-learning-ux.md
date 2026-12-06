@@ -56,4 +56,12 @@ Initial lesson-linked examples:
 
 Each example includes step navigation, reset, a current-state explanation and a prediction checkpoint. Lessons without a mapped visualization intentionally show no unrelated fallback.
 
-Next migration targets: linked lists, stacks, queues, trees, heaps and graphs. Validate each visualization against its lesson text and Java reference before expanding the registry.
+Core data-structure visualizations now added:
+- 3.1, 3.6, 3.7 and 3.8 — singly linked-list traversal/insertion, doubly linked references, and circular traversal
+- 4.1 and 4.5 — stack LIFO behavior and Java stack operations
+- 5.1 and 5.6 — queue FIFO behavior and circular-array queue indices
+- 6.1, 6.3, 6.6 and 6.11 — tree relationships, binary-tree structure, traversal orders, and BST search
+- 7.5 and 7.6 — min-heap order and insertion/sift-up
+- 9.4 and 9.5 — graph adjacency concepts and BFS frontier progression
+
+Each mapped lesson uses the existing in-lesson mount, step navigation, reset, explanation and prediction controls. The standalone Visualizer remains unchanged. These are representative guided traces, not arbitrary user-editable data-structure sandboxes. Browser and assistive-technology acceptance remains required before treating the phase as fully validated.
