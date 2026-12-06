@@ -57,6 +57,7 @@ function memoryStorage(seed){const data=Object.assign({},seed||{});return{getIte
   assert.equal(profile.avatarPreset,"ship");
   assert.equal(Services.normalizeProfile({displayName:"   "}).displayName,"Learner");
   assert.equal(Services.normalizeProfile({avatarType:"remote-url"}).avatarType,"initials");
+  assert.equal(Services.normalizeProfile({avatarType:"custom"}).avatarType,"custom","custom avatar metadata is supported");
 }
 {
   const engine=Services.createSearchEngine();
