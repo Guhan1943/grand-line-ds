@@ -186,7 +186,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   </div>
   <div class="roadmap-tools">
     <input id="sectionSearch" type="search" placeholder="Search topics or lessons…" aria-label="Search topics and lessons">
-    <select id="statusFilter" aria-label="Filter sections by learning status">
+    <select id="statusFilter" aria-label="Filter lessons by learning status">
       <option value="all">All lesson statuses</option>
       <option value="not-started">Not started</option>
       <option value="in-progress">In progress</option>
@@ -197,7 +197,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
     <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
     <option value="all">All domains</option>
   </select>
-  <div id="chapterList" class="chapter-list"></div>
+  <div id="topicList" class="topic-list-root"></div>
 
   <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
 </section>
@@ -544,7 +544,7 @@ function renderTopicRoadmap(root,search,filter){
   }
 }
 function renderRoadmap(){
-  const root = document.getElementById("chapterList");
+  const root = document.getElementById("topicList");
   const search = document.getElementById("sectionSearch").value.trim().toLowerCase();
   const filter = document.getElementById("statusFilter").value;
   const domainSelect = document.getElementById("topicDomainFilter");
