@@ -75,10 +75,10 @@
     function setSectionStatus(id, status) {
       if (!id || !VALID_SECTION.includes(status)) return false;
       state.sections[id] = status;
-      state.current = id;
       return save();
     }
     function getSectionStatus(id) { return state.sections[id] || "not-started"; }
+    function setCurrentSection(id) { if (!id) return false; state.current = id; return save(); }
     function recordAttempt(challenge, attempt) {
       if (!challenge || !challenge.id || !attempt) return false;
       const record = state.challenges[challenge.id] || { status: "not-started", attempts: [], hintsUsed: 0, correctCount: 0 };
@@ -153,7 +153,7 @@
     }
     return {
       load: load, save: save, snapshot: snapshot, stats: stats,
-      setSectionStatus: setSectionStatus, getSectionStatus: getSectionStatus,
+      setSectionStatus: setSectionStatus, getSectionStatus: getSectionStatus, setCurrentSection: setCurrentSection,
       recordAttempt: recordAttempt, recordOperationExplored: recordOperationExplored,
       recommendation: recommendation, isHealthy: () => healthy
     };
