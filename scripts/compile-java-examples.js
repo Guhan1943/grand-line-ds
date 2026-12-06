@@ -9,7 +9,7 @@ const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const context = { window: {} };
-for (const file of ["remaining-book-lessons.js", "problem-set-java-examples.js"]) {
+for (const file of ["remaining-book-lessons.js", "problem-set-java-examples.js", "java-reference.js"]) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   vm.runInNewContext(source, context, { filename: file, timeout: 3000 });
 }
@@ -24,6 +24,9 @@ for (const [section, code] of Object.entries(context.window.GRAND_LINE_PROBLEM_C
   if (typeof code === "string" && code.trim()) {
     snippets.push({ label: `problems-${section}`, code });
   }
+}
+for (const reference of context.ArrayJavaReference?.list() || []) {
+  snippets.push({ label: `array-reference-${reference.operation}`, code: reference.code });
 }
 
 if (snippets.length === 0) {
