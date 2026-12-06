@@ -89,13 +89,10 @@
   }
   function syncSectionStatuses(challenge, result, hintsUsed) {
     if (!result.correct) return;
-    const status = hintsUsed === 0 ? "mastered" : "studied";
     challenge.sectionIds.forEach(id => {
-      const current = Progress.getSectionStatus(id);
-      if (current === "mastered") return;
-      if (status === "mastered" || current === "not-started" || current === "in-progress") {
-        Progress.setSectionStatus(id, status);
-        if (window.GrandLineBook && window.GrandLineBook.setStatus) window.GrandLineBook.setStatus(id, status);
+      const target = Progress.getSectionStatus(id);
+      if (window.GrandLineBook && window.GrandLineBook.getStatus && window.GrandLineBook.getStatus(id) !== target) {
+        window.GrandLineBook.setStatus(id, target);
       }
     });
   }
@@ -328,9 +325,15 @@
   }
   if (window.GrandLineBook && window.GrandLineBook.setStatus) {
     const originalSetStatus = window.GrandLineBook.setStatus;
+    const originalSelectSection = window.GrandLineBook.selectSection;
     window.GrandLineBook.setStatus = function (id, status) {
-      originalSetStatus(id, status);
       Progress.setSectionStatus(id, status);
+      originalSetStatus(id, status);
+    };
+    window.GrandLineBook.selectSection = function (id, scroll) {
+      const result = originalSelectSection(id, scroll);
+      Progress.setCurrentSection(id);
+      return result;
     };
   }
   renderLessonActions();
