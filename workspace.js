@@ -11,8 +11,8 @@ const breadcrumb=document.getElementById("workspaceBreadcrumb");
 const actions=document.getElementById("workspaceHeaderActions");
 const THEME_KEY="grandLineDSA.workspace.theme.v1";
 const SIDEBAR_KEY="grandLineDSA.workspace.sidebar.v1";
-const labels={overview:"Overview",visualizer:"Visualizer",experiments:"Experiments",templates:"Templates",challenges:"Challenges",progress:"Progress",settings:"Settings"};
-const icons={overview:"⌂",visualizer:"▦",experiments:"◫",templates:"▤",challenges:"◇",progress:"↗",settings:"⚙"};
+const labels={overview:"Overview",curriculum:"Curriculum",visualizer:"Visualizer",experiments:"Experiments",templates:"Templates",challenges:"Challenges",progress:"Progress",settings:"Settings"};
+const icons={overview:"⌂",curriculum:"▤",visualizer:"▦",experiments:"◫",templates:"▤",challenges:"◇",progress:"↗",settings:"⚙"};
 let currentPage="overview";
 let toastTimer=null;
 function safeRead(key){try{return localStorage.getItem(key);}catch(error){return null;}}
@@ -57,6 +57,7 @@ function showPage(name,updateHash){
   });
   title.textContent=labels[page];
   breadcrumb.textContent=(page==="overview"||page==="visualizer"?"Workspace":"Grand Line DSA")+" / "+labels[page];
+  if(pageRoot)pageRoot.scrollTo({top:0,behavior:"auto"});
   renderHeaderActions(page);
   closeDrawer();
   if(updateHash&&window.location.hash!=="#"+page)history.pushState({workspacePage:page},"","#"+page);
@@ -72,6 +73,8 @@ function renderHeaderActions(page){
       if(current)current.setAttribute("tabindex","-1");
     });
     actions.append(button);
+  }else if(page==="curriculum"){
+    actions.append(makeAction("Back to overview",false,function(){showPage("overview",true);}));
   }else if(page==="visualizer"){
     actions.append(makeAction("Build steps",true,function(){const button=document.getElementById("vizBuild");if(button)button.click();}));
     actions.append(makeAction("Reset",false,function(){const button=document.getElementById("vizReset");if(button)button.click();}));
@@ -91,6 +94,9 @@ function showToast(message){
   window.setTimeout(function(){toast.remove();},3600);
 }
 function init(){
+  const roadmap=document.getElementById("roadmapPanel");
+  const curriculumContent=document.getElementById("curriculumContent");
+  if(roadmap&&curriculumContent)curriculumContent.append(roadmap);
   const visualizer=document.getElementById("visualizerPanel");
   const visualizerPage=document.querySelector('[data-workspace-page="visualizer"]');
   if(visualizer&&visualizerPage)visualizerPage.append(visualizer);
