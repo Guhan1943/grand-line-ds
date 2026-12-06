@@ -26,7 +26,9 @@ function memoryStorage(seed){const data=Object.assign({},seed||{});return{getIte
   settings.load();
   assert.equal(settings.isHealthy(),false);
   assert.equal(settings.update("appearance","theme","light"),false);
-  assert.equal(storage.getItem(Services.SETTINGS_KEY),raw,"corrupt settings must not be overwritten");
+  assert.equal(storage.getItem(Services.SETTINGS_KEY),raw,"corrupt settings must not be overwritten automatically");
+  assert.equal(settings.restoreDefaults(),true,"explicit Restore Defaults can recover corrupt settings");
+  assert.equal(JSON.parse(storage.getItem(Services.SETTINGS_KEY)).schemaVersion,1);
   const unavailable=Services.createSettingsStore({getItem(){throw new Error("blocked");},setItem(){throw new Error("blocked");}});
   unavailable.load();
   assert.equal(unavailable.isHealthy(),false,"unavailable storage is reported without crashing");
