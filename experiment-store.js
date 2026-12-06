@@ -62,7 +62,7 @@
     if (!raw.trim()) values = [];
     else {
       const parts = raw.split(",");
-      if (parts.some(part => !part.trim() || !/^[-+]?\\d+$/.test(part.trim()))) return false;
+      if (parts.some(part => !part.trim() || !/^[-+]?\d+$/.test(part.trim()))) return false;
       values = parts.map(part => Number(part.trim()));
       if (values.some(value => !Number.isSafeInteger(value))) return false;
     }
@@ -70,15 +70,15 @@
     const needsIndex = ["access", "update", "insert", "delete"].includes(operation);
     const needsTarget = operation === "linearSearch" || operation === "binarySearch";
     const argument = inputs.argument.trim() === "" ? null : Number(inputs.argument);
-    if ((needsIndex || needsTarget) && (argument === null || !/^[-+]?\\d+$/.test(inputs.argument.trim()) || !Number.isSafeInteger(argument))) return false;
-    if (!needsIndex && !needsTarget && inputs.argument.trim() !== "" && (!/^[-+]?\\d+$/.test(inputs.argument.trim()) || !Number.isSafeInteger(argument))) return false;
+    if ((needsIndex || needsTarget) && (argument === null || !/^[-+]?\d+$/.test(inputs.argument.trim()) || !Number.isSafeInteger(argument))) return false;
+    if (!needsIndex && !needsTarget && inputs.argument.trim() !== "" && (!/^[-+]?\d+$/.test(inputs.argument.trim()) || !Number.isSafeInteger(argument))) return false;
     if (needsIndex) {
       const upper = operation === "insert" ? values.length : values.length - 1;
       if (argument < 0 || argument > upper) return false;
     }
     if (operation === "insert" && values.length >= 20) return false;
     if (operation === "update" || operation === "insert") {
-      if (!/^[-+]?\\d+$/.test(inputs.value.trim()) || !Number.isSafeInteger(Number(inputs.value))) return false;
+      if (!/^[-+]?\d+$/.test(inputs.value.trim()) || !Number.isSafeInteger(Number(inputs.value))) return false;
     }
     if (operation === "binarySearch") {
       for (let index = 1; index < values.length; index++) if (values[index - 1] > values[index]) return false;
