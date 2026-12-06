@@ -51,6 +51,17 @@ select,input{background:#0e1b22;color:var(--text);border:1px solid #405763;borde
 .subtle-button{border:1px solid var(--line);background:#172a34;color:var(--text);border-radius:7px;padding:8px 11px;font-size:11px;cursor:pointer}
 .subtle-button:hover{border-color:var(--gold)}
 .roadmap-tools{display:grid;grid-template-columns:minmax(180px,1fr) 190px;gap:9px;margin:15px 0}
+
+.roadmap-view-switch{display:flex;gap:7px;margin:12px 0}
+.roadmap-view-switch button{border:1px solid var(--line);background:#172a34;color:var(--text);border-radius:7px;padding:8px 12px;font-size:11px;cursor:pointer}
+.roadmap-view-switch button[aria-pressed="true"]{border-color:var(--gold);background:#1d3339;color:var(--gold)}
+.topic-domain-select{width:100%;font-size:11px;padding:8px 10px;margin:0 0 10px}
+.topic-list{display:grid;gap:8px}
+.topic-card{border:1px solid var(--line);border-radius:9px;background:#10202a;overflow:hidden}
+.topic-card summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-size:12px;font-weight:600}
+.topic-card summary:hover{background:#172b35}
+.topic-meta{font-size:10px;color:var(--muted);font-weight:400;white-space:nowrap}
+.topic-domain-heading{margin:18px 0 8px;color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1px}
 .chapter-list{display:grid;gap:8px}
 .chapter{border:1px solid var(--line);border-radius:9px;background:#10202a;overflow:hidden}
 .chapter summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px 14px}
@@ -182,7 +193,15 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <option value="mastered">Mastered</option>
     </select>
   </div>
+  <div class="roadmap-view-switch" role="group" aria-label="Roadmap view">
+    <button type="button" id="bookViewButton" aria-pressed="true">Book view</button>
+    <button type="button" id="topicViewButton" aria-pressed="false">Topic view</button>
+  </div>
+  <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain" hidden>
+    <option value="all">All domains</option>
+  </select>
   <div id="chapterList" class="chapter-list"></div>
+
   <div class="status-note"><strong>Mastery standard:</strong> mark a section as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
 </section>
 
@@ -434,16 +453,119 @@ function nextSectionId(id){
   }
   return null;
 }
+var roadmapView = "book";
+function setupTopicDomainFilter(){
+  const select = document.getElementById("topicDomainFilter");
+  if(select.options.length > 1) return;
+  (window.GRAND_LINE_DOMAINS || []).forEach(function(domain){
+    const option = document.createElement("option");
+    option.value = domain.id;
+    option.textContent = domain.title;
+    select.append(option);
+  });
+}
+function renderTopicRoadmap(root,search,filter){
+  setupTopicDomainFilter();
+  const domainFilter = document.getElementById("topicDomainFilter").value;
+  const domains = window.GRAND_LINE_DOMAINS || [];
+  const topics = window.GRAND_LINE_TOPICS || [];
+  const conceptsByTopic = window.GRAND_LINE_CONCEPTS_BY_TOPIC || {};
+  let shown = 0;
+  domains.forEach(function(domain){
+    if(domainFilter !== "all" && domainFilter !== domain.id) return;
+    const domainTopics = topics.filter(function(topic){return topic.domainId === domain.id;});
+    const visibleTopics = domainTopics.map(function(topic){
+      const concepts = (conceptsByTopic[topic.id] || []).filter(function(concept){
+        const status = getStatus(concept.sectionId);
+        const item = sectionMap.get(concept.sectionId);
+        const text = topic.title + " " + (item ? item.section[1] : "");
+        return (!search || text.toLowerCase().includes(search) || domain.title.toLowerCase().includes(search))
+          && (filter === "all" || status === filter);
+      });
+      return {topic:topic,concepts:concepts};
+    }).filter(function(entry){return entry.concepts.length > 0;});
+    if(!visibleTopics.length) return;
+    const heading = document.createElement("h3");
+    heading.className = "topic-domain-heading";
+    heading.textContent = domain.title;
+    root.append(heading);
+    visibleTopics.forEach(function(entry){
+      const topic = entry.topic;
+      const concepts = entry.concepts;
+      shown++;
+      const details = document.createElement("details");
+      details.className = "topic-card";
+      const summary = document.createElement("summary");
+      const title = document.createElement("span");
+      title.textContent = topic.title;
+      const meta = document.createElement("span");
+      meta.className = "topic-meta";
+      const mastered = concepts.filter(function(concept){return getStatus(concept.sectionId) === "mastered";}).length;
+      meta.textContent = mastered + " / " + concepts.length + " mastered · " + concepts.length + " sections";
+      summary.append(title,meta);
+      const list = document.createElement("div");
+      list.className = "section-list";
+      concepts.forEach(function(concept){
+        const item = sectionMap.get(concept.sectionId);
+        if(!item) return;
+        const row = document.createElement("div");
+        row.className = "section-row";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "section-open";
+        open.setAttribute("aria-current",String(progress.current === concept.sectionId));
+        const id = document.createElement("span");
+        id.className = "section-id";
+        id.textContent = concept.sectionId;
+        const name = document.createElement("span");
+        name.className = "section-name";
+        name.textContent = item.section[1] + " · Ch " + item.chapter.number;
+        open.append(id,name);
+        open.onclick = function(){selectSection(concept.sectionId,true);};
+        const status = document.createElement("select");
+        status.className = "section-select";
+        status.setAttribute("aria-label","Learning status for " + item.section[1]);
+        Object.keys(STATUS_LABELS).forEach(function(value){
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = STATUS_LABELS[value];
+          status.append(option);
+        });
+        status.value = getStatus(concept.sectionId);
+        status.onchange = function(){setStatus(concept.sectionId,status.value);};
+        row.append(open,status);
+        list.append(row);
+      });
+      details.append(summary,list);
+      root.append(details);
+    });
+  });
+  if(!shown){
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No topics match the current search and status filter.";
+    root.append(empty);
+  }
+}
 function renderRoadmap(){
   const root = document.getElementById("chapterList");
   const search = document.getElementById("sectionSearch").value.trim().toLowerCase();
   const filter = document.getElementById("statusFilter").value;
+  root.innerHTML = "";
+  const domainSelect = document.getElementById("topicDomainFilter");
+  domainSelect.hidden = roadmapView !== "topics";
+  document.getElementById("bookViewButton").setAttribute("aria-pressed",String(roadmapView === "book"));
+  document.getElementById("topicViewButton").setAttribute("aria-pressed",String(roadmapView === "topics"));
+  if(roadmapView === "topics"){
+    renderTopicRoadmap(root,search,filter);
+    updateSummary();
+    return;
+  }
   const openBefore = new Set(Array.from(root.querySelectorAll("details[open]")).map(function(node){return node.dataset.chapter;}));
   if(openBefore.size === 0){
     const currentItem = sectionMap.get(progress.current);
     if(currentItem) openBefore.add(String(currentItem.chapter.number));
   }
-  root.innerHTML = "";
   let chaptersShown = 0;
   curriculum.forEach(function(chapter){
     const visibleSections = chapter.sections.filter(function(section){
@@ -519,10 +641,14 @@ function renderRoadmap(){
   }
   updateSummary();
 }
+
 document.getElementById("currentStatus").addEventListener("change",function(event){
   setStatus(progress.current,event.target.value);
 });
 document.getElementById("sectionSearch").addEventListener("input",renderRoadmap);
+document.getElementById("topicDomainFilter").addEventListener("change",renderRoadmap);
+document.getElementById("bookViewButton").addEventListener("click",function(){roadmapView="book";renderRoadmap();});
+document.getElementById("topicViewButton").addEventListener("click",function(){roadmapView="topics";renderRoadmap();});
 document.getElementById("statusFilter").addEventListener("change",renderRoadmap);
 document.getElementById("resetProgress").addEventListener("click",function(){
   if(!window.confirm("Reset all book section statuses on this browser? This cannot be undone.")) return;
