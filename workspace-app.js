@@ -102,9 +102,10 @@ function buildSearchIndex(){
   const book=window.GrandLineBook&&window.GrandLineBook.getCurriculum?window.GrandLineBook.getCurriculum():[];
   book.forEach(chapter=>chapter.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Chapter "+chapter.number+" · "+chapter.title,keywords:[chapter.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));
   const operations=window.GrandLineChallengeEngine&&window.GrandLineChallengeEngine.operations||{};
-  Object.keys(operations).forEach(key=>push({id:"operation:"+key,category:"operations",title:operations[key],description:"Array operation · Open the visualizer.",keywords:[key,"array",operations[key]],action:"operation",operation:key}));
+  const learningSnapshot=window.GrandLineLearningProgress&&window.GrandLineLearningProgress.snapshot?window.GrandLineLearningProgress.snapshot():{operations:{},challenges:{}};
+  Object.keys(operations).forEach(key=>push({id:"operation:"+key,category:"operations",title:operations[key],description:"Array operation · Open the visualizer.",keywords:[key,"array",operations[key]],lastUsedAt:learningSnapshot.operations[key]&&learningSnapshot.operations[key].completedAt||0,action:"operation",operation:key}));
   const engine=window.GrandLineChallengeEngine;
-  if(engine)engine.list().forEach(item=>push({id:"challenge:"+item.id,category:"challenges",title:item.title,description:item.description+" "+item.prompt,keywords:[item.operation,item.difficulty,item.structure,item.prompt],difficulty:item.difficulty,difficultyRank:engine.difficulties.indexOf(item.difficulty),action:"challenge",challengeId:item.id}));
+  if(engine)engine.list().forEach(item=>{const record=learningSnapshot.challenges[item.id];push({id:"challenge:"+item.id,category:"challenges",title:item.title,description:item.description+" "+item.prompt,keywords:[item.operation,item.difficulty,item.structure,item.prompt],difficulty:item.difficulty,difficultyRank:engine.difficulties.indexOf(item.difficulty),lastUsedAt:record&&record.lastAttemptAt||0,action:"challenge",challengeId:item.id});});
   const exp=window.GrandLineExperiments;
   if(exp){
     const state=exp.getState();
