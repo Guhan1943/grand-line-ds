@@ -42,3 +42,18 @@ Automated checks do not replace real browser and assistive-technology testing. B
 6. Representative mobile-device animation responsiveness and visualizer readability.
 7. Guided path behavior for both mapped Array lessons and lessons without linked challenge/visualizer examples.
 8. Visualizer prediction checkpoints across array mutations, comparisons, variable/index updates, and completion events.
+
+
+## Lesson-embedded concept visualizations
+
+The generic Overview guided-learning panel has been removed. Visualizations now mount inside the selected lesson and are selected by stable curriculum section ID. The standalone Visualizer remains available for open-ended experiments.
+
+Initial lesson-linked examples:
+- 3.4 — array memory and index access
+- 11.4 — linear search
+- 11.6 — binary search
+- 2.2, 2.4 and 2.5 — recursive calls, base cases and call-stack memory
+
+Each example includes step navigation, reset, a current-state explanation and a prediction checkpoint. Lessons without a mapped visualization intentionally show no unrelated fallback.
+
+Next migration targets: linked lists, stacks, queues, trees, heaps and graphs. Validate each visualization against its lesson text and Java reference before expanding the registry.
