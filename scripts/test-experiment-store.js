@@ -126,6 +126,11 @@ assert.equal(Store.parseTemplateImport(JSON.stringify({
 assert.equal(Store.parseTemplateImport(JSON.stringify({
   format: "grand-line-dsa-templates",
   schemaVersion: 1,
+  templates: [{ id: "bad-metadata", name: "Bad difficulty", operation: "traverse", inputs: { values: "1, 2", argument: "", value: "" }, difficulty: "expert" }]
+})).ok, false, "Unsupported template metadata is rejected rather than silently defaulted.");
+assert.equal(Store.parseTemplateImport(JSON.stringify({
+  format: "grand-line-dsa-templates",
+  schemaVersion: 1,
   templates: [template, { name: "Invalid", operation: "not-an-operation", inputs: {} }]
 })).ok, false, "Invalid imports are rejected as a whole.");
 assert.equal(Store.deleteTemplate(customTemplates, "tpl-1").length, 0);
