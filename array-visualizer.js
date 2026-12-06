@@ -125,7 +125,7 @@ const canvas=$("vizArray");canvas.innerHTML="";$("vizArrayLength").textContent="
 if(!state.length){const empty=document.createElement("p");empty.className="viz-empty-state";empty.textContent="The array is empty.";canvas.append(empty);return;}
 let active=null;const v=step&&step.variables||{};
 if(Number.isInteger(v.index))active=v.index;else if(Number.isInteger(v.mid))active=v.mid;else if(Number.isInteger(v.to))active=v.to;else if(Number.isInteger(v.from))active=v.from;
-state.forEach((value,index)=>{const cell=document.createElement("div");cell.className="visualizer-cell"+(active===index?" active":"");const val=document.createElement("div");val.className="visualizer-cell-value";val.textContent=String(value);const idx=document.createElement("div");idx.className="visualizer-cell-index";idx.textContent="index "+index;cell.append(val,idx);canvas.append(cell);});
+state.forEach((value,index)=>{const cell=document.createElement("div");cell.className="visualizer-cell"+(active===index?" active":"");cell.setAttribute("aria-label","Index "+index+", value "+value+(active===index?", current focus":""));const val=document.createElement("div");val.className="visualizer-cell-value";val.textContent=String(value);const idx=document.createElement("div");idx.className="visualizer-cell-index";idx.textContent="index "+index;const status=document.createElement("span");status.className="visualizer-cell-status";status.textContent=active===index?"Current focus":"";cell.append(val,idx,status);canvas.append(cell);});
 }
 function renderPseudocode(step){
 const list=$("vizPseudocode");list.innerHTML="";
@@ -169,6 +169,7 @@ $("vizProgress").setAttribute("aria-valuemax",String(trace.steps.length));$("viz
 $("vizProgressFill").style.width=((cursor+1)/trace.steps.length*100)+"%";
 $("vizPrev").disabled=cursor<=0;$("vizNext").disabled=cursor>=trace.steps.length-1;$("vizPlay").disabled=cursor>=trace.steps.length-1;$("vizReset").disabled=cursor===0;
 renderPseudocode(step);renderInspector(step);renderHistory();renderCompletion();
+document.dispatchEvent(new CustomEvent("grand-line:visualizer-step",{detail:{step:cursor+1,total:trace.steps.length,eventType:step.eventType,explanation:step.explanation,automatic:timer!==null}}));
 saveSession(false,false);
 }
 function delay(){const speed=$("vizSpeed").value;if(speed==="auto")return trace.steps.length>32?420:trace.steps.length>18?620:850;return 850/Number(speed);}
