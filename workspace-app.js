@@ -476,7 +476,11 @@ function init(){
     const categoryButton=event.target.closest("[data-search-category]");
     if(categoryButton){$("#globalSearchCategory").value=categoryButton.dataset.searchCategory;$("#globalSearchCategory").dispatchEvent(new Event("change",{bubbles:true}));return;}
     const button=event.target.closest("[data-search-result]");
-    if(button){searchPreview=searchRows.find(x=>x.id===button.dataset.searchResult)||null;renderSearchPreview();}
+    if(button){
+      const item=searchRows.find(x=>x.id===button.dataset.searchResult)||null;
+      if(item&&window.matchMedia&&window.matchMedia("(max-width:760px)").matches){launchSearchItem(item);return;}
+      searchPreview=item;renderSearchPreview();
+    }
     if(event.target.closest("[data-search-clear]")){$("#globalSearchInput").value="";searchPreview=null;renderSearchResults();}
   });
   $("#globalSearchPreview").addEventListener("click",event=>{
