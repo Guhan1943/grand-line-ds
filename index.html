@@ -104,6 +104,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
     <div class="workspace-nav-group">
       <div class="workspace-nav-label">Workspace</div>
       <button class="workspace-nav-link" type="button" aria-label="Overview" title="Overview" data-workspace-target="overview"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Overview</span></button>
+      <button class="workspace-nav-link" type="button" aria-label="Curriculum" title="Curriculum" data-workspace-target="curriculum"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Curriculum</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Visualizer" title="Visualizer" data-workspace-target="visualizer"><span class="workspace-nav-icon" aria-hidden="true">▦</span><span class="workspace-nav-text">Visualizer</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Experiments" title="Experiments" data-workspace-target="experiments"><span class="workspace-nav-icon" aria-hidden="true">◫</span><span class="workspace-nav-text">Experiments</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Templates" title="Templates" data-workspace-target="templates"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Templates</span></button>
@@ -179,28 +180,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 
 <section class="panel" id="visualizerPanel"><div id="dsaVisualizer"></div></section>
 
-<section class="panel" id="roadmapPanel">
-  <div class="panel-heading">
-    <div><h2>Explore DSA topics</h2><p>Browse concepts by domain, open lessons, and track mastery.</p></div>
-    <button type="button" class="subtle-button" id="resetProgress">Reset learning progress</button>
-  </div>
-  <div class="roadmap-tools">
-    <input id="sectionSearch" type="search" placeholder="Search topics or lessons…" aria-label="Search topics and lessons">
-    <select id="statusFilter" aria-label="Filter lessons by learning status">
-      <option value="all">All lesson statuses</option>
-      <option value="not-started">Not started</option>
-      <option value="in-progress">In progress</option>
-      <option value="studied">Studied</option>
-      <option value="mastered">Mastered</option>
-    </select>
-  </div>
-    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
-    <option value="all">All domains</option>
-  </select>
-  <div id="topicList" class="topic-list-root"></div>
 
-  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
-</section>
 
 <footer>
   <span>GRAND LINE DSA · INDEPENDENT DSA LEARNING</span>
@@ -208,6 +188,13 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <details class="content-credits"><summary>Content credits</summary><p>Some lesson explanations and practice material are adapted from <em>Data Structures and Algorithms Made Easy</em>, 5th edition, by Narasimha Karumanchi. Java examples, learning workflows, visualizers, and workspace tools are maintained for Grand Line DSA.</p></details>
 </footer>
 </div>
+    </section>
+    <section class="workspace-page" id="page-curriculum" data-workspace-page="curriculum" aria-label="Curriculum" hidden>
+      <div class="curriculum-page-intro">
+        <div><div class="eyebrow">Your learning path</div><h2>Curriculum</h2><p>Explore every DSA domain, choose a lesson, and track your understanding as you progress.</p></div>
+        <div class="curriculum-page-summary"><span>Structured learning</span><strong>Concepts · Java · Practice · Mastery</strong></div>
+      </div>
+      <div id="curriculumContent"></div>
     </section>
     <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
       <!-- Existing visualizer DOM is moved here by workspace.js; one instance is retained. -->
@@ -412,7 +399,10 @@ function selectSection(id,scroll){
   saveProgress();
   renderLesson();
   renderRoadmap();
-  if(scroll) document.getElementById("lessonPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  if(scroll){
+    if(window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()==="curriculum")window.GrandLineWorkspace.navigate("overview");
+    window.setTimeout(function(){const panel=document.getElementById("lessonPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});},0);
+  }
 }
 function renderLesson(){
   const item = sectionMap.get(progress.current) || sectionMap.get("1.1");
