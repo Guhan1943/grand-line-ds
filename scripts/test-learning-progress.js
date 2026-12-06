@@ -1,0 +1,50 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+function memoryStorage(seed) {
+  const data = new Map(Object.entries(seed || {}));
+  return {
+    getItem(key) { return data.has(key) ? data.get(key) : null; },
+    setItem(key, value) { data.set(key, value); },
+    data
+  };
+}
+const context = { localStorage: memoryStorage() };
+vm.runInNewContext(fs.readFileSync("learning-progress.js", "utf8"), context, { filename: "learning-progress.js" });
+const api = context.GrandLineLearningProgress;
+const oldStorage = memoryStorage({
+  "grandLineDSA.bookProgress.v1": JSON.stringify({ current: "11.6", statuses: { "3.4": "studied", "11.6": "mastered" } })
+});
+const store = api.createStore(oldStorage);
+const migrated = store.load();
+assert.equal(migrated.current, "11.6");
+assert.equal(store.getSectionStatus("3.4"), "studied");
+assert.equal(store.getSectionStatus("11.6"), "mastered");
+const challenge = { id: "array-linearSearch-beginner-1", title: "Linear search", difficulty: "beginner", sectionIds: ["11.4"] };
+assert.equal(store.recordAttempt(challenge, { correct: false, hintsUsed: 1, answer: "wrong" }), true);
+assert.equal(store.snapshot().challenges[challenge.id].status, "in-progress");
+store.recordAttempt(challenge, { correct: true, hintsUsed: 2, answer: "2" });
+assert.equal(store.snapshot().challenges[challenge.id].status, "completed", "hinted correct answer is Completed");
+assert.equal(store.getSectionStatus("11.4"), "studied");
+store.recordAttempt(challenge, { correct: true, hintsUsed: 0, answer: "2" });
+assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "independent correct attempt grants Mastered");
+store.recordAttempt(challenge, { correct: false, hintsUsed: 0, answer: "wrong" });
+assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "mastery is never downgraded by a later miss");
+assert.equal(store.stats().attempts, 4, "attempts are retained without a retry limit");
+assert.equal(store.recordOperationExplored("traverse"), true);
+assert.equal(store.recordOperationExplored("traverse"), false, "replaying an explored operation must not inflate progress");
+assert.equal(store.stats().operationsExplored, 1);
+const canonical = JSON.parse(oldStorage.getItem(api.key));
+assert.equal(canonical.schemaVersion, 1);
+assert.equal(JSON.parse(oldStorage.getItem("grandLineDSA.bookProgress.v1")).statuses["11.4"], "studied");
+const legacyStorage = memoryStorage({
+  "grandLineDSA": JSON.stringify({ bookProgress: { current: "3.4", studied: { "3.4": true, "4.1": true } } })
+});
+const legacy = api.createStore(legacyStorage).load();
+assert.equal(legacy.sections["3.4"], "studied");
+assert.equal(legacy.sections["4.1"], "studied");
+const failing = api.createStore({ getItem() { return null; }, setItem() { throw new Error("quota"); } });
+failing.load();
+assert.equal(failing.isHealthy(), false);
+console.log("Learning progress tests passed: legacy migration, statuses, hinted completion, independent mastery, unlimited attempts, and idempotent exploration.");
