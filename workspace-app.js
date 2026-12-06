@@ -317,9 +317,11 @@ function init(){
   $("#profileEditorDialog").addEventListener("close",()=>{const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl){URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";}});
   $("#profileAvatarFile").addEventListener("change",event=>{
     const file=event.target.files&&event.target.files[0];if(!file)return;
+    avatarDraft=null;
+    const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl)URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";preview.textContent="No new image selected";
     if(!["image/png","image/jpeg","image/webp"].includes(file.type)){toast("Choose a PNG, JPEG, or WebP image.");event.target.value="";return;}
     if(file.size>2*1024*1024){toast("Avatar images must be 2 MB or smaller.");event.target.value="";return;}
-    avatarDraft=file;const preview=$("#profileAvatarPreview");const url=URL.createObjectURL(file);preview.innerHTML='<img alt="Avatar preview" src="'+url+'">';preview.dataset.previewUrl=url;
+    avatarDraft=file;const url=URL.createObjectURL(file);preview.innerHTML='<img alt="Avatar preview" src="'+url+'">';preview.dataset.previewUrl=url;
   });
   $("#notificationPreferencesShortcut").addEventListener("click",()=>{activeSettingsCategory="notifications";renderSettings();$("#notificationCenterDialog").close();window.GrandLineWorkspace.navigate("settings");});
   document.addEventListener("grand-line:notification",event=>emitNotice(event.detail||{}));
