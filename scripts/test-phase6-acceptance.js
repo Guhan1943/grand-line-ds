@@ -52,6 +52,13 @@ assert.ok(visualizer.includes('grand-line:visualizer-step') && visualizer.includ
 assert.ok(html.includes('id="visualizerAnnouncementRegion"') && html.includes('role="status"'), "dedicated screen-reader status region exists");
 assert.ok(css.includes(":focus-visible") && css.includes('html[data-reduced-motion="reduce"]') && css.includes(".visualizer-cell-status"), "visible focus, reduced motion, and textual status styles exist");
 assert.ok(app.includes("async function resetLearningProgress()") && app.includes("async function resetActiveExperiment()") && app.includes("async function deleteLocalProfile()"), "progress, active-experiment, and profile deletion flows are distinct");
+assert.ok(app.includes("function writeRecords(records)") && app.includes("rollbackFailed"), "multi-record imports and resets roll back failed writes where possible");
+const progressReset = app.slice(app.indexOf("async function resetLearningProgress()"), app.indexOf("async function resetActiveExperiment()"));
+const activeReset = app.slice(app.indexOf("async function resetActiveExperiment()"), app.indexOf("async function deleteLocalProfile()"));
+const profileDeletion = app.slice(app.indexOf("async function deleteLocalProfile()"), app.indexOf("function openProfileEditor()"));
+assert.ok(progressReset.includes("Portable.resetPreview") && progressReset.includes("includePreferences"), "progress reset previews affected records and preserves preferences by default");
+assert.ok(activeReset.includes("active:null,saved:state.saved"), "active reset preserves saved experiments");
+assert.ok(!profileDeletion.includes('"grandLineDSA.settings.v1"') && !profileDeletion.includes('"grandLineDSA.templates.v1"'), "profile deletion preserves workspace preferences and templates");
 assert.ok(app.includes("active:null,saved:state.saved"), "active-experiment reset preserves saved experiments");
 assert.ok(services.includes('"grandLineDSA.settings.v1"') && app.includes('"grandLineDSA.experiments.v1"'), "reset/import storage scopes are explicit");
 console.log("Phase 6 acceptance checks passed: " + traces + " traces, " + stepsChecked + " reconstructed steps, " + elapsed.toFixed(1) + " ms in this Node environment.");
