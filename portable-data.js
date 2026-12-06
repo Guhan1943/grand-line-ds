@@ -207,7 +207,7 @@
         accessibility: clone(incoming.settings.accessibility), notifications: clone(incoming.settings.notifications)
       });
       const experiments = mergeExperiments(localExperiments.state, incoming.experiments, selectedMode, now);
-      const templates = mergeTemplates(localTemplates, incoming.templates, selectedMode, now, local.builtInTemplateNames || []);
+      const templates = mergeTemplates({ schemaVersion: 1, templates: localTemplates.templates }, incoming.templates, selectedMode, now, local.builtInTemplateNames || []);
       const profile = selectedMode === "replace" ? clone(incoming.profile) : clone(localProfile.value);
       const preferencesChanged = JSON.stringify(localSettings.value) !== JSON.stringify(incoming.settings);
       return { ok: true, mode: selectedMode, preferencesChanged: preferencesChanged, data: {
