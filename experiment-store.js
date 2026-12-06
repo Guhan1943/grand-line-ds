@@ -94,15 +94,10 @@
       return { ok: false, error: "Some saved experiment records are invalid. Existing data was left unchanged." };
     }
     const ids = new Set();
-    [active].concat(saved).filter(Boolean).forEach(item => {
-      if (ids.has(item.id)) throw new Error("Duplicate experiment IDs are not allowed.");
+    for (const item of [active].concat(saved).filter(Boolean)) {
+      if (ids.has(item.id)) return { ok: false, error: "Duplicate experiment IDs were found. Existing data was left unchanged." };
       ids.add(item.id);
-    });
-    const templateIds = new Set();
-    templates.forEach(item => {
-      if (templateIds.has(item.id)) throw new Error("Duplicate template IDs are not allowed.");
-      templateIds.add(item.id);
-    });
+    }
     return { ok: true, state: { schemaVersion: VERSION, active: active, saved: saved }, migrated: raw.schemaVersion === 0 };
   }
   function normalizeTemplateCollection(raw) {
