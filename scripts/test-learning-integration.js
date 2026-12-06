@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const index = fs.readFileSync("index.html", "utf8");
 const ui = fs.readFileSync("workspace-learning.js", "utf8");
 const engine = fs.readFileSync("challenge-engine.js", "utf8");
@@ -15,9 +16,16 @@ assert.ok(ui.includes("withExperimentSaveGuard") && ui.includes("flushSave"), "l
 assert.ok(ui.includes("progressDifficultyFilter") && ui.includes("progressMasteryFilter"), "progress dashboard must filter by difficulty and mastery");
 assert.ok(ui.includes("recordOperationExplored") && progress.includes("state.operations[operation]"), "operation exploration must be idempotent");
 assert.ok(engine.includes("binarySearch") && engine.includes("SECTION_MAP"));
-assert.ok(index.includes('id="guidedLearningPath"'), "overview must provide a guided learning path");
-assert.ok(index.includes('data-guided-action="learn"') && index.includes('data-guided-action="visualize"') && index.includes('data-guided-action="predict"') && index.includes('data-guided-action="practice"'), "guided path must connect lesson, visualization, prediction, and practice");
-assert.ok(ui.includes("function renderGuidedLearning") && ui.includes("runGuidedAction"), "guided learning actions must be driven by current lesson context");
-assert.ok(ui.includes('data-guided-stage="visualize"') && ui.includes('data-guided-stage="predict"') && ui.includes('data-guided-stage="practice"'), "guided path must communicate available and exploratory stages");
-assert.ok(ui.includes('difficulty = action === "predict" ? "beginner" : "intermediate"'), "prediction and independent practice must use different challenge levels");
-console.log("Phase 4 integration contract tests passed.");
+console.log("Challenge and progress integration contract tests passed.");
+
+const visualizations = fs.readFileSync("lesson-visualizations.js", "utf8");
+assert.ok(!index.includes('id="guidedLearningPath"'), "overview must not show generic guided navigation");
+assert.ok(index.includes('id="lessonVisualization"'), "lesson must contain a visualization mount");
+assert.ok(index.includes('src="./lesson-visualizations.js"') && index.includes('href="./lesson-visualizations.css"'), "lesson visualization assets must load");
+assert.ok(index.includes("grand-line:lesson-rendered"), "lesson renderer must notify visualization layer");
+assert.ok(!ui.includes("renderGuidedLearning") && !ui.includes("runGuidedAction"), "generic guided navigation logic must be removed");
+assert.ok(visualizations.includes('"3.4"') && visualizations.includes('"11.4"') && visualizations.includes('"11.6"') && visualizations.includes('"2.2"'), "initial visualizations must cover arrays, search and recursion");
+assert.ok(visualizations.includes("data-lesson-viz-next") && visualizations.includes("data-lesson-viz-prev") && visualizations.includes("data-lesson-viz-reset"), "visualizations must support stepping and reset");
+assert.ok(visualizations.includes("data-lesson-viz-check"), "visualizations must support prediction checkpoints");
+assert.doesNotThrow(() => new vm.Script(visualizations), "lesson visualization module must parse");
+console.log("Lesson visualization integration contract tests passed.");
