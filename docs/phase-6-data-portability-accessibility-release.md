@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-6-data-portability-accessibility-release`  
 **Base:** Phase 5 merge commit `14d286bca4b198e979d07fb42c80d977bd05e610`  
-**Status:** Implementation in progress; automated CI is being finalized. Real-browser, assistive-technology, device, and 60 FPS acceptance measurements have not been performed.  
+**Status:** Implementation prepared; GitHub Actions run #336 passed on branch head `57b5f15d286a27608b09694c3c0db5bf61060c98`. Real-browser, assistive-technology, device, and 60 FPS acceptance measurements have not been performed.  
 **Production deployment:** Not performed or authorized.
 
 ## Scope and implementation
@@ -51,7 +51,7 @@
 - Added `scripts/test-portable-data.js` for schema validation, previous-format compatibility, merge/replace planning, mastery preservation, attempt deduplication, active-session pausing, duplicate naming, quota protection, avatar fallback, and reset previews.
 - Added `scripts/test-phase6-acceptance.js` for trace sequence/ID integrity, contiguous states, history reconstruction, reduced-motion and announcement contracts, visible focus/status labels, and distinct reset scopes.
 - Performance harness builds all seven Array operation traces repeatedly using maximum-size valid inputs and reconstructs every step through execution history. It detects missing, reordered, duplicated, or incorrectly reconstructed steps.
-- The Node harness is not a browser animation benchmark. No physical-device 60 FPS measurement is claimed.
+- GitHub Actions run #336 measured 70 traces and 1,650 reconstructed steps in 14.4 ms on its Node 20 Linux runner. This is a trace/history integrity measurement, not a browser animation benchmark. No physical-device 60 FPS measurement is claimed.
 
 ## Requirement traceability
 
@@ -104,6 +104,16 @@ No browser or physical-device sessions have been run in this implementation envi
 13. Test screen-reader announcements for manual steps, Balanced/All/Critical autoplay modes, match/boundary/not-found/completion, and textual active-cell status.
 14. Measure normal playback frame rate on each supported desktop/mobile target; record device, OS, browser version, array size, operation, run duration, and observed frame rate.
 15. Verify all existing lessons, curriculum navigation, challenge progress, experiments, templates, and local persistence after import/reset flows.
+
+## Automated verification
+
+GitHub Actions run **#336** (ID `47675542034`) passed on branch head `57b5f15d286a27608b09694c3c0db5bf61060c98`.
+
+- Existing Phase 0–5 curriculum, workspace, visualizer, experiment, challenge, learning, search, notification, profile, and settings regression suites passed.
+- Phase 6 portable backup validation, legacy import compatibility, merge/replace planning, reset preview, duplicate-name handling, quota protection, and avatar fallback tests passed.
+- Phase 6 trace-integrity and accessibility contract tests passed: **70 traces, 1,650 reconstructed steps**.
+- JavaScript syntax checks passed for the workspace and portability modules.
+- Java lesson/problem-set compilation passed: **54/54** snippets compiled.
 
 ## Migration, rollback, limitations
 
