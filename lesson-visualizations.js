@@ -95,8 +95,8 @@
       type: "list", title: "Insert into a singly linked list",
       intro: "When the predecessor is known, insertion needs two reference updates. Finding that predecessor is a separate traversal cost.",
       steps: [
-        { nodes: [10,20,30], active: 1, explanation: "We already have a reference to node 10 and want to insert 15 after it.", prediction: "save" },
-        { nodes: [10,20,30], active: 1, inserted: 15, linkStage: 1, explanation: "First set newNode.next = node10.next. The new node now points to 20; the original list is still connected.", prediction: "relink" },
+        { nodes: [10,20,30], active: 0, explanation: "We already have a reference to node 10 and want to insert 15 after it.", prediction: "save" },
+        { nodes: [10,15,20,30], active: 1, inserted: 15, linkStage: 1, explanation: "First set newNode.next = node10.next. The new node now points to 20; node 10 still points to 20 until the second update.", prediction: "relink" },
         { nodes: [10,15,20,30], active: 1, inserted: 15, linkStage: 2, explanation: "Then set node10.next = newNode. The list is now 10 → 15 → 20 → 30.", prediction: "finish" }
       ]
     },
@@ -106,7 +106,8 @@
       steps: [
         { nodes: [10,20,30], active: 1, explanation: "Node 20 has a previous node (10) and a next node (30).", prediction: "backward" },
         { nodes: [10,20,30], active: 0, direction: "backward", explanation: "Follow prev from 20 to reach 10. The current node is now 10.", prediction: "forward" },
-        { nodes: [10,20,30], active: 2, direction: "forward", explanation: "Follow next from 20 to reach 30. The current node is now 30. Both links must stay consistent after updates.", prediction: "finish" }
+        { nodes: [10,20,30], active: 1, direction: "forward", explanation: "Follow next from 10 to return to 20.", prediction: "forward" },
+        { nodes: [10,20,30], active: 2, direction: "forward", explanation: "Follow next from 20 to reach 30. Both links remain available for traversal.", prediction: "finish" }
       ]
     },
     "3.8": {
@@ -263,11 +264,12 @@
         '<div class="lesson-structure-label">BOTTOM</div></div><p class="lesson-viz-note">Operation: ' + escapeHtml(step.action) + (step.removed !== undefined ? ' · removed ' + escapeHtml(step.removed) : '') + '</p>';
     }
     if (config.type === "queue") {
-      const cells = step.items.map((value,index) => '<div class="lesson-queue-cell' + (value === null ? ' is-empty' : '') + (index === 0 && value !== null ? ' is-active' : '') + '"><strong>' + (value === null ? '—' : escapeHtml(value)) + '</strong><span>slot ' + index + '</span></div>').join('');
+      const frontIndex = step.front !== undefined ? step.front : 0;
+      const cells = step.items.map((value,index) => '<div class="lesson-queue-cell' + (value === null ? ' is-empty' : '') + (index === frontIndex && value !== null ? ' is-active' : '') + '"><strong>' + (value === null ? '—' : escapeHtml(value)) + '</strong><span>slot ' + index + '</span></div>').join('');
       return '<div class="lesson-queue-structure"><div class="lesson-queue-labels"><span>FRONT</span><span>REAR</span></div><div class="lesson-array-visual">' + cells + '</div></div><p class="lesson-viz-note">Operation: ' + escapeHtml(step.action) + (step.removed !== undefined ? ' · removed ' + escapeHtml(step.removed) : '') + (step.front !== undefined ? ' · front index ' + step.front + ' · rear index ' + step.rear : '') + '</p>';
     }
     if (config.type === "tree" || config.type === "bst" || config.type === "tree-traversal") {
-      const tree = config.type === "tree" ? [['A'],['B','C'],['D','E','F']] : [['8'],['4','12'],['2','6','10','14']];
+      const tree = (config.type === "tree" || config.type === "tree-traversal") ? [['A'],['B','C'],['D','E','F']] : [['8'],['4','12'],['2','6','10','14']];
       const active = String(step.active);
       const levels = tree.map(level => '<div class="lesson-tree-level">' + level.map(value => '<span class="lesson-tree-node' + (active === value ? ' is-active' : '') + '">' + value + '</span>').join('') + '</div>').join('');
       const note = config.type === "tree-traversal" ? '<p class="lesson-viz-note">' + step.mode + ' · visit order: ' + step.order.join(' → ') + '</p>' : config.type === "bst" ? '<p class="lesson-viz-note">Search path: ' + step.path.concat([step.active]).join(' → ') + '</p>' : '<p class="lesson-viz-note">Root · parent/child relationships · leaf nodes</p>';
