@@ -59,7 +59,7 @@ function createSettingsStore(storage){
     if(category==="notifications"&&(key==="errors"||key==="save-failures"))value=true;
     state[category][key]=value;return save();
   }
-  function restoreDefaults(){if(blocked)return false;state=clone(DEFAULT_SETTINGS);return save();}
+  function restoreDefaults(){state=clone(DEFAULT_SETTINGS);blocked=false;return save();}
   function snapshot(){return clone(state);}
   return {load,save,update,restoreDefaults,snapshot,isHealthy:()=>healthy};
 }
