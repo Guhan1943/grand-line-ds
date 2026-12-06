@@ -206,7 +206,7 @@ function announceVisualizerStep(event){
   const critical=/match|found|not-found|boundary|complete|error|finished/.test(eventType);
   const step=Number(detail.step)||0,automatic=Boolean(detail.automatic);
   const announce=!automatic||mode==="all"||critical||(mode==="balanced"&&step>0&&step%5===0);
-  if(!announce||step===lastAnnouncedStep)return;
+  if(!announce||(automatic&&step===lastAnnouncedStep))return;
   lastAnnouncedStep=step;
   region.textContent="Step "+step+" of "+detail.total+". "+String(detail.explanation||"");
 }
@@ -275,7 +275,8 @@ function localPortableState(allowRecovery){
     learningProgress:learning&&learning.isHealthy()?learning.snapshot():Portable.emptyProgress(),
     experiments:experiments&&experiments.isHealthy()?experiments.getState():window.GrandLineExperimentStore.emptyState(),
     templates:{schemaVersion:1,templates:experiments&&experiments.isTemplateHealthy()?experiments.getTemplates():[]},
-    builtInTemplateNames:experiments?experiments.getBuiltIns().map(item=>item.name):[]
+    builtInTemplateNames:experiments?experiments.getBuiltIns().map(item=>item.name):[],
+    healthy:healthy
   };
 }
 let pendingPortableImport=null;
@@ -293,12 +294,12 @@ async function inspectPortableImport(file){
     if(file.size>5*1024*1024)throw new Error("Backup files must be 5 MB or smaller.");
     const parsed=JSON.parse(await file.text()),validated=Portable.validateBackup(parsed);
     if(!validated.ok)throw new Error(validated.error);
-    const local=localPortableState(false),plan=Portable.planImport(local,parsed,"merge",Date.now());
+    const local=localPortableState(true),plan=Portable.planImport(local,parsed,"merge",Date.now());
     if(!plan.ok)throw new Error(plan.error);
     pendingPortableImport={raw:parsed,local:local};
     const preview=$("#portableImportPreview");
-    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate experiment and template names are automatically disambiguated. Custom avatar image bytes are not included; imported custom avatars use initials.</p>";
-    preview.hidden=false;$("#portableImportActions").hidden=false;
+    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate experiment and template names are automatically disambiguated. Custom avatar image bytes are not included; imported custom avatars use initials.</p>"+(local.healthy?"":"<p role=\"alert\">Some local stores are invalid or unavailable. Merge is disabled to protect them; Replace can restore the validated backup after explicit confirmation.</p>");
+    preview.hidden=false;$("#portableImportActions").hidden=false;const mergeButton=$("#portableImportActions [data-import-mode=merge]");if(mergeButton)mergeButton.disabled=!local.healthy;
   }catch(error){
     clearPortableImport();
     const preview=$("#portableImportPreview");preview.textContent=error.message||"The backup could not be read.";preview.hidden=false;
