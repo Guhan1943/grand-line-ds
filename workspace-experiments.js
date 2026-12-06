@@ -57,6 +57,7 @@
         if (normalized.ok) {
           state = normalized.state;
           if (state.active && state.active.status === "active") state.active.status = "paused";
+          if (normalized.migrated) persistExperiments();
         } else {
           storageHealthy = false;
           saveState = "failed";
@@ -73,7 +74,7 @@
     else if (savedTemplates.value) {
       try {
         const normalized = Store.normalizeTemplateCollection(JSON.parse(savedTemplates.value));
-        if (normalized.ok) templates = normalized.templates;
+        if (normalized.ok) { templates = normalized.templates; if (normalized.migrated) persistTemplates(); }
         else {
           templateStorageHealthy = false;
           console.error(normalized.error);
@@ -89,14 +90,17 @@
   }
   function persistExperiments() {
     if (!storageHealthy) {
+      pendingSave = true;
       setSaveStatus("failed");
       return false;
     }
     try {
       window.localStorage.setItem(EXPERIMENT_KEY, JSON.stringify(state));
+      pendingSave = false;
       setSaveStatus("saved");
       return true;
     } catch (error) {
+      pendingSave = true;
       setSaveStatus("failed");
       return false;
     }
@@ -134,6 +138,7 @@
   }
   function scheduleSave() {
     if (saveTimer !== null) window.clearTimeout(saveTimer);
+    pendingSave = true;
     setSaveStatus("saving");
     saveTimer = window.setTimeout(function () {
       saveTimer = null;
@@ -377,7 +382,9 @@
   async function applyTemplate(id) {
     const template = getTemplate(id);
     if (!template) return;
-    const message = "Apply “" + template.name + "” to a new experiment?\n\nArray values: " + (template.inputs.values || "(empty)") + "\nArgument: " + (template.inputs.argument || "—") + "\nValue: " + (template.inputs.value || "—") + "\n\nYour current experiment will be saved and kept.";
+    const active = state.active;
+    const replaced = active ? "\n\nCurrent experiment that will be saved: " + active.name + "\nCurrent values: " + (active.inputs.values || "(empty)") + "\nCurrent operation: " + active.operation : "\n\nThere is no active experiment to replace.";
+    const message = "Apply “" + template.name + "” to a new experiment?\n\nArray values: " + (template.inputs.values || "(empty)") + "\nArgument: " + (template.inputs.argument || "—") + "\nValue: " + (template.inputs.value || "—") + replaced;
     if (!await confirmAction(message, "Preview and apply template")) return;
     startNew({ name: template.name, operation: template.operation, inputs: template.inputs, builtInputs: template.inputs });
   }
@@ -505,6 +512,23 @@
     else if (event.target.closest("#vizOpenExperiments")) {
       if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("experiments");
     }
+  });
+  document.addEventListener("click", function (event) {
+    const link = event.target.closest("[data-workspace-target]");
+    if (!link || (!pendingSave && saveState !== "failed")) return;
+    flushSave();
+    if (saveState !== "failed") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const destination = link.dataset.workspaceTarget;
+    confirmAction("The latest experiment changes could not be saved. Your in-memory work will remain available in this tab, but leaving may lose it. Continue anyway?", "Unsaved experiment changes").then(function (confirmed) {
+      if (confirmed && window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(destination);
+    });
+  }, true);
+  window.addEventListener("beforeunload", function (event) {
+    if (!pendingSave && saveState !== "failed") return;
+    event.preventDefault();
+    event.returnValue = "";
   });
   window.addEventListener("pagehide", function () {
     if (!state.active) return;
