@@ -41,7 +41,7 @@
 .learning-stat strong{display:block;font-size:25px}
 .learning-stat span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase}
 .learning-progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.learning-panel h3{font-size:14px;margin:0 0 12px}
+.learning-panel h3{font-size:14px;margin:0 0 12px}.learning-panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.learning-panel-heading .learning-filters{margin:0}
 .learning-breakdown-row{font-size:11px;padding:8px 0;border-bottom:1px solid var(--line);text-transform:capitalize}
 .learning-breakdown-row:last-child{border-bottom:0}
 .learning-activity{list-style:none;margin:0;padding:0;display:grid;gap:8px}
