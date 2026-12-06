@@ -242,6 +242,8 @@ function init(){
   try { if (!hadSettingsRecord) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme);
       const oldSpeed=localStorage.getItem("grandLineDSA.visualizer.speed.v1"),speedMap={"auto":"automatic","0.5":"0.5x","1":"1x","2":"2x"};
       if(speedMap[oldSpeed])settings.update("playback","speed",speedMap[oldSpeed]);
+      const oldDetail=localStorage.getItem("grandLineDSA.visualizer.detailMode.v1");
+      if(oldDetail==="standard"||oldDetail==="detailed")settings.update("playback","detailMode",oldDetail);
     } } catch(error) {}
   loadProfile();
   getAvatar();
