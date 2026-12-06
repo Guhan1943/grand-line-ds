@@ -482,6 +482,8 @@
     clearAll: clearAllExperiments,
     getTemplates: function () { return JSON.parse(JSON.stringify(templates)); },
     getBuiltIns: function () { return JSON.parse(JSON.stringify(builtIns)); },
+    isHealthy: function () { return storageHealthy; },
+    isTemplateHealthy: function () { return templateStorageHealthy; },
     ensureActive: function (config) {
       if (state.active) return getActive();
       state.active = Store.createExperiment(config || {}, Date.now());
