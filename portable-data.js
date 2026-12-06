@@ -209,8 +209,10 @@
       const experiments = mergeExperiments(localExperiments.state, incoming.experiments, selectedMode, now);
       const templates = mergeTemplates({ schemaVersion: 1, templates: localTemplates.templates }, incoming.templates, selectedMode, now, local.builtInTemplateNames || []);
       const profile = selectedMode === "replace" ? clone(incoming.profile) : clone(localProfile.value);
+      const avatarFallback = selectedMode === "replace" && profile.avatarType === "custom";
+      if (avatarFallback) profile.avatarType = "initials";
       const preferencesChanged = JSON.stringify(localSettings.value) !== JSON.stringify(incoming.settings);
-      return { ok: true, mode: selectedMode, preferencesChanged: preferencesChanged, data: {
+      return { ok: true, mode: selectedMode, preferencesChanged: preferencesChanged, avatarFallback: avatarFallback, data: {
         profile: profile, settings: settings, learningProgress: progress,
         bookProgress: { current: progress.current, statuses: clone(progress.sections) },
         experiments: experiments, templates: templates
