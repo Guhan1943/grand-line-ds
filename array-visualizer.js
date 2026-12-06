@@ -51,6 +51,7 @@ linearSearch:"Enter a target. The first matching index is returned.",
 binarySearch:"Enter a target in an ascending array. The visualizer never sorts silently."
 };
 let operation="traverse",trace=null,history=null,cursor=0,timer=null,detailMode="standard",inspectorManual=false,builtInputs=null;
+try{const savedDetail=window.localStorage.getItem("grandLineDSA.visualizer.detailMode.v1");if(savedDetail==="standard"||savedDetail==="detailed")detailMode=savedDetail;}catch(error){}
 const SPEED_KEY="grandLineDSA.visualizer.speed.v1";
 const INSPECTOR_KEY="grandLineDSA.visualizer.inspector.v1";
 try{const savedSpeed=window.localStorage.getItem(SPEED_KEY);if(["auto","0.5","1","2"].includes(savedSpeed))$("vizSpeed").value=savedSpeed;
@@ -181,7 +182,7 @@ try{const next=window.ArrayExecutionEngine.build({values:$("vizValues").value,op
 catch(error){$("vizError").textContent=error.message;updateInputs();}
 }
 root.querySelectorAll("[data-operation]").forEach(button=>button.addEventListener("click",()=>choose(button.dataset.operation)));
-root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();saveSession(true);}));
+root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{detailMode=button.dataset.detail;try{window.localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",detailMode);}catch(error){}document.dispatchEvent(new CustomEvent("grand-line:playback-detail-changed",{detail:{detailMode:detailMode}}));inspectorManual=false;root.querySelectorAll("[data-detail]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));$("vizInspector").open=true;if(trace)draw();saveSession(true);}));
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
 $("vizInspector").addEventListener("toggle",()=>{if(inspectorManual){try{window.localStorage.setItem(INSPECTOR_KEY,$("vizInspector").open?"open":"closed");}catch(error){}saveSession(true);}});
 $("vizValues").addEventListener("input",()=>{updateInputs();saveSession(true);});$("vizArgument").addEventListener("input",()=>saveSession(true));$("vizValue").addEventListener("input",()=>saveSession(true));$("vizExamplePreset").addEventListener("change",()=>{applyPreset($("vizExamplePreset").value);saveSession(true);});$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
@@ -190,7 +191,7 @@ $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();saveSession(t
 $("vizPrev").addEventListener("click",()=>{stop();cursor=Math.max(0,cursor-1);draw();saveSession(true);});
 $("vizNext").addEventListener("click",()=>{stop();cursor=Math.min(trace.steps.length-1,cursor+1);draw();saveSession(true);});
 $("vizPlay").addEventListener("click",()=>{if(timer!==null){stop();return;}play();});
-$("vizSpeed").addEventListener("change",()=>{try{window.localStorage.setItem(SPEED_KEY,$("vizSpeed").value);}catch(error){}if(timer!==null){stop();play();}saveSession(true);});
+$("vizSpeed").addEventListener("change",()=>{try{window.localStorage.setItem(SPEED_KEY,$("vizSpeed").value);}catch(error){}document.dispatchEvent(new CustomEvent("grand-line:playback-speed-changed",{detail:{speed:$("vizSpeed").value}}));if(timer!==null){stop();play();}saveSession(true);});
 $("vizReplay").addEventListener("click",()=>{stop();cursor=0;draw();saveSession(true);play();});
 $("vizAnother").addEventListener("click",()=>{stop();trace=null;history=null;builtInputs=null;cursor=0;$("vizArray").innerHTML='<p class="viz-empty-state">Build steps to inspect the array.</p>';$("vizArrayLength").textContent="Length: —";$("vizExplanation").textContent="Choose an operation and build steps to begin.";$("vizPseudocode").innerHTML="<li>Build a trace to view synchronized pseudocode.</li>";$("vizInspectorBody").textContent="Variables and counters appear here.";$("vizHistory").innerHTML="";$("vizHistoryCount").textContent="0 steps";$("vizCompletion").hidden=true;$("vizStep").textContent="Step 0 of 0";$("vizEvent").textContent="Waiting for trace";$("vizProgressFill").style.width="0%";["vizPrev","vizNext","vizPlay","vizReset"].forEach(id=>$(id).disabled=true);$("vizProgress").setAttribute("aria-valuemax","0");$("vizProgress").setAttribute("aria-valuenow","0");saveSession(true);});
 function clearExecution(){
