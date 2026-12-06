@@ -87,6 +87,7 @@ A learner's personal status (not started / in progress / studied / mastered) is 
 
 ### Phase B — Content audit and repair
 - [ ] Audit Chapters 1–2 for depth and missing worked examples.
+  - [x] Chapter 1, Section 1.1 (Variables): checked against book pp. 16–17; expanded the Java explanation, assignment trace and common-mistake note.
 - [ ] Audit Chapters 3–7 for section-specific explanations, Java code and dry runs.
 - [ ] Repair Chapter 8, including the newly indexed 8.6 and 8.7.
 - [ ] Audit Chapters 9–15 algorithm-by-algorithm.
