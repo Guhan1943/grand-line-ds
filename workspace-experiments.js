@@ -8,11 +8,16 @@
   const pageExperiments = document.getElementById("page-experiments");
   const pageTemplates = document.getElementById("page-templates");
   const builtIns = [
-    { id: "builtin-array-traverse", name: "Array traversal · small", description: "A compact array for following each visit.", structure: "Array", operation: "traverse", inputs: { values: "4, 8, 12", argument: "", value: "" }, category: "recommended", difficulty: "beginner" },
-    { id: "builtin-linear-duplicates", name: "Linear search · duplicates", description: "Find the first matching value when duplicates exist.", structure: "Array", operation: "linearSearch", inputs: { values: "5, 2, 5, 9", argument: "5", value: "" }, category: "edge-case", difficulty: "intermediate" },
-    { id: "builtin-binary-sorted", name: "Binary search · sorted", description: "Trace midpoint selection and boundary movement.", structure: "Array", operation: "binarySearch", inputs: { values: "1, 3, 5, 7, 9", argument: "7", value: "" }, category: "recommended", difficulty: "intermediate" },
-    { id: "builtin-insert-empty", name: "Insert · empty array", description: "Insert the first element into an empty array.", structure: "Array", operation: "insert", inputs: { values: "", argument: "0", value: "42" }, category: "edge-case", difficulty: "beginner" },
-    { id: "builtin-delete-single", name: "Delete · single element", description: "Remove the only element and observe the length change.", structure: "Array", operation: "delete", inputs: { values: "42", argument: "0", value: "" }, category: "edge-case", difficulty: "beginner" }
+    { id: "builtin-array-traverse", name: "Array traversal · small", description: "A compact array for following each visit.", structure: "Array", operation: "traverse", inputs: { values: "4, 8, 12", argument: "", value: "" }, category: "recommended", difficulty: "beginner", schemaVersion: 1 },
+    { id: "builtin-array-access", name: "Array access · middle index", description: "Read the value stored at a valid index.", structure: "Array", operation: "access", inputs: { values: "12, 24, 36", argument: "1", value: "" }, category: "recommended", difficulty: "beginner", schemaVersion: 1 },
+    { id: "builtin-array-update", name: "Array update · replace value", description: "Replace one value without changing the array length.", structure: "Array", operation: "update", inputs: { values: "12, 24, 36", argument: "1", value: "99" }, category: "recommended", difficulty: "beginner", schemaVersion: 1 },
+    { id: "builtin-array-insert", name: "Array insertion · middle", description: "Shift values right before inserting.", structure: "Array", operation: "insert", inputs: { values: "3, 6, 9", argument: "1", value: "4" }, category: "recommended", difficulty: "intermediate", schemaVersion: 1 },
+    { id: "builtin-array-delete", name: "Array deletion · middle", description: "Remove a value and shift following elements left.", structure: "Array", operation: "delete", inputs: { values: "3, 6, 9", argument: "1", value: "" }, category: "recommended", difficulty: "intermediate", schemaVersion: 1 },
+    { id: "builtin-linear-search", name: "Linear search · target", description: "Find a target by checking values from left to right.", structure: "Array", operation: "linearSearch", inputs: { values: "4, 7, 9", argument: "7", value: "" }, category: "recommended", difficulty: "beginner", schemaVersion: 1 },
+    { id: "builtin-binary-sorted", name: "Binary search · sorted", description: "Trace midpoint selection and boundary movement.", structure: "Array", operation: "binarySearch", inputs: { values: "1, 3, 5, 7, 9", argument: "7", value: "" }, category: "recommended", difficulty: "intermediate", schemaVersion: 1 },
+    { id: "builtin-linear-duplicates", name: "Linear search · duplicates", description: "Find the first matching value when duplicates exist.", structure: "Array", operation: "linearSearch", inputs: { values: "5, 2, 5, 9", argument: "5", value: "" }, category: "edge-case", difficulty: "intermediate", schemaVersion: 1 },
+    { id: "builtin-insert-empty", name: "Insert · empty array", description: "Insert the first element into an empty array.", structure: "Array", operation: "insert", inputs: { values: "", argument: "0", value: "42" }, category: "edge-case", difficulty: "beginner", schemaVersion: 1 },
+    { id: "builtin-delete-single", name: "Delete · single element", description: "Remove the only element and observe the length change.", structure: "Array", operation: "delete", inputs: { values: "42", argument: "0", value: "" }, category: "edge-case", difficulty: "beginner", schemaVersion: 1 }
   ];
 
   let state = Store.emptyState();
@@ -171,6 +176,7 @@
       select.append(option);
     });
     select.disabled = state.saved.length === 0;
+    renderTemplates();
     const limit = document.getElementById("vizExperimentLimit");
     if (limit) limit.textContent = state.saved.length + " / " + Store.MAX_SAVED_EXPERIMENTS + " saved";
   }
@@ -252,8 +258,12 @@
     heading.append(intro, toolbar);
     root.append(heading);
 
+    const activeOperation = state.active ? state.active.operation : null;
+    const recommended = builtIns.filter(item => item.category === "recommended").sort(function (left, right) {
+      return Number(right.operation === activeOperation) - Number(left.operation === activeOperation);
+    });
     [
-      { title: "Recommended", items: builtIns.filter(item => item.category === "recommended"), custom: false },
+      { title: "Recommended", items: recommended, custom: false },
       { title: "Edge cases", items: builtIns.filter(item => item.category === "edge-case"), custom: false },
       { title: "My templates", items: templates, custom: true }
     ].forEach(function (groupData) {
