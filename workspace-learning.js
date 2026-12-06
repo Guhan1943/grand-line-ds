@@ -315,7 +315,7 @@
       const result = Engine.evaluate(selectedId, selectedAnswer);
       const previousRecord = Progress.snapshot().challenges[selectedId];
       Progress.recordAttempt(item, { correct: result.correct, hintsUsed: hintsShown, answer: selectedAnswer });
-      if (result.correct && (!previousRecord || previousRecord.status !== "mastered")) {
+      if (result.correct && (!previousRecord || previousRecord.status === "not-started" || previousRecord.status === "in-progress" || previousRecord.status === "completed" && hintsShown < 3)) {
         document.dispatchEvent(new CustomEvent("grand-line:challenge-completed", { detail: { title: "Challenge " + (hintsShown === 3 ? "completed" : "mastered"), message: item.title + " · " + item.difficulty + " · " + (hintsShown === 3 ? "Completed" : "Mastered") } }));
       }
       syncSectionStatuses(item, result, hintsShown);
