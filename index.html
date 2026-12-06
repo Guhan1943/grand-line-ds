@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101a21">
-<title>Grand Line DSA · Book Roadmap</title>
+<title>Grand Line DSA · DSA Learning Workspace</title>
 <style>
 :root{color-scheme:dark;--bg:#0d171e;--panel:#14242e;--panel2:#192d38;--line:#304651;--text:#edf1ef;--muted:#a4b4b9;--gold:#e6c16f;--teal:#70c5ad;--blue:#83b7cf}
 *{box-sizing:border-box}
@@ -82,6 +82,7 @@ select,input{background:#0e1b22;color:var(--text);border:1px solid #405763;borde
 .section-select{width:100%;font-size:10px;padding:7px 8px}
 .status-note{margin:13px 0 0;padding:11px 13px;background:#172a30;border-left:2px solid var(--gold);color:#c0cccd;font-size:10px;line-height:1.65}
 .empty{padding:18px;text-align:center;color:var(--muted);font-size:12px}
+ .content-credits{flex-basis:100%;font-size:10px;color:#81959d}.content-credits summary{cursor:pointer}.content-credits p{max-width:760px;margin:8px 0 0;line-height:1.6}
 footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#81959d;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:700px){.shell{width:min(100% - 24px,1180px);padding-top:16px}.header-note{display:none}.stats{grid-template-columns:repeat(2,1fr)}.lesson-top{flex-direction:column}.lesson-status{width:100%;max-width:240px}.roadmap-tools{grid-template-columns:1fr}.chapter summary{grid-template-columns:43px minmax(0,1fr);gap:8px}.chapter-meta{grid-column:2}.section-row{grid-template-columns:minmax(0,1fr) 125px;gap:4px}.section-open{padding:8px 5px;gap:6px;font-size:10px}.section-id{min-width:31px}.panel{padding:14px}}
 @media(max-width:420px){.section-row{grid-template-columns:1fr}.section-select{max-width:100%}.chapter summary{padding:11px}.stat{padding:11px}}
@@ -138,14 +139,14 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
     <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Overview">
       <div class="shell workspace-content-shell">
 <section class="intro">
-  <div class="eyebrow">Your curriculum</div>
-  <h2>One book. One structured roadmap.</h2>
-  <p>Follow every chapter and listed section in the source book's order. Lessons and code examples are adapted for Java. Track what you are learning, what you have studied, and what you can solve independently.</p>
+  <div class="eyebrow">Your learning path</div>
+  <h2>Master Data Structures and Algorithms.</h2>
+  <p>Build problem-solving skills through structured topics, practical Java examples, visual learning tools, and interview-style challenges. Track your progress as you move from understanding to independent implementation.</p>
 </section>
 
 <section class="stats" aria-label="Learning progress summary">
-  <div class="stat"><strong id="statChapters">21</strong><span>Chapters</span></div>
-  <div class="stat"><strong id="statSections">225</strong><span>Book sections</span></div>
+  <div class="stat"><strong id="statChapters">21</strong><span>Learning domains</span></div>
+  <div class="stat"><strong id="statSections">225</strong><span>Topics</span></div>
   <div class="stat"><strong id="statStudied">0</strong><span>Studied</span></div>
   <div class="stat"><strong id="statMastered">0</strong><span>Mastered</span></div>
 </section>
@@ -153,7 +154,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <section class="panel" id="lessonPanel">
   <div class="lesson-top">
     <div>
-      <div class="eyebrow">Selected book section</div>
+      <div class="eyebrow">Selected lesson</div>
       <h2 id="lessonTitle">2.1 · Introduction</h2>
       <p id="lessonChapter">Chapter 2 · Recursion and Backtracking</p>
     </div>
@@ -171,8 +172,8 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <pre id="lessonCode" class="java-code" hidden></pre>
   <div id="lessonTrace" class="trace" hidden></div>
   <div class="lesson-footer">
-    <span id="lessonSource" class="source-label">Source: Data Structures and Algorithms Made Easy</span>
-    <button type="button" class="subtle-button" id="nextSection">Open next book section →</button>
+    <span id="lessonSource" class="source-label">Learning path</span>
+    <button type="button" class="subtle-button" id="nextSection">Next lesson →</button>
   </div>
 </section>
 
@@ -180,11 +181,11 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 
 <section class="panel" id="roadmapPanel">
   <div class="panel-heading">
-    <div><h2>Book roadmap</h2><p>All chapters and listed sections, in source order.</p></div>
-    <button type="button" class="subtle-button" id="resetProgress">Reset book progress</button>
+    <div><h2>Explore DSA topics</h2><p>Browse concepts by domain, open lessons, and track mastery.</p></div>
+    <button type="button" class="subtle-button" id="resetProgress">Reset learning progress</button>
   </div>
   <div class="roadmap-tools">
-    <input id="sectionSearch" type="search" placeholder="Search chapters or sections…" aria-label="Search the book roadmap">
+    <input id="sectionSearch" type="search" placeholder="Search topics or lessons…" aria-label="Search topics and lessons">
     <select id="statusFilter" aria-label="Filter sections by learning status">
       <option value="all">All section statuses</option>
       <option value="not-started">Not started</option>
@@ -193,11 +194,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
       <option value="mastered">Mastered</option>
     </select>
   </div>
-  <div class="roadmap-view-switch" role="group" aria-label="Roadmap view">
-    <button type="button" id="bookViewButton" aria-pressed="true">Book view</button>
-    <button type="button" id="topicViewButton" aria-pressed="false">Topic view</button>
-  </div>
-  <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain" hidden>
+    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
     <option value="all">All domains</option>
   </select>
   <div id="chapterList" class="chapter-list"></div>
@@ -206,8 +203,9 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 </section>
 
 <footer>
-  <span>GRAND LINE DSA · BOOK-FIRST LEARNING</span>
+  <span>GRAND LINE DSA · INDEPENDENT DSA LEARNING</span>
   <span>Progress is saved in this browser.</span>
+  <details class="content-credits"><summary>Content credits</summary><p>Some lesson explanations and practice material are adapted from <em>Data Structures and Algorithms Made Easy</em>, 5th edition, by Narasimha Karumanchi. Java examples, learning workflows, visualizers, and workspace tools are maintained for Grand Line DSA.</p></details>
 </footer>
 </div>
     </section>
@@ -276,7 +274,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 "use strict";
 const STORAGE_KEY = "grandLineDSA.bookProgress.v1";
 const LEGACY_KEY = "grandLineDSA";
-const curriculum = window.GRAND_LINE_BOOK_CURRICULUM || [];
+const curriculum = window.GRAND_LINE_CURRICULUM || window.GRAND_LINE_BOOK_CURRICULUM || [];
 const sectionMap = new Map();
 curriculum.forEach(function(chapter){
   chapter.sections.forEach(function(section){
@@ -395,9 +393,8 @@ function countStatus(status){
   return total;
 }
 function updateSummary(){
-  const total = curriculum.reduce(function(sum,ch){ return sum + ch.sections.length; },0);
-  document.getElementById("statChapters").textContent = curriculum.length;
-  document.getElementById("statSections").textContent = total;
+  document.getElementById("statChapters").textContent = (window.GRAND_LINE_DOMAINS || []).length;
+  document.getElementById("statSections").textContent = (window.GRAND_LINE_TOPICS || []).length;
   document.getElementById("statStudied").textContent = countStatus("studied");
   document.getElementById("statMastered").textContent = countStatus("mastered");
 }
@@ -421,7 +418,7 @@ function renderLesson(){
   const item = sectionMap.get(progress.current) || sectionMap.get("1.1");
   if(!item) return;
   document.getElementById("lessonTitle").textContent = item.section[0] + " · " + item.section[1];
-  document.getElementById("lessonChapter").textContent = "Chapter " + item.chapter.number + " · " + item.chapter.title;
+  document.getElementById("lessonChapter").textContent = "Module " + item.chapter.number + " · " + item.chapter.title;
   document.getElementById("currentStatus").value = getStatus(item.section[0]);
   const body = document.getElementById("lessonBody");
   const code = document.getElementById("lessonCode");
@@ -434,13 +431,13 @@ function renderLesson(){
     if(codeExample){code.textContent = codeExample;code.hidden = false;}
     if(lesson.trace){trace.innerHTML = lesson.trace;trace.hidden = false;}
   } else {
-    body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This section remains in the roadmap so no part of the book is skipped. Its explanation, source examples adapted to Java, dry run, complexity analysis and practice exercises will be added before it is treated as a completed lesson.</div>';
+    body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This lesson is part of the learning path. Its explanation, Java examples, dry run, complexity analysis and practice exercises can be expanded as the curriculum grows.</div>';
   }
-  document.getElementById("lessonSource").textContent = "Source section: " + item.chapter.title + " · " + item.section[0] + " " + item.section[1];
+  document.getElementById("lessonSource").textContent = "Module " + item.chapter.number + " · " + item.chapter.title;
   const next = nextSectionId(item.section[0]);
   const nextButton = document.getElementById("nextSection");
   nextButton.disabled = !next;
-  nextButton.textContent = next ? "Open next book section →" : "End of book";
+  nextButton.textContent = next ? "Open next book section →" : "End of learning path";
   nextButton.onclick = function(){ if(next) selectSection(next,true); };
 }
 function nextSectionId(id){
@@ -453,7 +450,7 @@ function nextSectionId(id){
   }
   return null;
 }
-var roadmapView = "book";
+var roadmapView = "topics";
 function setupTopicDomainFilter(){
   const select = document.getElementById("topicDomainFilter");
   if(select.options.length > 1) return;
@@ -519,7 +516,7 @@ function renderTopicRoadmap(root,search,filter){
         id.textContent = concept.sectionId;
         const name = document.createElement("span");
         name.className = "section-name";
-        name.textContent = item.section[1] + " · Ch " + item.chapter.number;
+        name.textContent = item.section[1] + " · Module " + item.chapter.number;
         open.append(id,name);
         open.onclick = function(){selectSection(concept.sectionId,true);};
         const status = document.createElement("select");
@@ -551,94 +548,10 @@ function renderRoadmap(){
   const root = document.getElementById("chapterList");
   const search = document.getElementById("sectionSearch").value.trim().toLowerCase();
   const filter = document.getElementById("statusFilter").value;
-  const openBefore = new Set(Array.from(root.querySelectorAll("details[open]")).map(function(node){return node.dataset.chapter;}));
-  root.innerHTML = "";
   const domainSelect = document.getElementById("topicDomainFilter");
-  domainSelect.hidden = roadmapView !== "topics";
-  document.getElementById("bookViewButton").setAttribute("aria-pressed",String(roadmapView === "book"));
-  document.getElementById("topicViewButton").setAttribute("aria-pressed",String(roadmapView === "topics"));
-  if(roadmapView === "topics"){
-    renderTopicRoadmap(root,search,filter);
-    updateSummary();
-    return;
-  }
-  if(openBefore.size === 0){
-    const currentItem = sectionMap.get(progress.current);
-    if(currentItem) openBefore.add(String(currentItem.chapter.number));
-  }
-  let chaptersShown = 0;
-  curriculum.forEach(function(chapter){
-    const visibleSections = chapter.sections.filter(function(section){
-      const id = section[0];
-      const chapterTitleMatch = chapter.title.toLowerCase() === search;
-      const matchText = !search || chapterTitleMatch || (id + " " + section[1]).toLowerCase().includes(search);
-      const matchStatus = filter === "all" || getStatus(id) === filter;
-      return matchText && matchStatus;
-    });
-    if(visibleSections.length === 0) return;
-    chaptersShown++;
-    const done = chapter.sections.filter(function(section){return getStatus(section[0]) === "mastered";}).length;
-    const details = document.createElement("details");
-    details.className = "chapter";
-    details.dataset.chapter = String(chapter.number);
-    details.open = openBefore.has(String(chapter.number)) || Boolean(search);
-    const summary = document.createElement("summary");
-    const number = document.createElement("span");
-    number.className = "chapter-number";
-    number.textContent = "CH " + String(chapter.number).padStart(2,"0");
-    const title = document.createElement("span");
-    title.className = "chapter-title";
-    title.textContent = chapter.title;
-    const meta = document.createElement("span");
-    meta.className = "chapter-meta";
-    meta.textContent = done + " / " + chapter.sections.length + " mastered · " + visibleSections.length + " shown";
-    summary.append(number,title,meta);
-    const bar = document.createElement("div");
-    bar.className = "chapter-bar";
-    const fill = document.createElement("i");
-    fill.style.width = (done / chapter.sections.length * 100) + "%";
-    bar.append(fill);
-    const list = document.createElement("div");
-    list.className = "section-list";
-    visibleSections.forEach(function(section){
-      const id = section[0];
-      const row = document.createElement("div");
-      row.className = "section-row";
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "section-open";
-      open.setAttribute("aria-current",String(progress.current === id));
-      const sectionId = document.createElement("span");
-      sectionId.className = "section-id";
-      sectionId.textContent = id;
-      const sectionName = document.createElement("span");
-      sectionName.className = "section-name";
-      sectionName.textContent = section[1];
-      open.append(sectionId,sectionName);
-      open.onclick = function(){selectSection(id,true);};
-      const status = document.createElement("select");
-      status.className = "section-select";
-      status.setAttribute("aria-label","Learning status for " + id + " " + section[1]);
-      Object.keys(STATUS_LABELS).forEach(function(value){
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = STATUS_LABELS[value];
-        status.append(option);
-      });
-      status.value = getStatus(id);
-      status.onchange = function(){setStatus(id,status.value);};
-      row.append(open,status);
-      list.append(row);
-    });
-    details.append(summary,bar,list);
-    root.append(details);
-  });
-  if(chaptersShown === 0){
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = "No sections match the current search and status filter.";
-    root.append(empty);
-  }
+  domainSelect.hidden = false;
+  root.innerHTML = "";
+  renderTopicRoadmap(root,search,filter);
   updateSummary();
 }
 
@@ -647,11 +560,9 @@ document.getElementById("currentStatus").addEventListener("change",function(even
 });
 document.getElementById("sectionSearch").addEventListener("input",renderRoadmap);
 document.getElementById("topicDomainFilter").addEventListener("change",renderRoadmap);
-document.getElementById("bookViewButton").addEventListener("click",function(){roadmapView="book";renderRoadmap();});
-document.getElementById("topicViewButton").addEventListener("click",function(){roadmapView="topics";renderRoadmap();});
 document.getElementById("statusFilter").addEventListener("change",renderRoadmap);
 document.getElementById("resetProgress").addEventListener("click",function(){
-  if(!window.confirm("Reset all book section statuses on this browser? This cannot be undone.")) return;
+  if(!window.confirm("Reset all lesson statuses in this browser? This cannot be undone.")) return;
   progress.statuses = {};
   saveProgress();
   updateSummary();
@@ -662,13 +573,14 @@ if(!sectionMap.has(progress.current)) progress.current = "1.1";
 renderLesson();
 renderRoadmap();
 updateSummary();
-window.GrandLineBook = {
+window.GrandLineLearning = {
   getCurrentSection:function(){return progress.current;},
   getStatus:getStatus,
   setStatus:setStatus,
   selectSection:selectSection,
   getCurriculum:function(){return curriculum.map(function(chapter){return {number:chapter.number,title:chapter.title,sections:chapter.sections.map(function(section){return section.slice();})};});}
 };
+window.GrandLineBook = window.GrandLineLearning; // Compatibility alias for existing integrations.
 })();
 </script>
 <script src="./challenge-engine.js"></script>
