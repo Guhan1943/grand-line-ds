@@ -59,8 +59,24 @@ async function storeAvatar(blob){
   if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=URL.createObjectURL(blob);avatarUrl=avatarObjectUrl;
 }
 async function removeAvatar(){
-  try{const db=await openAvatarDb();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").delete("avatar");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){}
-  if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=null;avatarUrl=null;
+  let db=null,removed=false;
+  try{
+    db=await openAvatarDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("assets","readwrite");
+      tx.objectStore("assets").delete("avatar");
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error||new Error("Avatar deletion was aborted."));
+    });
+    removed=true;
+  }catch(error){removed=false;}
+  finally{
+    if(db)db.close();
+    if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);
+    avatarObjectUrl=null;avatarUrl=null;
+  }
+  return removed;
 }
 function emitNotice(input){
   const prefs=settings.snapshot().notifications||{};
@@ -395,6 +411,7 @@ async function deleteLocalProfile(){
   const confirmed=await window.GrandLineWorkspace.confirm("Delete the local profile, learning progress, and active/saved experiments? A new Learner profile will be created on reload. Custom templates, notification history, and workspace preferences will be retained. This cannot be undone.","Delete local profile and learning data");
   if(!confirmed)return;
   if(!flushExperimentBeforeTransition())return;
+  const hadCustomAvatar=profile.avatarType==="custom";
   const nextProfile=Services.normalizeProfile({});
   const result=writeRecords({
     "grandLineDSA.profile.v1":JSON.stringify(nextProfile),
@@ -404,8 +421,8 @@ async function deleteLocalProfile(){
     "grandLineDSA.experiments.v1":JSON.stringify(window.GrandLineExperimentStore.emptyState())
   });
   if(!result.ok){toast(result.error);return;}
-  await removeAvatar();
-  toast("Local profile, progress, and experiments deleted. Templates and preferences were retained.");
+  const avatarRemoved=await removeAvatar();
+  toast(hadCustomAvatar&&!avatarRemoved?"Profile, progress, and experiments were reset, but the custom avatar image could not be deleted from IndexedDB. Templates and preferences were retained.":"Local profile, progress, and experiments deleted. Templates and preferences were retained.");
   setTimeout(()=>window.location.reload(),350);
 }
 function openProfileEditor(){
