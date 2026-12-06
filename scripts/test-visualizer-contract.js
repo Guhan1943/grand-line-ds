@@ -36,6 +36,9 @@ assert.ok(engine.includes("javaLine: JavaReference ? JavaReference.getLine(opera
 assert.ok(ui.includes("renderJava(step)") && ui.includes("Current Java line:"), "Java source highlighting must follow the selected trace step.");
 assert.ok(!engine.includes(".sort("), "The execution engine must never sort input implicitly.");
 assert.ok(css.includes("@media(max-width:600px)"), "Visualizer must define a narrow-screen layout.");
+assert.ok(css.includes("#dsaVisualizer [hidden]{display:none!important}"), "Hidden visualizer controls must remain hidden even when component classes set display:grid or display:flex.");
+assert.ok(ui.includes('id="vizArgumentField"') && ui.includes('id="vizValueField" hidden'), "Operation-specific inputs must expose their initial visibility state.");
+assert.ok(ui.includes('$("vizArgumentField").hidden=operation==="traverse"') && ui.includes('$("vizValueField").hidden=!hasValue'), "Operation changes must control index and new-value input visibility.");
 assert.ok(css.includes(".viz-operation-card:focus-visible"), "Operation cards need visible keyboard focus.");
 assert.ok(css.includes("var(--workspace-surface-raised)"), "Visualizer surfaces must follow shared theme tokens.");
 assert.ok(css.includes('body[data-theme="light"] .visualizer-error'), "Validation errors need readable light-theme contrast.");
