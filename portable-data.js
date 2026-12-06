@@ -71,7 +71,8 @@
   function validateBookProgress(raw, progress) {
     if (!object(raw) || typeof raw.current !== "string" || !object(raw.statuses)) return { ok: false, error: "Book progress is malformed." };
     for (const status of Object.values(raw.statuses)) if (!SECTION_STATUSES.includes(status)) return { ok: false, error: "Book progress contains an invalid status." };
-    if (JSON.stringify(raw.statuses) !== JSON.stringify(progress.sections)) return { ok: false, error: "Book progress does not match the canonical learning-progress lesson statuses." };
+    const statusKeys = Object.keys(raw.statuses), progressKeys = Object.keys(progress.sections);
+    if (statusKeys.length !== progressKeys.length || statusKeys.some(key => raw.statuses[key] !== progress.sections[key])) return { ok: false, error: "Book progress does not match the canonical learning-progress lesson statuses." };
     return { ok: true, value: { current: raw.current, statuses: clone(raw.statuses) } };
   }
   function validateBackup(raw) {
@@ -163,7 +164,8 @@
     }
     const result = clone(local.state), usedIds = new Set([result.active].concat(result.saved).filter(Boolean).map(item => item.id));
     const additions = [];
-    const sources = incoming.state.saved.concat(incoming.state.active ? [incoming.state.active] : []);
+    if (!result.active && incoming.state.active) { result.active = clone(incoming.state.active); result.active.status = "paused"; }
+    const sources = incoming.state.saved.concat(incoming.state.active && local.state.active ? [incoming.state.active] : []);
     sources.forEach((source, index) => {
       const item = clone(source);
       if (usedIds.has(item.id)) item.id = "import-" + Number(now || Date.now()).toString(36) + "-" + (index + 1);
@@ -176,11 +178,11 @@
     result.saved = result.saved.concat(additions);
     return result;
   }
-  function mergeTemplates(localRaw, incomingRaw, mode, now) {
+  function mergeTemplates(localRaw, incomingRaw, mode, now, builtInNames) {
     const local = ExperimentStore.normalizeTemplateCollection(localRaw), incoming = ExperimentStore.normalizeTemplateCollection(incomingRaw);
     if (!local.ok || !incoming.ok) throw new Error("Template data is invalid and cannot be merged.");
     if (mode === "replace") return { schemaVersion: 1, templates: clone(incoming.templates) };
-    const merged = ExperimentStore.mergeTemplates(local.templates, incoming.templates, [], now);
+    const merged = ExperimentStore.mergeTemplates(local.templates, incoming.templates, builtInNames || [], now);
     return { schemaVersion: 1, templates: merged };
   }
   function planImport(local, incomingRaw, mode, now) {
@@ -197,9 +199,10 @@
         accessibility: clone(incoming.settings.accessibility), notifications: clone(incoming.settings.notifications)
       });
       const experiments = mergeExperiments(localExperiments.state, incoming.experiments, selectedMode, now);
-      const templates = mergeTemplates(localTemplates, incoming.templates, selectedMode, now);
+      const templates = mergeTemplates(localTemplates, incoming.templates, selectedMode, now, local.builtInTemplateNames || []);
       const profile = selectedMode === "replace" ? clone(incoming.profile) : clone(localProfile.value);
-      return { ok: true, mode: selectedMode, data: {
+      const preferencesChanged = JSON.stringify(localSettings.value) !== JSON.stringify(incoming.settings);
+      return { ok: true, mode: selectedMode, preferencesChanged: preferencesChanged, data: {
         profile: profile, settings: settings, learningProgress: progress,
         bookProgress: { current: progress.current, statuses: clone(progress.sections) },
         experiments: experiments, templates: templates
