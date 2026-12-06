@@ -107,7 +107,7 @@
       record.hintsUsed += entry.hintsUsed;
       if (entry.correct) {
         record.correctCount = (record.correctCount || 0) + 1;
-        if (entry.hintsUsed === 0) record.status = "mastered";
+        if (entry.hintsUsed < 3) record.status = "mastered";
         else if (record.status !== "mastered") record.status = "completed";
       } else if (record.status === "not-started") record.status = "in-progress";
       record.lastAttemptAt = entry.at;
