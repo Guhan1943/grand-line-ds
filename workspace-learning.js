@@ -321,7 +321,7 @@
       syncSectionStatuses(item, result, hintsShown);
       feedback = result;
       renderChallengeDetail(); renderChallengeList(); renderRecommendation(); renderProgress();
-      if (!Progress.isHealthy() && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result.");
+      if (!Progress.isHealthy()) { document.dispatchEvent(new CustomEvent("grand-line:storage-error", { detail: { title: "Learning progress save failed", message: "Learning progress could not be saved. Existing data was preserved." } })); if (window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result."); }
       else if (result.correct && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Challenge progress saved.");
       return;
     }
@@ -349,6 +349,7 @@
         const operation = operationTitle && labels[operationTitle.textContent];
         if (operation) {
           const firstCompletion = Progress.recordOperationExplored(operation);
+          if (firstCompletion && Progress.stats().operationsExplored === 7) document.dispatchEvent(new CustomEvent("grand-line:progress-milestone", { detail: { title: "Array exploration complete", message: "All seven Array operations have been explored." } }));
           const sectionId = ({ traverse: "3.4", access: "3.4", update: "3.4", insert: "3.4", delete: "3.4", linearSearch: "11.4", binarySearch: "11.6" })[operation];
           if (firstCompletion && sectionId && Progress.getSectionStatus(sectionId) !== "mastered" && Progress.getSectionStatus(sectionId) !== "studied") {
             Progress.setSectionStatus(sectionId, "studied");
