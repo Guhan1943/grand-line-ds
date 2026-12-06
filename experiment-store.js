@@ -82,7 +82,7 @@
     if (raw.schemaVersion !== VERSION && raw.schemaVersion !== 0) {
       return { ok: false, error: "This experiment data version is not supported. Existing data was left unchanged." };
     }
-    if (raw.active != null && !normalizeExperiment(raw.active)) {
+    if (raw.active != null && (!normalizeExperiment(raw.active) || raw.active.status === "archived")) {
       return { ok: false, error: "The active experiment is invalid. Existing data was left unchanged." };
     }
     if (!Array.isArray(raw.saved) || raw.saved.length > MAX_SAVED_EXPERIMENTS) {
@@ -90,7 +90,7 @@
     }
     const active = raw.active == null ? null : normalizeExperiment(raw.active);
     const saved = raw.saved.map(normalizeExperiment);
-    if (saved.some(item => !item)) {
+    if (saved.some(item => !item || item.status === "active")) {
       return { ok: false, error: "Some saved experiment records are invalid. Existing data was left unchanged." };
     }
     const ids = new Set();
