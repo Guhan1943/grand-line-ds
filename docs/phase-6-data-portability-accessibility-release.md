@@ -2,8 +2,8 @@
 
 **Branch:** `feature/phase-6-data-portability-accessibility-release`  
 **Base:** Phase 5 merge commit `14d286bca4b198e979d07fb42c80d977bd05e610`  
-**Status:** Implementation prepared; GitHub Actions run #336 passed on branch head `57b5f15d286a27608b09694c3c0db5bf61060c98`. Real-browser, assistive-technology, device, and 60 FPS acceptance measurements have not been performed.  
-**Production deployment:** Not performed or authorized.
+**Status:** Merged in PR #9. GitHub Actions run #338 passed on PR head `a0a19a304f6e349508e3e4521c5fe73a1d93c6fd`. Real-browser, assistive-technology, device, and 60 FPS acceptance measurements have not been performed.  
+**Production deployment:** The project owner reports deployment to production; this was not independently verified here.
 
 ## Scope and implementation
 
@@ -111,7 +111,7 @@ GitHub Actions run **#338** (ID `47675683431`) passed on PR head `a0a19a304f6e34
 
 - Existing Phase 0–5 curriculum, workspace, visualizer, experiment, challenge, learning, search, notification, profile, and settings regression suites passed.
 - Phase 6 portable backup validation, legacy import compatibility, merge/replace planning, reset preview, duplicate-name handling, quota protection, and avatar fallback tests passed.
-- Phase 6 trace-integrity and accessibility contract tests passed: **70 traces, 1,650 reconstructed steps**.
+- Phase 6 trace-integrity and accessibility contract tests passed: **70 traces, 1,650 reconstructed steps** in 13.2 ms on the GitHub Actions Node runner. This is a trace/history integrity measurement, not a browser animation benchmark.
 - JavaScript syntax checks passed for the workspace and portability modules.
 - Java lesson/problem-set compilation passed: **54/54** snippets compiled.
 
