@@ -325,9 +325,7 @@
       const item = normalizeTemplate(Object.assign({}, source, {
         id: makeId("template-import", time + index),
         name: uniqueName(source.name, names),
-        category: "custom",
-        createdAt: time,
-        updatedAt: time
+        category: "custom"
       }));
       if (!item) throw new Error("Template import validation failed. No changes were applied.");
       names.push(item.name);
