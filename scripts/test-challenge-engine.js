@@ -22,6 +22,11 @@ for (const difficulty of engine.difficulties) {
 }
 assert.ok(engine.list({ sectionId: "11.6" }).every(item => item.operation === "binarySearch"));
 assert.ok(engine.list({ sectionId: "11.4" }).every(item => item.operation === "linearSearch"));
+const expectedComplexity = { traverse: "O(n)", access: "O(1)", update: "O(1)", insert: "O(n)", delete: "O(n)", linearSearch: "O(n)", binarySearch: "O(log n)" };
+for (const [operation, complexity] of Object.entries(expectedComplexity)) {
+  const interview = engine.list({ operation, difficulty: "interview" })[0];
+  assert.equal(interview.expectedAnswer, complexity, "Interview challenge should test worst-case complexity for " + operation);
+}
 for (const item of engine.list({ operation: "binarySearch" })) {
   const values = item.inputs.values.split(",").map(Number);
   assert.ok(values.every((value, index) => index === 0 || values[index - 1] <= value), "binary search examples must be sorted");
