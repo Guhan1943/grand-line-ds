@@ -2,7 +2,7 @@
 
 **Branch:** \`feature/phase-4-challenges-learning-progress\`  
 **Base:** \`main\` at Phase 3 merge commit \`495a4534393dfd2e39bf53e53488069c3f908d7e\`  
-**Status:** Implementation in progress; automated CI and browser/device acceptance checks are pending.  
+**Status:** Implementation prepared; GitHub Actions CI passed on the completed branch head. Real-browser/device and accessibility acceptance checks remain outstanding.  
 **Production deployment:** Not performed or authorized.
 
 ## Scope
@@ -54,15 +54,26 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 
 ## Automated verification
 
-Pending final CI run on the completed branch head. The Phase 4 suite is intended to verify:
+GitHub Actions run **#205** (ID `47598198473`) passed on branch head `f3696ab5876702b1b81782d536661948ea5b55f2`.
+
+All workflow steps passed:
+- Curriculum and lesson validation.
+- Phase 1 workspace validation.
+- Phase 2 execution engine/history and visualizer contract tests.
+- Phase 3 experiment lifecycle, quota, migration, template, and integration tests.
+- Phase 4 challenge generation, learning progress, and integration tests.
+- JavaScript syntax checks for visualizer, experiment, challenge, and progress modules.
+- Java lesson/problem-set compilation: **54/54** snippets compiled.
+
+The Phase 4 tests verify:
 - 21 deterministic challenge records and all three difficulty levels.
-- Operation/section filters and ascending binary-search examples.
-- Correct/incorrect answer evaluation and all three hints.
-- Migration from current and legacy book progress.
-- Hinted completion versus independent mastery.
-- Unlimited attempt retention and no mastery downgrade.
-- Idempotent operation exploration.
-- Page/script integration and lesson context controls.
+- Operation/section filters, interview complexity prompts, and ascending binary-search examples.
+- Correct/incorrect answer evaluation and all three progressive hints.
+- Migration from current and legacy book progress, including preservation of corrupt/unsupported canonical records.
+- Completed versus Mastered boundary: using all three hints cannot grant Mastered; fewer than three hints can.
+- Unlimited attempt retention, no mastery downgrade, and weak-area recommendation behavior.
+- Idempotent operation exploration and lesson/dashboard status synchronization.
+- Page/script integration, progress filters, lesson context, and failed-save navigation guard.
 
 ## Manual verification required
 
