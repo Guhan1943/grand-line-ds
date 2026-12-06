@@ -48,6 +48,12 @@
         if (rawCanonical !== null) {
           const canonical = parse(rawCanonical);
           if (!canonical || typeof canonical !== "object" || canonical.schemaVersion !== 1) {
+            const fallbackBook = parse(io.getItem(BOOK_KEY));
+            if (fallbackBook && fallbackBook.statuses && typeof fallbackBook.statuses === "object") {
+              state = empty();
+              state.current = fallbackBook.current || "1.1";
+              state.sections = Object.assign({}, fallbackBook.statuses);
+            }
             healthy = false; blockedByInvalidData = true; return snapshot();
           }
           state = normalize(canonical);
