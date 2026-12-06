@@ -41,18 +41,32 @@
     };
     let state = empty();
     let healthy = true;
+    let blockedByInvalidData = false;
     function load() {
       try {
-        const canonical = parse(io.getItem(KEY));
-        if (canonical) state = normalize(canonical);
-        else {
-          const book = parse(io.getItem(BOOK_KEY));
-          if (book && book.statuses) {
+        const rawCanonical = io.getItem(KEY);
+        if (rawCanonical !== null) {
+          const canonical = parse(rawCanonical);
+          if (!canonical || typeof canonical !== "object" || canonical.schemaVersion !== 1) {
+            healthy = false; blockedByInvalidData = true; return snapshot();
+          }
+          state = normalize(canonical);
+        } else {
+          const rawBook = io.getItem(BOOK_KEY);
+          if (rawBook !== null) {
+            const book = parse(rawBook);
+            if (!book || typeof book !== "object" || !book.statuses || typeof book.statuses !== "object") {
+              healthy = false; blockedByInvalidData = true; return snapshot();
+            }
             state = empty();
             state.current = book.current || "1.1";
             state.sections = Object.assign({}, book.statuses);
           } else {
-            const legacy = parse(io.getItem(LEGACY_KEY)) || {};
+            const rawLegacy = io.getItem(LEGACY_KEY);
+            const legacy = parse(rawLegacy) || {};
+            if (rawLegacy !== null && !parse(rawLegacy)) {
+              healthy = false; blockedByInvalidData = true; return snapshot();
+            }
             const oldBook = legacy.bookProgress || {};
             state.current = oldBook.current || "1.1";
             Object.keys(oldBook.studied || {}).forEach(id => { if (oldBook.studied[id]) state.sections[id] = "studied"; });
@@ -63,6 +77,7 @@
       return snapshot();
     }
     function save() {
+      if (blockedByInvalidData) { healthy = false; return false; }
       state.updatedAt = Date.now();
       try {
         io.setItem(KEY, JSON.stringify(state));
