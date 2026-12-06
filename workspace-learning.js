@@ -205,11 +205,11 @@
       banner.className = "lesson-context-banner";
       root.insertBefore(banner, root.firstChild);
     }
-    banner.innerHTML = '<div><div class="eyebrow">Lesson context</div><strong>' + escapeHtml(lessonContext.label) +
+    banner.innerHTML = '<div><div class="eyebrow">' + (lessonContext.lessonId ? "Lesson context" : "Challenge context") + '</div><strong>' + escapeHtml(lessonContext.label) +
       '</strong><p>The ' + (lessonContext.lessonId ? "lesson" : "challenge") + ' example is loaded into a separate experiment. Your previous experiment remains saved.</p></div>' +
       '<div class="lesson-context-actions"><button class="subtle-button" data-reset-lesson-example type="button">Reset to source example</button>' +
       '<button class="subtle-button" data-start-fresh type="button">Start fresh</button>' +
-      '<button class="workspace-action workspace-action-primary" data-return-lesson type="button">Return to lesson</button></div>';
+      '<button class="workspace-action workspace-action-primary" data-return-lesson type="button">Return to ' + (lessonContext.sourcePage === "challenges" ? "challenges" : "lesson") + '</button></div>';
   }
   function returnToLesson() {
     withExperimentSaveGuard(function () {
