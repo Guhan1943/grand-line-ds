@@ -49,7 +49,7 @@
     return { ok: true, value: clone(raw) };
   }
   function validateProgress(raw) {
-    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.current !== "string" || !/^\\d+(\\.\\d+)+$/.test(raw.current) ||
+    if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.current !== "string" || !/^\d+(\.\d+)+$/.test(raw.current) ||
         !object(raw.sections) || !object(raw.challenges) || !object(raw.operations) ||
         !Array.isArray(raw.recentActivity) || raw.recentActivity.length > 30 ||
         (raw.updatedAt != null && !finite(raw.updatedAt))) return { ok: false, error: "Learning progress is malformed or unsupported." };
