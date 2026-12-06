@@ -14,7 +14,7 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 - Added a deterministic challenge catalog for seven Array operations: traversal, access, update, insertion, deletion, linear search, and binary search.
 - Provides Beginner, Intermediate, and Interview difficulty for each operation (21 deterministic challenge records).
 - Challenge variations are generated from fixed, reproducible scenario data; binary-search inputs are always ascending.
-- Each challenge has a prompt, answer choices, expected result, operation-specific feedback, misconception guidance, and three progressive hints: Observation, Direction, and Strong clue.
+- Beginner and Intermediate challenges predict operation results; Interview challenges ask for the operation’s worst-case time complexity. Each challenge has answer choices, operation-specific feedback, misconception guidance, and three progressive hints: Observation, Direction, and Strong clue.
 - Hints are optional and revealed one at a time. Incorrect answers are not recorded automatically.
 - Retries are unlimited. A correct attempt with one or more hints earns Completed; an independent correct attempt with no hints earns Mastered. A later incorrect attempt cannot downgrade Mastered.
 - No points, XP, streak rewards, or leaderboards are introduced.
@@ -27,7 +27,7 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 - Tracks challenge attempts, hints used, correctness, completion/mastery status, unique explored Array operations, and recent activity.
 - Operation exploration is idempotent: replaying a completed operation does not increase the explored count.
 - Recommendations follow Array operation curriculum order by default. Topics with at least two attempts and no mastery are prioritized as weak areas, with the reason displayed.
-- Progress view includes overall challenge counts, Array operation exploration, book-section status, difficulty breakdown, recent activity, and difficulty/mastery filters.
+- Progress view includes overall challenge completion, Array operation exploration, book-section status, difficulty breakdown, recent activity, a curriculum/weak-area recommendation with rationale, and difficulty/mastery filters.
 
 ## Lesson integration
 
