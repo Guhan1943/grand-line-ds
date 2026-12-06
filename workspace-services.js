@@ -35,6 +35,9 @@ function createSettingsStore(storage){
       if(!["system","dark","light"].includes(state.appearance.theme))state.appearance.theme="system";
       if(!["automatic","0.5x","1x","2x"].includes(state.playback.speed))state.playback.speed="automatic";
       if(!["standard","detailed"].includes(state.playback.detailMode))state.playback.detailMode="standard";
+      if(!["system","reduce","no-preference"].includes(state.accessibility.reducedMotion))state.accessibility.reducedMotion="system";
+      if(typeof state.accessibility.keyboardShortcuts!=="boolean")state.accessibility.keyboardShortcuts=true;
+      if(!["balanced","all","critical"].includes(state.accessibility.announcements))state.accessibility.announcements="balanced";
       CATEGORIES.forEach(k=>{if(k==="errors"||k==="save-failures")state.notifications[k]=true;else state.notifications[k]=state.notifications[k]!==false;});
       healthy=true;
     }catch(error){healthy=false;}
@@ -43,6 +46,16 @@ function createSettingsStore(storage){
   function save(){if(blocked){healthy=false;return false;}try{io.setItem(SETTINGS_KEY,JSON.stringify(state));healthy=true;return true;}catch(error){healthy=false;return false;}}
   function update(category,key,value){
     if(!["appearance","playback","accessibility","notifications"].includes(category)||!Object.prototype.hasOwnProperty.call(state[category],key))return false;
+    const allowed={
+      "appearance.theme":["system","dark","light"],
+      "playback.speed":["automatic","0.5x","1x","2x"],
+      "playback.detailMode":["standard","detailed"],
+      "accessibility.reducedMotion":["system","reduce","no-preference"],
+      "accessibility.announcements":["balanced","all","critical"]
+    };
+    const path=category+"."+key;
+    if(allowed[path]&&!allowed[path].includes(value))return false;
+    if((category==="notifications"||category==="accessibility"&&key==="keyboardShortcuts")&&typeof value!=="boolean")return false;
     if(category==="notifications"&&(key==="errors"||key==="save-failures"))value=true;
     state[category][key]=value;return save();
   }
