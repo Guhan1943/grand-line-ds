@@ -17,7 +17,7 @@
     return prefix + "-" + Number(now || Date.now()).toString(36) + "-" + sequence.toString(36);
   }
   function emptyState() {
-    return { schemaVersion: VERSION, active: null, saved: [], templates: [] };
+    return { schemaVersion: VERSION, active: null, saved: [] };
   }
   function validInputs(inputs) {
     return Boolean(inputs && typeof inputs === "object" &&
@@ -87,14 +87,10 @@
     if (!Array.isArray(raw.saved) || raw.saved.length > MAX_SAVED_EXPERIMENTS) {
       return { ok: false, error: "The saved experiment list is invalid or exceeds the 20-item limit." };
     }
-    if (!Array.isArray(raw.templates)) {
-      return { ok: false, error: "The template collection is invalid. Existing data was left unchanged." };
-    }
     const active = raw.active == null ? null : normalizeExperiment(raw.active);
     const saved = raw.saved.map(normalizeExperiment);
-    const templates = raw.templates.map(normalizeTemplate);
-    if (saved.some(item => !item) || templates.some(item => !item)) {
-      return { ok: false, error: "Some saved records are invalid. Existing data was left unchanged." };
+    if (saved.some(item => !item)) {
+      return { ok: false, error: "Some saved experiment records are invalid. Existing data was left unchanged." };
     }
     const ids = new Set();
     [active].concat(saved).filter(Boolean).forEach(item => {
@@ -106,7 +102,22 @@
       if (templateIds.has(item.id)) throw new Error("Duplicate template IDs are not allowed.");
       templateIds.add(item.id);
     });
-    return { ok: true, state: { schemaVersion: VERSION, active: active, saved: saved, templates: templates }, migrated: false };
+    return { ok: true, state: { schemaVersion: VERSION, active: active, saved: saved }, migrated: false };
+  }
+  function normalizeTemplateCollection(raw) {
+    if (raw == null) return { ok: true, templates: [] };
+    if (!raw || typeof raw !== "object" || raw.schemaVersion !== VERSION || !Array.isArray(raw.templates)) {
+      return { ok: false, error: "The template library version or structure is not supported. Existing templates were left unchanged." };
+    }
+    if (raw.templates.length > 500) return { ok: false, error: "The template library exceeds the supported size." };
+    const templates = raw.templates.map(normalizeTemplate);
+    if (templates.some(item => !item)) return { ok: false, error: "Some custom templates are invalid. Existing templates were left unchanged." };
+    const ids = new Set();
+    for (const item of templates) {
+      if (ids.has(item.id)) return { ok: false, error: "Duplicate template IDs were found. Existing templates were left unchanged." };
+      ids.add(item.id);
+    }
+    return { ok: true, templates: templates };
   }
   function createExperiment(config, now) {
     const time = Number.isFinite(now) ? now : Date.now();
@@ -305,6 +316,7 @@
     OPERATIONS: OPERATIONS.slice(),
     emptyState: emptyState,
     normalizeState: normalizeState,
+    normalizeTemplateCollection: normalizeTemplateCollection,
     normalizeExperiment: normalizeExperiment,
     normalizeTemplate: normalizeTemplate,
     createExperiment: createExperiment,
