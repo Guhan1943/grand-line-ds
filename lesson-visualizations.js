@@ -89,8 +89,8 @@
 
   function visualMarkup(config, step) {
     if (config.type === "recursion") {
-      return '<div class="lesson-stack" aria-label="Call stack, bottom to top">' +
-        (step.stack.length ? step.stack.map((frame, index) => '<div class="lesson-stack-frame"><span>Frame ' + (index + 1) + '</span><strong>' + escapeHtml(frame) + '</strong></div>').join("") : '<p class="lesson-viz-empty">The call stack is empty.</p>') +
+      return '<div class="lesson-stack" aria-label="Call stack, top to bottom">' +
+        (step.stack.length ? step.stack.slice().reverse().map((frame, index) => '<div class="lesson-stack-frame"><span>Frame ' + (index + 1) + '</span><strong>' + escapeHtml(frame) + '</strong></div>').join("") : '<p class="lesson-viz-empty">The call stack is empty.</p>') +
         '</div><p class="lesson-viz-note">Top of stack: ' + (step.stack.length ? escapeHtml(step.stack[step.stack.length - 1]) : "none") + '</p>';
     }
     const cells = config.values.map((value, index) => {
