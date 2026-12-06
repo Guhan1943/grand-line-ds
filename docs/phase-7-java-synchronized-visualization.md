@@ -2,14 +2,14 @@
 
 **Branch:** \`feature/phase-7-java-synchronized-visualization\`  
 **Base:** \`main\` after Phase 6 PR #9 merge, commit \`4de010ba44e0d2f9977dee4ae345720fb7e97678\`  
-**Status:** Implementation in progress; CI and browser verification pending.  
+**Status:** Implementation prepared; GitHub Actions run #365 passed on branch head `f57a228e178c965f9549bd76c23e628c21d69f64`. Manual browser and assistive-technology verification remains pending.  
 **Production deployment:** Not performed or authorized.
 
 ## Scope
 
 Phase 7 adds a collapsible Java reference panel to the existing deterministic Array visualizer. The seven supported operations are covered: traversal, indexed access, update, insertion, deletion, linear search, and binary search.
 
-The deterministic JavaScript execution engine remains the source of truth for results and state transitions. This phase does not run arbitrary learner-supplied Java, introduce a browser JVM, or add a remote code execution service. The Java snippets are reference implementations that are compiled in CI; their source lines are synchronized with the canonical trace through explicit mappings.
+The deterministic JavaScript execution engine remains the source of truth for results and state transitions. This phase does not run arbitrary learner-supplied Java, introduce a browser JVM, or add a remote code execution service. The Java snippets are reference implementations that are compiled in CI; their source lines are synchronized with the canonical trace through explicit mappings. The insertion and deletion references use fully qualified `java.util.Arrays.copyOf` calls so copied snippets do not require an additional import.
 
 ## Implementation
 
@@ -36,6 +36,16 @@ The deterministic JavaScript execution engine remains the source of truth for re
 | Copy action with failure feedback | \`array-visualizer.js\` | Manual clipboard/browser checks pending |
 | No algorithm or trace behavior changes | \`execution-engine.js\` | Existing engine and regression suites |
 | Java references compile | \`scripts/compile-java-examples.js\` | Java compiler step in CI |
+
+## Automated verification
+
+GitHub Actions run **#365** (ID `47679307560`) passed on the current implementation head.
+
+- Curriculum validation, workspace shell, Array execution engine, and visualizer contract tests passed.
+- Java reference mapping checks passed for all seven Array operations; every generated trace step mapped to a valid source line.
+- Experiment lifecycle, challenge/learning progress, Phase 5 workspace services, Phase 6 portable-data, and Phase 6 trace/accessibility regression suites passed.
+- Java lesson, problem-set, and Array reference snippets compiled: **61/61**.
+- Phase 6 trace/history acceptance harness passed: 70 traces and 1,650 reconstructed steps in 12.4 ms on the GitHub Actions Node runner. This is not a browser FPS measurement.
 
 ## Manual verification checklist
 
