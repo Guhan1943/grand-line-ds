@@ -113,7 +113,7 @@ assert.equal(mergePlan.data.settings.appearance.theme, "dark");
 assert.equal(mergePlan.data.templates.templates[0].name, "Array traversal · small (2)");
 assert.equal(mergePlan.data.experiments.active.status, "paused");
 const replacePlan = Portable.planImport(local, incomingBackup, "replace", now + 9);
-assert.equal(replacePlan.ok, true);
+assert.equal(replacePlan.ok, true, replacePlan.error);
 assert.equal(replacePlan.data.profile.displayName, "Roronoa");
 assert.equal(replacePlan.data.settings.appearance.theme, "dark");
 const customProfileBackup = backup({ profile: Object.assign(profile("Custom"), { avatarType: "custom" }) });
