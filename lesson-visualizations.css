@@ -66,3 +66,6 @@
  .lesson-tree-structure{gap:12px}
  .lesson-tree-level{gap:5px}
 }
+
+.lesson-detached-node{display:flex;justify-content:center;gap:10px;max-width:100%;margin:8px auto 0;padding:8px 12px;border:1px dashed var(--workspace-accent);border-radius:8px;color:var(--workspace-text);font-size:10px}
+.lesson-detached-node span{color:var(--workspace-muted)}
