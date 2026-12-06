@@ -76,7 +76,7 @@
     return { ok: true, value: { current: raw.current, statuses: clone(raw.statuses) } };
   }
   function validateBackup(raw) {
-    if (!object(raw) || raw.format !== FORMAT || raw.schemaVersion !== VERSION) return { ok: false, error: "This is not a supported Grand Line DSA backup (schema version 1)." };
+    if (!object(raw) || !([FORMAT, "grand-line-dsa-local-backup"].includes(raw.format)) || raw.schemaVersion !== VERSION) return { ok: false, error: "This is not a supported Grand Line DSA backup (schema version 1)." };
     const allowed = ["format", "schemaVersion", "exportedAt", "profile", "settings", "learningProgress", "bookProgress", "experiments", "templates"];
     if (Object.keys(raw).some(key => !allowed.includes(key))) return { ok: false, error: "The backup contains unsupported top-level fields. No data was imported." };
     if (raw.exportedAt != null && (typeof raw.exportedAt !== "string" || !Number.isFinite(Date.parse(raw.exportedAt)))) return { ok: false, error: "The backup export timestamp is invalid." };
