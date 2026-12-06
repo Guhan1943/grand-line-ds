@@ -115,6 +115,8 @@
     const root = $("#progressDashboard");
     if (!root) return;
     const stats = Progress.stats();
+    const overallPercent = Math.round(stats.challengesCompleted / Engine.list().length * 100);
+    const nextActivity = Progress.recommendation(Engine);
     const state = snapshot();
     const difficulties = Engine.difficulties.map(difficulty => {
       const items = Engine.list({ difficulty: difficulty });
@@ -144,7 +146,8 @@
       '<div class="learning-stat"><strong>' + stats.challengesStarted + '</strong><span>Challenges started</span></div>' +
       '<div class="learning-stat"><strong>' + stats.challengesCompleted + '</strong><span>Challenges completed</span></div>' +
       '<div class="learning-stat"><strong>' + stats.challengesMastered + '</strong><span>Challenges mastered</span></div>' +
-      '<div class="learning-stat"><strong>' + stats.operationsExplored + '/7</strong><span>Array operations explored</span></div></div>' +
+      '<div class="learning-stat"><strong>' + stats.operationsExplored + '/7</strong><span>Array operations explored</span></div>' +
+      '<div class="learning-stat"><strong>' + overallPercent + '%</strong><span>Overall challenge completion</span></div></div>' +
       '<div class="learning-progress-grid"><section class="learning-panel"><h3>Progress by structure</h3><div class="learning-breakdown-row"><strong>Array</strong><span>' +
       stats.operationsExplored + ' of 7 operations explored</span></div><div class="learning-breakdown-row"><span>Book sections studied</span><span>' +
       (sectionCounts.studied || 0) + '</span></div><div class="learning-breakdown-row"><span>Book sections mastered</span><span>' +
@@ -266,6 +269,13 @@
   $("#challengeDifficulty").addEventListener("change", renderChallengeList);
   $("#challengeStatus").addEventListener("change", renderChallengeList);
   progressPage.addEventListener("change", function (event) { if (event.target.id === "progressDifficultyFilter" || event.target.id === "progressMasteryFilter") renderProgress(); });
+  progressPage.addEventListener("click", function (event) {
+    if (!event.target.closest("[data-go-recommendation]")) return;
+    const next = Progress.recommendation(Engine);
+    if (!next) return;
+    if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
+    selectChallenge(next.challenge.id);
+  });
   challengePage.addEventListener("change", function (event) {
     if (event.target.matches('input[name="challengeAnswer"]')) selectedAnswer = event.target.value;
   });
