@@ -114,6 +114,7 @@ assert.equal(parsed.templates.length, 1);
 const merged = Store.mergeTemplates(customTemplates, parsed.templates, ["Binary Search Basics"], 14000);
 assert.equal(merged.length, 2);
 assert.equal(merged[1].name, "Binary Search Basics (2)");
+assert.equal(merged[1].createdAt, template.createdAt, "Import retains original custom template creation metadata.");
 assert.notEqual(merged[1].id, merged[0].id);
 assert.equal(Store.parseTemplateImport("{").ok, false);
 assert.equal(Store.parseTemplateImport(JSON.stringify({ format: "wrong", schemaVersion: 1, templates: [] })).ok, false);
