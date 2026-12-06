@@ -20,7 +20,7 @@ assert.ok(!deletionFlow.includes('grandLineDSA.notifications.v1'),"profile delet
 assert.ok(app.includes('settings.restoreDefaults()')&&app.includes('window.GrandLineWorkspace.setTheme("system")'),"restore defaults is separate from learning-data deletion");
 assert.ok(app.includes('item.critical&&!item.resolved')&&app.includes('notices.resolve'),"unresolved critical notifications require resolution");
 assert.ok(app.includes('getCurrentPage()!=="visualizer"'),"notification toasts are suppressed while the visualizer is active");
-assert.ok(app.includes('Previous results for')&&app.includes('not matches for the current query'),"stale search results are clearly labelled after an index error");
+assert.ok(app.includes('previous results for')&&app.includes('not matches for the current query'),"stale search results are clearly labelled after an index error");
 assert.ok(!/Sign in|Sign out|Connect cloud/i.test(html+app),"local-only release does not expose authentication or cloud controls");
 assert.ok(css.includes(".settings-layout")&&css.includes("@media(max-width:760px)"),"settings has responsive desktop and mobile layouts");
 console.log("Phase 5 workspace integration contract tests passed.");
