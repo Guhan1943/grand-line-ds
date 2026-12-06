@@ -32,7 +32,7 @@
     if (!raw || typeof raw !== "object" || typeof raw.id !== "string" || !raw.id ||
         typeof raw.name !== "string" || !raw.name.trim() ||
         raw.structure !== "Array" || !OPERATIONS.includes(raw.operation) ||
-        !validInputs(raw.inputs) || !STATUSES.includes(raw.status)) return null;
+        !validInputs(raw.inputs) || (raw.builtInputs != null && !validInputs(raw.builtInputs)) || !STATUSES.includes(raw.status)) return null;
     const cursor = Number.isInteger(raw.cursor) && raw.cursor >= 0 ? raw.cursor : 0;
     const speed = SPEEDS.includes(String(raw.speed)) ? String(raw.speed) : "auto";
     const detailMode = raw.detailMode === "detailed" ? "detailed" : "standard";
@@ -43,6 +43,7 @@
       structure: "Array",
       operation: raw.operation,
       inputs: { values: raw.inputs.values, argument: raw.inputs.argument, value: raw.inputs.value },
+      builtInputs: raw.builtInputs ? { values: raw.builtInputs.values, argument: raw.builtInputs.argument, value: raw.builtInputs.value } : null,
       cursor: cursor,
       stepId: typeof raw.stepId === "string" ? raw.stepId.slice(0, 160) : null,
       status: raw.status,
@@ -129,6 +130,7 @@
       structure: "Array",
       operation: operation,
       inputs: inputs,
+      builtInputs: config && config.builtInputs || null,
       cursor: config && Number.isInteger(config.cursor) ? config.cursor : 0,
       stepId: config && config.stepId || null,
       status: "active",
