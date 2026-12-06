@@ -62,12 +62,11 @@ assert.equal(swapped.saved[0].status, "completed");
 
 let quota = Store.emptyState();
 for (let index = 0; index < Store.MAX_SAVED_EXPERIMENTS; index += 1) {
-  quota.saved.push(Store.createExperiment({
+  quota.saved.push(Object.assign(Store.createExperiment({
     id: "saved-" + index,
     operation: "traverse",
-    inputs: { values: "1", argument: "", value: "" },
-    status: index === 0 ? "archived" : "paused"
-  }, 8000 + index));
+    inputs: { values: "1", argument: "", value: "" }
+  }, 8000 + index), { status: index === 0 ? "archived" : "paused", archivedFrom: "paused" }));
 }
 quota.active = Store.createExperiment({
   id: "quota-active",
@@ -84,6 +83,11 @@ assert.equal(quota.active.id, "quota-active", "A quota failure must not discard 
 assert.equal(quota.saved.length, 20, "Archived records count toward the saved limit.");
 
 assert.equal(Store.normalizeState({ schemaVersion: 99, active: null, saved: [] }).ok, false);
+const migrated = Store.normalizeState({ schemaVersion: 0, active: first, saved: [] });
+assert.equal(migrated.ok, true);
+assert.equal(migrated.migrated, true);
+assert.equal(migrated.state.schemaVersion, 1);
+assert.equal(Store.normalizeTemplateCollection({ schemaVersion: 0, templates: [] }).migrated, true);
 assert.equal(Store.normalizeState({ schemaVersion: 1, active: null, saved: "invalid" }).ok, false);
 assert.equal(Store.normalizeState({ schemaVersion: 1, active: null, saved: [null] }).ok, false);
 assert.equal(Store.normalizeTemplateCollection({ schemaVersion: 1, templates: [null] }).ok, false);
