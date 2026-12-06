@@ -213,7 +213,7 @@ $("vizAnother").addEventListener("click",()=>{stop();trace=null;history=null;bui
 function clearExecution(){
 stop(false);trace=null;history=null;builtInputs=null;cursor=0;
 $("vizArray").innerHTML='<p class="viz-empty-state">Build steps to inspect the array.</p>';$("vizArrayLength").textContent="Length: —";
-$("vizExplanation").textContent="Choose an operation and build steps to begin.";$("vizPseudocode").innerHTML="<li>Build a trace to view synchronized pseudocode.</li>";
+$("vizExplanation").textContent="Choose an operation and build steps to begin.";$("vizPseudocode").innerHTML="<li>Build a trace to view synchronized pseudocode.</li>";renderJava(null);
 $("vizInspectorBody").textContent="Variables and counters appear here.";$("vizHistory").innerHTML="";$("vizHistoryCount").textContent="0 steps";
 $("vizCompletion").hidden=true;$("vizStep").textContent="Step 0 of 0";$("vizEvent").textContent="Waiting for trace";
 $("vizProgressFill").style.width="0%";["vizPrev","vizNext","vizPlay","vizReset"].forEach(id=>$(id).disabled=true);
