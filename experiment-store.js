@@ -79,7 +79,7 @@
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
       return { ok: false, error: "Experiment data must be a JSON object." };
     }
-    if (raw.schemaVersion !== VERSION) {
+    if (raw.schemaVersion !== VERSION && raw.schemaVersion !== 0) {
       return { ok: false, error: "This experiment data version is not supported. Existing data was left unchanged." };
     }
     if (raw.active != null && !normalizeExperiment(raw.active)) {
@@ -103,11 +103,11 @@
       if (templateIds.has(item.id)) throw new Error("Duplicate template IDs are not allowed.");
       templateIds.add(item.id);
     });
-    return { ok: true, state: { schemaVersion: VERSION, active: active, saved: saved }, migrated: false };
+    return { ok: true, state: { schemaVersion: VERSION, active: active, saved: saved }, migrated: raw.schemaVersion === 0 };
   }
   function normalizeTemplateCollection(raw) {
     if (raw == null) return { ok: true, templates: [] };
-    if (!raw || typeof raw !== "object" || raw.schemaVersion !== VERSION || !Array.isArray(raw.templates)) {
+    if (!raw || typeof raw !== "object" || (raw.schemaVersion !== VERSION && raw.schemaVersion !== 0) || !Array.isArray(raw.templates)) {
       return { ok: false, error: "The template library version or structure is not supported. Existing templates were left unchanged." };
     }
     if (raw.templates.length > 500) return { ok: false, error: "The template library exceeds the supported size." };
@@ -118,7 +118,7 @@
       if (ids.has(item.id)) return { ok: false, error: "Duplicate template IDs were found. Existing templates were left unchanged." };
       ids.add(item.id);
     }
-    return { ok: true, templates: templates };
+    return { ok: true, templates: templates, migrated: raw.schemaVersion === 0 };
   }
   function createExperiment(config, now) {
     const time = Number.isFinite(now) ? now : Date.now();
