@@ -17,6 +17,8 @@ The curriculum contains 225 lesson sections across 21 chapters. This audit follo
 - Replaced generic graph/search/sorting traces with adjacency representations, BFS/DFS, topological order, Dijkstra, Kruskal MST, individual sorting passes, partitioning, counting/bucket/radix sorting, and external merge runs.
 - Replaced generic selection/hash/string traces with linear/ordered/binary/interpolation search, Quickselect and median-of-medians, hash functions and collision resolution, Bloom filter membership, Rabin–Karp, finite automata, KMP, Boyer–Moore, tries, TSTs, and suffix examples.
 - Added source-example traces for Huffman coding, optimal file merging, greedy coin-change failure, recurrence trees, Master Theorem application, Fibonacci DP, LCS, complexity-class certificates/reductions, and bitwise operations.
+- Replaced the Chapter 1 amortized-analysis trace with the textbook's sort-once / repeated kth-smallest selection example (Section 1.27).
+- Added Java contracts/examples for Symbol Tables and HashTable ADTs, plus representative HashMap/TreeMap use and string-key BST operations.
 
 ## Java implementation coverage
 
@@ -54,9 +56,11 @@ These are not automatically gaps. The section's main purpose is explanatory, mat
 
 ## Validation
 
-- The repository validator checks 213 curriculum sections in the shared lesson file; Chapter 2 is separately rendered and is checked by the app-specific validation path.
-- The validation workflow also compiles lesson and problem-set Java examples.
-- A successful workflow run on this branch is still required after the latest code additions. Do not merge until the latest workflow passes.
+- All 225 lesson sections now have a non-empty, section-specific trace panel; the generic placeholder scan found no remaining trace placeholders.
+- 91 of 225 lessons have Java code panels. The remaining 134 sections are the conceptual, mathematical, comparison, or survey sections described above.
+- The repository validator checks the shared lesson data and the Chapter 2/app integration.
+- GitHub Actions run 441 passed, including lesson validation and Java compilation, on commit 359aa0e.
+- A newer run is in progress for the latest additions. Do not merge until that latest workflow also passes.
 
 ## Remaining review
 
