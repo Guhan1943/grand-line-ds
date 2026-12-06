@@ -328,6 +328,7 @@ async function applyPortableImport(mode){
     "grandLineDSA.settings.v1":JSON.stringify(plan.data.settings),
     "grandLineDSA.learningProgress.v1":JSON.stringify(plan.data.learningProgress),
     "grandLineDSA.bookProgress.v1":JSON.stringify(plan.data.bookProgress),
+    "grandLineDSA":null,
     "grandLineDSA.experiments.v1":JSON.stringify(plan.data.experiments),
     "grandLineDSA.templates.v1":JSON.stringify(plan.data.templates)
   };
