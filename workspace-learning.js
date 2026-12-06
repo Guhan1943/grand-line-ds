@@ -313,7 +313,11 @@
       if (!checked) { window.GrandLineWorkspace.toast("Choose an answer before checking it."); return; }
       selectedAnswer = checked.value;
       const result = Engine.evaluate(selectedId, selectedAnswer);
+      const previousRecord = Progress.snapshot().challenges[selectedId];
       Progress.recordAttempt(item, { correct: result.correct, hintsUsed: hintsShown, answer: selectedAnswer });
+      if (result.correct && (!previousRecord || previousRecord.status !== "mastered")) {
+        document.dispatchEvent(new CustomEvent("grand-line:challenge-completed", { detail: { title: "Challenge " + (hintsShown === 3 ? "completed" : "mastered"), message: item.title + " · " + item.difficulty + " · " + (hintsShown === 3 ? "Completed" : "Mastered") } }));
+      }
       syncSectionStatuses(item, result, hintsShown);
       feedback = result;
       renderChallengeDetail(); renderChallengeList(); renderRecommendation(); renderProgress();
