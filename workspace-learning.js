@@ -206,8 +206,8 @@
       const difficulty = action === "predict" ? "beginner" : "intermediate";
       const item = Engine.list({ sectionId: sectionId, difficulty: difficulty })[0] || Engine.list({ difficulty: difficulty })[0];
       if (!item) return;
-      selectChallenge(item.id);
       if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
+      selectChallenge(item.id);
     }
   }
   function renderStorageNotices() {
