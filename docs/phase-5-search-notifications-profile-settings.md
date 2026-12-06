@@ -36,7 +36,7 @@ Phase 5 implements the global workspace search, notification center, automatical
 - Supports initials, built-in preset avatars, and optional custom PNG/JPEG/WebP image uploads up to 2 MB.
 - Custom image bytes are stored in IndexedDB (`grandLineDSA.profile-assets.v1`), not localStorage. The profile stores only avatar selection metadata. If IndexedDB/image data is unavailable, the initials avatar is used.
 - Profile menu includes local profile details, learning summary statistics, profile editing, Progress and Settings shortcuts, and backup export.
-- Profile deletion offers an optional JSON backup export, then requires a separate explicit confirmation. It removes the local profile, learning/book progress, experiments, and custom avatar asset. Custom templates, notification history, and workspace settings are retained.
+- Profile deletion offers an optional JSON backup export, then requires a separate explicit confirmation. It removes the local profile, learning/book progress, experiments, and custom avatar asset. It clears the in-memory experiment store and reloads the workspace so in-memory progress is not retained. Custom templates, notification history, and workspace settings are retained.
 - No authentication, sign-in/sign-out, or cloud-sync controls are shown.
 
 ## Settings
