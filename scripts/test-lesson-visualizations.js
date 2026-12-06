@@ -88,6 +88,6 @@ assert.ok(feedback.textContent.startsWith("Correct."), "prediction check must pr
 assert.ok(css.includes(".lesson-detached-node"), "detached insertion node needs styling");
 assert.ok(css.includes("@media(max-width:600px)"), "visualizations must define mobile layout");
 assert.ok(index.includes("lesson-visualizations.js?v=20261207-2"), "visualization script must use cache-busted URL");
-assert.ok(index.includes("lesson-visualizations.css?v=20261207-1"), "visualization stylesheet must use cache-busted URL");
+assert.ok(index.includes("lesson-visualizations.css?v=20261207-2"), "visualization stylesheet must use cache-busted URL");
 
 console.log("Lesson visualization interaction audit passed: " + ids.length + " lessons; Next, Previous, Reset, end-state, active highlights, queue front, tree traversal, insertion state, prediction, and mobile CSS checks.");
