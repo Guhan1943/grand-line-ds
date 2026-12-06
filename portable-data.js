@@ -56,7 +56,7 @@
     for (const status of Object.values(raw.sections)) if (!SECTION_STATUSES.includes(status)) return { ok: false, error: "Learning progress contains an invalid lesson status." };
     for (const [id, record] of Object.entries(raw.challenges)) {
       if (!id || !object(record) || !CHALLENGE_STATUSES.includes(record.status) || !Array.isArray(record.attempts) ||
-          record.attempts.length > 10000 || !finite(record.hintsUsed) || !finite(record.correctCount) ||
+          !finite(record.hintsUsed) || !finite(record.correctCount) ||
           (record.lastAttemptAt != null && !finite(record.lastAttemptAt))) return { ok: false, error: "A challenge progress record is invalid." };
       const attemptIds = new Set();
       for (const attempt of record.attempts) {
