@@ -149,10 +149,13 @@
       stats.operationsExplored + ' of 7 operations explored</span></div><div class="learning-breakdown-row"><span>Book sections studied</span><span>' +
       (sectionCounts.studied || 0) + '</span></div><div class="learning-breakdown-row"><span>Book sections mastered</span><span>' +
       (sectionCounts.mastered || 0) + '</span></div></section><section class="learning-panel"><h3>Difficulty breakdown</h3>' +
-      difficulties + '</section></div><section class="learning-panel"><h3>Recent activity</h3>' +
+      difficulties + '</section></div><section class="learning-panel"><div class="learning-panel-heading"><h3>Challenge mastery</h3><div class="learning-filters"><label>Difficulty<select id="progressDifficultyFilter"><option value="all">All</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label><label>Mastery<select id="progressMasteryFilter"><option value="all">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="mastered">Mastered</option></select></label></div></div>' +
+      (challengeRows || '<p class="learning-empty">No challenges match these filters.</p>') + '</section><section class="learning-panel"><h3>Recent activity</h3>' +
       (activity ? '<ul class="learning-activity">' + activity + '</ul>' : '<p class="learning-empty">Your challenge and visualizer activity will appear here.</p>') +
       '</section><section class="learning-panel"><h3>Next activity</h3><p>Recommendations follow the practice sequence by default and prioritize topics with repeated unsuccessful attempts when relevant.</p>' +
       '<button class="workspace-action workspace-action-primary" data-go-recommendation type="button">Open recommendation</button></section>';
+    if ($("#progressDifficultyFilter")) $("#progressDifficultyFilter").value = progressDifficulty;
+    if ($("#progressMasteryFilter")) $("#progressMasteryFilter").value = progressMastery;
   }
   function openVisualizer(config) {
     lessonContext = config;
@@ -190,7 +193,7 @@
     }
     banner.innerHTML = '<div><div class="eyebrow">Lesson context</div><strong>' + escapeHtml(lessonContext.label) +
       '</strong><p>The ' + (lessonContext.lessonId ? "lesson" : "challenge") + ' example is loaded into a separate experiment. Your previous experiment remains saved.</p></div>' +
-      '<div class="lesson-context-actions"><button class="subtle-button" data-reset-lesson-example type="button">Reset to lesson example</button>' +
+      '<div class="lesson-context-actions"><button class="subtle-button" data-reset-lesson-example type="button">Reset to source example</button>' +
       '<button class="subtle-button" data-start-fresh type="button">Start fresh</button>' +
       '<button class="workspace-action workspace-action-primary" data-return-lesson type="button">Return to lesson</button></div>';
   }
