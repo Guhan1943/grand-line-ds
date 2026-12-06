@@ -99,6 +99,7 @@ root.querySelectorAll("[data-operation]").forEach(button=>{const active=button.d
 const unsorted=operation==="binarySearch"&&!sorted(values());
 $("vizSort").hidden=!unsorted;
 $("vizInputNote").textContent=unsorted?"Binary search requires ascending order. Sort explicitly or edit the input; Build Steps will not reorder it.":descriptions[operation];
+if(!trace)renderJava(null);
 }
 function choose(next){
 if(next===operation)return;
@@ -109,7 +110,7 @@ const started=window.GrandLineExperiments.switchOperation({operation:next,inputs
 if(!started)updateInputs();
 return;
 }
-operation=next;$("vizExamplePreset").value="default";$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";builtInputs=null;updateInputs();
+operation=next;$("vizExamplePreset").value="default";$("vizValues").value=item.values;$("vizArgument").value=item.argument;$("vizValue").value=item.value;$("vizError").textContent="";builtInputs=null;trace=null;history=null;renderJava(null);updateInputs();
 }
 function applyPreset(preset){
 const search=operation==="linearSearch"||operation==="binarySearch";
