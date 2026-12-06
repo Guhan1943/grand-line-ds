@@ -17,8 +17,8 @@ assert.ok(app.includes('grandLineDSA.learningProgress.v1')&&app.includes('grandL
 const deletionFlow=app.slice(app.indexOf("async function deleteLocalProfile"),app.indexOf("function openProfileEditor"));
 assert.ok(!deletionFlow.includes('grandLineDSA.templates.v1'),"profile deletion preserves custom templates");
 assert.ok(!deletionFlow.includes('grandLineDSA.notifications.v1'),"profile deletion preserves notification history");
-assert.ok(deletionFlow.includes("GrandLineExperiments.clearAll"),"profile deletion clears the in-memory experiment store before reload");
-assert.ok(deletionFlow.includes("window.location.reload()"),"profile deletion reloads to clear in-memory learning state");
+assert.ok(deletionFlow.includes("window.GrandLineExperimentStore.emptyState()")&&deletionFlow.includes("writeRecords"),"profile deletion transactionally clears the persisted experiment store");
+assert.ok(deletionFlow.includes("await removeAvatar()")&&deletionFlow.includes("window.location.reload()"),"profile deletion removes avatar data and reloads the workspace");
 assert.ok(app.includes('settings.restoreDefaults()')&&app.includes('window.GrandLineWorkspace.setTheme("system")'),"restore defaults is separate from learning-data deletion");
 assert.ok(app.includes('item.critical&&!item.resolved')&&app.includes('notices.resolve'),"unresolved critical notifications require resolution");
 assert.ok(app.includes('getCurrentPage()!=="visualizer"'),"notification toasts are suppressed while the visualizer is active");

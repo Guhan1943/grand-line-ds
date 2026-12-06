@@ -316,8 +316,8 @@ Manual: desktop/mobile, interactions, themes, lesson integration, accessibility,
 - [x] Convert requirements into agent prompts grouped by implementation phase.
 - [x] Add acceptance criteria and verification steps to each prompt.
 - [x] Review prompts for phase boundaries, dependencies, preservation of existing app behavior, and deployment authorization.
-- [ ] Project owner reviews/approves prompts.
-- [ ] Obtain explicit implementation authorization.
+- [x] Project owner reviews/approves prompts.
+- [x] Obtain explicit implementation authorization for the currently authorized phase.
 
 ### Implementation prompts
 
@@ -325,4 +325,4 @@ The phased prompts and acceptance criteria are maintained in [`docs/visualizer-i
 
 ### Implementation status
 
-Phases 0–4 have been implemented and merged. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 5 is authorized and in progress on `feature/phase-5-search-notifications-profile-settings`; do not mark its requirements implemented until automated and acceptance checks pass. Phase 6 has not been authorized. Production deployment remains separately gated and has not been authorized.
+Phases 0–5 have been implemented and merged. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 6 is explicitly authorized and in progress on `feature/phase-6-data-portability-accessibility-release`; do not mark its requirements complete until automated and manual acceptance checks pass. Production deployment remains separately gated and has not been authorized.

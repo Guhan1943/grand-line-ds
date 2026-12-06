@@ -222,6 +222,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   </main>
   <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
   <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
+  <div class="sr-only" id="visualizerAnnouncementRegion" role="status" aria-live="polite" aria-atomic="true"></div>
   <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
   <div class="global-search-shell">
     <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
@@ -538,6 +539,7 @@ window.GrandLineBook = {
 <script src="./learning-progress.js"></script>
 <script src="./workspace-learning.js"></script>
 <script src="./workspace-services.js"></script>
+<script src="./portable-data.js"></script>
 <script src="./workspace-app.js"></script>
 </body>
 </html>

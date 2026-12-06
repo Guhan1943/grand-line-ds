@@ -33,6 +33,12 @@ jobs:
         run: npm run test:workspace-app
       - name: Check Phase 5 workspace application syntax
         run: node --check workspace-services.js && node --check workspace-app.js
+      - name: Validate portable backup, merge, and reset planning
+        run: npm run test:portable
+      - name: Check Phase 6 portability module syntax
+        run: node --check portable-data.js
+      - name: Validate Phase 6 trace integrity and accessibility contracts
+        run: npm run test:phase6
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

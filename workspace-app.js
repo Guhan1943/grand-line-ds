@@ -1,11 +1,12 @@
 (function(){
 "use strict";
 const Services=window.GrandLineWorkspaceServices;
+const Portable=window.GrandLinePortableData;
 if(!Services)return;
 const $=(selector,root)=> (root||document).querySelector(selector);
 const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
 const settings=Services.createSettingsStore(),notices=Services.createNotificationStore(),searchEngine=Services.createSearchEngine();
-let profile=Services.normalizeProfile({}),profileHealthy=true,searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
+let profile=Services.normalizeProfile({}),profileHealthy=true,lastAnnouncedStep=0,searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
 const SETTINGS_CATEGORIES=[
   ["appearance","Appearance"],["playback","Playback"],["accessibility","Accessibility"],["notifications","Notifications"],["profile","Profile"],["dataPrivacy","Data & Privacy"]
 ];
@@ -58,8 +59,24 @@ async function storeAvatar(blob){
   if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=URL.createObjectURL(blob);avatarUrl=avatarObjectUrl;
 }
 async function removeAvatar(){
-  try{const db=await openAvatarDb();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").delete("avatar");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){}
-  if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=null;avatarUrl=null;
+  let db=null,removed=false;
+  try{
+    db=await openAvatarDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction("assets","readwrite");
+      tx.objectStore("assets").delete("avatar");
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error);
+      tx.onabort=()=>reject(tx.error||new Error("Avatar deletion was aborted."));
+    });
+    removed=true;
+  }catch(error){removed=false;}
+  finally{
+    if(db)db.close();
+    if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);
+    avatarObjectUrl=null;avatarUrl=null;
+  }
+  return removed;
 }
 function emitNotice(input){
   const prefs=settings.snapshot().notifications||{};
@@ -176,7 +193,7 @@ function renderSettings(){
   if(category==="accessibility")body='<h2>Accessibility</h2><p>Control motion, keyboard shortcuts, and announcements.</p>'+field("Reduced motion",'<select data-setting="accessibility.reducedMotion"><option value="system">Follow system</option><option value="reduce">Reduce motion</option><option value="no-preference">Allow motion</option></select>',value.accessibility.reducedMotion)+field("Visualizer keyboard shortcuts",'<input type="checkbox" data-setting="accessibility.keyboardShortcuts">',value.accessibility.keyboardShortcuts)+field("Screen-reader announcements",'<select data-setting="accessibility.announcements"><option value="balanced">Balanced</option><option value="all">Every selected step</option><option value="critical">Important events only</option></select>',value.accessibility.announcements);
   if(category==="notifications")body='<h2>Notifications</h2><p>Choose which non-critical events appear in notification history. Errors and save failures always remain enabled.</p>'+Services.CATEGORIES.map(key=>field(LABELS[key],'<input type="checkbox" data-setting="notifications.'+key+'"'+((key==="errors"||key==="save-failures")?' disabled':'')+'>',value.notifications[key])).join("");
   if(category==="profile")body='<h2>Profile</h2><p>Your profile is stored locally in this browser. No sign-in is required.</p>'+(profileHealthy?"":'<div class="learning-storage-warning" role="alert">Profile storage is unavailable or contains unsupported data. Existing data was preserved.</div>')+'<div class="settings-profile-preview">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div>'+field("Display name",'<input type="text" maxlength="60" id="settingsDisplayName" value="'+esc(profile.displayName)+'">',null)+'<button type="button" class="workspace-action workspace-action-primary" data-profile-action="edit">Edit profile and avatar</button>';
-  if(category==="dataPrivacy")body='<h2>Data & Privacy</h2><p>Learning records and experiments remain in this browser. You control backup and permanent deletion.</p><div class="settings-action-row"><div><strong>Export local backup</strong><p>Download profile, settings, progress, experiments, and templates as JSON.</p></div><button type="button" class="workspace-action" data-profile-action="backup">Export backup</button></div><div class="settings-danger-zone"><strong>Delete local learner profile</strong><p>Permanently deletes this profile, learning progress, saved experiments, and templates from this browser. Workspace appearance preferences are retained.</p><button type="button" class="workspace-action workspace-action-danger" data-profile-action="delete">Delete profile and learning data</button></div>';
+  if(category==="dataPrivacy")body='<h2>Data & Privacy</h2><p>Export or import application-owned learning records and preferences. Files use versioned JSON; no unrelated browser data or credentials are included.</p><div class="settings-action-row"><div><strong>Export portable backup</strong><p>Includes profile, preferences, lesson/challenge progress, saved experiments, and custom templates. Notification history and custom avatar image bytes are not included.</p><label class="portable-option"><input id="backupIncludeActive" type="checkbox"> Include active experiment (restores paused)</label></div><button type="button" class="workspace-action workspace-action-primary" data-profile-action="backup">Export backup</button></div><div class="settings-action-row portable-import-row"><div><strong>Import portable backup</strong><p>Validate and preview the file before merging. Existing records are not silently overwritten.</p><label class="portable-file-label" for="portableImportFile">Choose backup JSON</label><input id="portableImportFile" type="file" accept="application/json,.json"></div></div><div id="portableImportPreview" class="portable-preview" hidden aria-live="polite"></div><div id="portableImportActions" class="portable-import-actions" hidden><button type="button" class="workspace-action workspace-action-primary" data-import-mode="merge">Merge backup</button><button type="button" class="workspace-action" data-import-mode="replace">Replace imported data</button><button type="button" class="workspace-action" data-import-cancel>Cancel</button></div><div class="settings-action-row"><div><strong>Reset learning progress</strong><p>Preview lesson statuses, challenge attempts, hints, operations, and recent activity before resetting.</p><label class="portable-option"><input id="resetWorkspacePreferences" type="checkbox"> Also reset workspace preferences</label></div><button type="button" class="workspace-action workspace-action-danger" data-profile-action="reset-progress">Reset progress</button></div><div class="settings-action-row"><div><strong>Reset active experiment</strong><p>Delete only the current active experiment. Saved experiments, custom templates, and learning progress remain.</p></div><button type="button" class="workspace-action workspace-action-danger" data-profile-action="reset-active-experiment">Reset active experiment</button></div><div class="settings-danger-zone"><strong>Delete local learner profile</strong><p>Deletes the local profile, learning progress, and experiments. Custom templates, notification history, and workspace preferences are retained.</p><button type="button" class="workspace-action workspace-action-danger" data-profile-action="delete">Delete profile and learning data</button></div>';
   root.innerHTML='<div class="settings-layout"><nav class="settings-category-nav" aria-label="Settings categories">'+nav+'</nav><div class="settings-content">'+mobile+'<div class="settings-content-inner">'+body+'<div class="settings-save-status" id="settingsSaveStatus" role="status">'+(settings.isHealthy()?"Saved":"Save failed · Existing settings were preserved")+'</div><button type="button" class="workspace-action" id="settingsRetrySave" data-settings-retry'+(settings.isHealthy()?" hidden":"")+'">Retry save</button></div></div></div>';
   $$("[data-setting]",root).forEach(node=>{
     const [group,key]=node.dataset.setting.split(".");
@@ -186,12 +203,28 @@ function renderSettings(){
 function field(label,control,value){
   return '<label class="settings-field"><span>'+esc(label)+'</span><span class="settings-control">'+control+'</span></label>';
 }
+function applyReducedMotion(mode){
+  const reduced=mode==="reduce"||(mode==="system"&&window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  document.documentElement.dataset.reducedMotion=reduced?"reduce":"no-preference";
+}
 function applyAnnouncementPreference(mode){
-  const array=document.getElementById("vizArray"),explanation=document.getElementById("vizExplanation"),completion=document.getElementById("vizCompletion");
-  if(array)array.setAttribute("aria-live",mode==="all"?"polite":"off");
-  if(explanation)explanation.setAttribute("aria-live",mode==="critical"?"off":"polite");
-  if(completion)completion.setAttribute("aria-live","polite");
+  ["vizArray","vizExplanation","vizCompletion"].forEach(id=>{const node=document.getElementById(id);if(node)node.setAttribute("aria-live","off");});
+  const region=document.getElementById("visualizerAnnouncementRegion");
+  if(region)region.setAttribute("aria-live","polite");
   document.documentElement.dataset.announcements=mode;
+  lastAnnouncedStep=0;
+}
+function announceVisualizerStep(event){
+  const detail=event.detail||{},region=document.getElementById("visualizerAnnouncementRegion");
+  if(!region)return;
+  const mode=settings.snapshot().accessibility.announcements||"balanced";
+  const eventType=String(detail.eventType||"").toLowerCase();
+  const critical=/match|found|not-found|boundary|complete|error|finished/.test(eventType);
+  const step=Number(detail.step)||0,automatic=Boolean(detail.automatic);
+  const announce=!automatic||mode==="all"||critical||(mode==="balanced"&&step>0&&step%5===0);
+  if(!announce||(automatic&&step===lastAnnouncedStep))return;
+  lastAnnouncedStep=step;
+  region.textContent="Step "+step+" of "+detail.total+". "+String(detail.explanation||"");
 }
 function updateSetting(path,node){
   const [group,key]=path.split("."),value=node.type==="checkbox"?node.checked:node.value;
@@ -204,29 +237,193 @@ function updateSetting(path,node){
     if(key==="speed"){const map={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"},stored=map[value]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",stored);}catch(error){}if(speed){speed.value=stored;speed.dispatchEvent(new Event("change",{bubbles:true}));}}
     if(key==="detailMode"){try{localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",value);}catch(error){}const detail=document.querySelector("[data-detail="+value+"]");if(detail)detail.click();}
   }
-  if(group==="accessibility"&&key==="reducedMotion")document.documentElement.dataset.reducedMotion=value;
+  if(group==="accessibility"&&key==="reducedMotion")applyReducedMotion(value);
   if(group==="accessibility"&&key==="announcements")applyAnnouncementPreference(value);
   if(group==="notifications"){renderNotificationCenter();renderNotificationBadge();}
 }
 function collectBackup(includeActive){
-  const exp=window.GrandLineExperiments&&window.GrandLineExperiments.getState?window.GrandLineExperiments.getState():null;
-  return {format:"grand-line-dsa-local-backup",schemaVersion:1,exportedAt:new Date().toISOString(),profile:profile,settings:settings.snapshot(),learningProgress:readJson("grandLineDSA.learningProgress.v1"),bookProgress:readJson("grandLineDSA.bookProgress.v1"),experiments:exp?{schemaVersion:exp.schemaVersion,saved:exp.saved,active:includeActive?exp.active:null}:null,templates:readJson("grandLineDSA.templates.v1")};
+  if(!Portable)throw new Error("Portable backup support is unavailable.");
+  const experiments=window.GrandLineExperiments,learning=window.GrandLineLearningProgress;
+  if(!settings.isHealthy()||!profileHealthy||!learning||!learning.isHealthy()||!experiments||!experiments.isHealthy()||!experiments.isTemplateHealthy()){
+    throw new Error("One or more local data stores are unavailable or invalid. Resolve the storage warning before exporting a complete backup.");
+  }
+  return Portable.createBackup({
+    profile:profile,settings:settings.snapshot(),learningProgress:learning.snapshot(),
+    experiments:experiments.getState(),
+    templates:{schemaVersion:1,templates:experiments.getTemplates()}
+  },Boolean(includeActive));
 }
 function exportBackup(includeActive){
-  download("grand-line-dsa-backup-"+new Date().toISOString().slice(0,10)+".json",collectBackup(includeActive));
+  try{
+    const backup=collectBackup(includeActive);
+    download("grand-line-dsa-backup-"+new Date().toISOString().slice(0,10)+".json",backup);
+    return true;
+  }catch(error){toast(error.message||"Backup could not be created.");return false;}
+}
+function exportBackupWithChoice(){
+  const includeActive=window.confirm("Include the active experiment in this backup? It will always restore paused. Choose Cancel to export without the active experiment.");
+  return exportBackup(includeActive);
+}
+function writeRecords(records){
+  const keys=Object.keys(records),previous={},written=[];
+  try{keys.forEach(key=>{previous[key]=localStorage.getItem(key);});}
+  catch(error){return{ok:false,error:"Browser storage could not be read. No changes were applied."};}
+  try{
+    keys.forEach(key=>{
+      if(records[key]===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,records[key]);
+      written.push(key);
+    });
+    return{ok:true};
+  }catch(error){
+    let rollbackFailed=false;
+    written.reverse().forEach(key=>{try{if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key]);}catch(rollbackError){rollbackFailed=true;}});
+    return{ok:false,error:rollbackFailed?"Storage failed and automatic rollback was incomplete. Do not close this tab; export any recoverable data and inspect browser storage.":"Storage rejected the change. Previous records were restored; no import/reset was applied."};
+  }
+}
+function localPortableState(allowRecovery){
+  const learning=window.GrandLineLearningProgress,experiments=window.GrandLineExperiments;
+  const healthy=settings.isHealthy()&&profileHealthy&&learning&&learning.isHealthy()&&experiments&&experiments.isHealthy()&&experiments.isTemplateHealthy();
+  if(!healthy&&!allowRecovery)throw new Error("A local data store is unavailable or invalid. Merge is paused to protect existing records; use an explicitly confirmed Replace only if you intend to overwrite the affected local data.");
+  return{
+    profile:profileHealthy?profile:Services.normalizeProfile({}),
+    settings:settings.isHealthy()?settings.snapshot():Portable.DEFAULT_SETTINGS,
+    learningProgress:learning&&learning.isHealthy()?learning.snapshot():Portable.emptyProgress(),
+    experiments:experiments&&experiments.isHealthy()?experiments.getState():window.GrandLineExperimentStore.emptyState(),
+    templates:{schemaVersion:1,templates:experiments&&experiments.isTemplateHealthy()?experiments.getTemplates():[]},
+    builtInTemplateNames:experiments?experiments.getBuiltIns().map(item=>item.name):[],
+    healthy:healthy
+  };
+}
+let pendingPortableImport=null;
+function clearPortableImport(){
+  pendingPortableImport=null;
+  const preview=$("#portableImportPreview"),actions=$("#portableImportActions"),file=$("#portableImportFile");
+  if(preview){preview.hidden=true;preview.textContent="";}
+  if(actions)actions.hidden=true;
+  if(file)file.value="";
+}
+async function inspectPortableImport(file){
+  if(!file)return;
+  try{
+    if(file.type!=="application/json"&&!file.name.toLowerCase().endsWith(".json"))throw new Error("Choose a .json Grand Line DSA backup.");
+    if(file.size>10*1024*1024)throw new Error("Backup files must be 10 MB or smaller.");
+    const parsed=JSON.parse(await file.text()),validated=Portable.validateBackup(parsed);
+    if(!validated.ok)throw new Error(validated.error);
+    const local=localPortableState(true),plan=Portable.planImport(local,parsed,"merge",Date.now());
+    if(!plan.ok)throw new Error(plan.error);
+    pendingPortableImport={raw:parsed,local:local};
+    const preview=$("#portableImportPreview");
+    preview.innerHTML="<strong>Backup validated · schema version 1</strong><p>"+plan.summary.lessons+" lesson statuses · "+plan.summary.challenges+" challenge records · "+plan.summary.attempts+" attempts · "+plan.summary.operations+" explored operations · "+plan.summary.savedExperiments+" experiments · "+plan.summary.templates+" custom templates</p><p>Merge preserves your current profile and combines learning records. Imported settings can be applied after confirmation. Duplicate experiment and template names are automatically disambiguated. Custom avatar image bytes are not included; imported custom avatars use initials.</p>"+(local.healthy?"":"<p role=\"alert\">Some local stores are invalid or unavailable. Merge is disabled to protect them; Replace can restore the validated backup after explicit confirmation.</p>");
+    preview.hidden=false;$("#portableImportActions").hidden=false;const mergeButton=$("#portableImportActions [data-import-mode=merge]");if(mergeButton)mergeButton.disabled=!local.healthy;
+  }catch(error){
+    clearPortableImport();
+    const preview=$("#portableImportPreview");preview.textContent=error.message||"The backup could not be read.";preview.hidden=false;
+    toast(error.message||"Backup import failed.");
+  }
+}
+async function applyPortableImport(mode){
+  if(!pendingPortableImport)return;
+  const replacing=mode==="replace";
+  let local,plan;
+  try{
+    local=localPortableState(replacing);
+    if(window.GrandLineExperiments&&window.GrandLineExperiments.isHealthy()&&!window.GrandLineExperiments.flushSave())throw new Error("The active experiment could not be saved. Retry saving before importing.");
+    plan=Portable.planImport(local,pendingPortableImport.raw,replacing?"replace":"merge",Date.now());
+    if(!plan.ok)throw new Error(plan.error);
+    if(replacing){
+      const ok=await window.GrandLineWorkspace.confirm("Replace local profile, preferences, lesson/challenge progress, saved experiments, and custom templates with the validated backup? The current active experiment is retained if the backup does not contain one. This cannot be undone.","Replace local data");
+      if(!ok)return;
+    }else if(plan.preferencesChanged){
+      const applyPreferences=window.confirm("The backup contains different workspace preferences. Apply the imported theme, playback, accessibility, and notification preferences? Choose Cancel to keep your current preferences while merging learning data.");
+      if(!applyPreferences)plan.data.settings=local.settings;
+    }
+  }catch(error){toast(error.message||"Import could not be prepared.");return;}
+  const records={
+    "grandLineDSA.profile.v1":JSON.stringify(plan.data.profile),
+    "grandLineDSA.settings.v1":JSON.stringify(plan.data.settings),
+    "grandLineDSA.learningProgress.v1":JSON.stringify(plan.data.learningProgress),
+    "grandLineDSA.bookProgress.v1":JSON.stringify(plan.data.bookProgress),
+    "grandLineDSA":null,
+    "grandLineDSA.experiments.v1":JSON.stringify(plan.data.experiments),
+    "grandLineDSA.templates.v1":JSON.stringify(plan.data.templates)
+  };
+  const result=writeRecords(records);
+  if(!result.ok){toast(result.error);return;}
+  clearPortableImport();
+  toast(replacing?"Backup restored. Reloading the workspace.":"Backup merged. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
+}
+function flushExperimentBeforeTransition(){
+  const experiments=window.GrandLineExperiments;
+  if(experiments&&experiments.isHealthy()&&!experiments.flushSave()){
+    toast("The active experiment could not be saved. Retry saving before resetting data.");
+    return false;
+  }
+  return true;
+}
+async function resetLearningProgress(){
+  const learning=window.GrandLineLearningProgress;
+  if(!learning||!learning.isHealthy()){toast("Learning progress storage is invalid or unavailable. No reset was applied.");return;}
+  let preview;
+  try{preview=Portable.resetPreview(learning.snapshot());}catch(error){toast(error.message);return;}
+  const includePreferences=$("#resetWorkspacePreferences")&&$("#resetWorkspacePreferences").checked;
+  const summary="This will reset:\n"+
+    "Lesson statuses — "+JSON.stringify(preview.lessonStatuses)+"\n"+
+    "Challenge records — "+preview.challengeRecords+"\n"+
+    "Attempts — "+preview.attempts+" · Hints used — "+preview.hintsUsed+"\n"+
+    "Explored operations — "+preview.operationsExplored+"\n"+
+    "Aggregate — "+preview.totalLessonStatuses+" lesson statuses · "+preview.masteredChallenges+" mastered challenges · "+preview.completedChallenges+" completed/mastered challenges\n"+
+    "Recent activity entries — "+preview.recentActivity+"\n\n"+
+    (includePreferences?"Workspace preferences will also return to defaults.":"Workspace preferences, profile, experiments, and templates will be preserved.");
+  if(window.confirm("Export a backup before resetting learning progress?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm(summary,"Confirm progress reset");
+  if(!confirmed)return;
+  const records={
+    "grandLineDSA.learningProgress.v1":JSON.stringify(Portable.emptyProgress()),
+    "grandLineDSA.bookProgress.v1":JSON.stringify({current:"1.1",statuses:{}}),
+    "grandLineDSA":null
+  };
+  if(includePreferences)records["grandLineDSA.settings.v1"]=JSON.stringify(Portable.DEFAULT_SETTINGS);
+  if(!flushExperimentBeforeTransition())return;
+  const result=writeRecords(records);
+  if(!result.ok){toast(result.error);return;}
+  toast("Learning progress reset. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
+}
+async function resetActiveExperiment(){
+  const experiments=window.GrandLineExperiments;
+  if(!experiments||!experiments.isHealthy()){toast("Experiment storage is invalid or unavailable. No reset was applied.");return;}
+  const state=experiments.getState();
+  if(!state.active){toast("There is no active experiment to reset.");return;}
+  if(window.confirm("Export a backup before resetting the active experiment?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm("Delete only the active experiment? All "+state.saved.length+" saved experiments, custom templates, learning progress, profile, and workspace preferences will remain unchanged.","Confirm active experiment reset");
+  if(!confirmed)return;
+  if(!flushExperimentBeforeTransition())return;
+  const next={schemaVersion:state.schemaVersion,active:null,saved:state.saved};
+  const result=writeRecords({"grandLineDSA.experiments.v1":JSON.stringify(next)});
+  if(!result.ok){toast(result.error);return;}
+  toast("Active experiment reset. Reloading the workspace.");
+  setTimeout(()=>window.location.reload(),350);
 }
 async function deleteLocalProfile(){
-  const includeBackup=window.confirm("Would you like to export a backup before deleting? Choose Cancel to skip the backup; deletion confirmation follows.");
-  if(includeBackup)exportBackup(true);
-  const confirmed=window.confirm("Permanently delete the local profile, learning progress, book statuses, experiments, and custom templates from this browser? This cannot be undone.");
+  if(window.confirm("Export a backup before deleting the local profile and learning data?")){if(!exportBackup(true))return;}
+  const confirmed=await window.GrandLineWorkspace.confirm("Delete the local profile, learning progress, and active/saved experiments? A new Learner profile will be created on reload. Custom templates, notification history, and workspace preferences will be retained. This cannot be undone.","Delete local profile and learning data");
   if(!confirmed)return;
-  if(window.GrandLineExperiments&&window.GrandLineExperiments.clearAll)window.GrandLineExperiments.clearAll();
-  const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1"];
-  keys.forEach(key=>{try{localStorage.removeItem(key);}catch(error){}});
-  await removeAvatar();
-  profile=Services.normalizeProfile({});profileHealthy=true;try{localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){profileHealthy=false;}settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
-  toast("Local profile and learning data deleted. Reloading the workspace.");
-  setTimeout(()=>window.location.reload(),500);
+  if(!flushExperimentBeforeTransition())return;
+  const hadCustomAvatar=profile.avatarType==="custom";
+  const nextProfile=Services.normalizeProfile({});
+  const result=writeRecords({
+    "grandLineDSA.profile.v1":JSON.stringify(nextProfile),
+    "grandLineDSA.learningProgress.v1":null,
+    "grandLineDSA.bookProgress.v1":null,
+    "grandLineDSA":null,
+    "grandLineDSA.experiments.v1":JSON.stringify(window.GrandLineExperimentStore.emptyState())
+  });
+  if(!result.ok){toast(result.error);return;}
+  const avatarRemoved=await removeAvatar();
+  toast(hadCustomAvatar&&!avatarRemoved?"Profile, progress, and experiments were reset, but the custom avatar image could not be deleted from IndexedDB. Templates and preferences were retained.":"Local profile, progress, and experiments deleted. Templates and preferences were retained.");
+  setTimeout(()=>window.location.reload(),350);
 }
 function openProfileEditor(){
   $("#profileDisplayName").value=profile.displayName;
@@ -253,9 +450,12 @@ function init(){
   const speedMap={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"},storedSpeed=speedMap[playbackDefaults.speed]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",storedSpeed);}catch(error){}if(speedControl)speedControl.value=storedSpeed;
   try{localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",playbackDefaults.detailMode);}catch(error){}
   if(playbackDefaults.detailMode==="detailed"){const detailed=document.querySelector("[data-detail=detailed]");if(detailed)detailed.click();}
-  document.documentElement.dataset.reducedMotion=settings.snapshot().accessibility.reducedMotion;
+  applyReducedMotion(settings.snapshot().accessibility.reducedMotion);
   applyAnnouncementPreference(settings.snapshot().accessibility.announcements);
   const searchDialog=$("#globalSearchDialog");
+  document.addEventListener("grand-line:visualizer-step",announceVisualizerStep);
+  const motionQuery=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+  if(motionQuery){const onMotionChange=()=>{if(settings.snapshot().accessibility.reducedMotion==="system")applyReducedMotion("system");};if(motionQuery.addEventListener)motionQuery.addEventListener("change",onMotionChange);else if(motionQuery.addListener)motionQuery.addListener(onMotionChange);}
   document.addEventListener("grand-line:theme-changed",event=>settings.update("appearance","theme",event.detail.theme));
   document.addEventListener("grand-line:playback-speed-changed",event=>{const map={auto:"automatic","0.5":"0.5x","1":"1x","2":"2x"};settings.update("playback","speed",map[event.detail.speed]||"automatic");});
   document.addEventListener("grand-line:playback-detail-changed",event=>settings.update("playback","detailMode",event.detail.detailMode));
@@ -307,11 +507,14 @@ function init(){
   });
   $("#settingsWorkspace").addEventListener("click",event=>{
     if(event.target.closest("[data-settings-retry]")){const ok=settings.save();const status=$("#settingsSaveStatus"),retry=$("#settingsRetrySave");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";if(retry)retry.hidden=ok;return;}
+    if(event.target.closest("[data-import-cancel]")){clearPortableImport();return;}
+    const importMode=event.target.closest("[data-import-mode]");if(importMode){applyPortableImport(importMode.dataset.importMode);return;}
     const category=event.target.closest("[data-settings-category]");if(category){activeSettingsCategory=category.dataset.settingsCategory;renderSettings();}
     const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);
   });
   $("#settingsWorkspace").addEventListener("change",event=>{
     if(event.target.id==="settingsCategorySelect"){activeSettingsCategory=event.target.value;renderSettings();return;}
+    if(event.target.id==="portableImportFile"){inspectPortableImport(event.target.files&&event.target.files[0]);return;}
     if(event.target.dataset.setting)updateSetting(event.target.dataset.setting,event.target);
   });
   $("#settingsWorkspace").addEventListener("change",event=>{
@@ -320,7 +523,7 @@ function init(){
   $("#settingsRestoreDefaults").addEventListener("click",async()=>{
     const ok=await window.GrandLineWorkspace.confirm("Restore Appearance, Playback, Accessibility, and Notification settings to defaults? Learning progress, experiments, profile, and templates will not be deleted.","Restore settings defaults");
     if(!ok)return;
-    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");try{localStorage.setItem("grandLineDSA.visualizer.speed.v1","auto");localStorage.setItem("grandLineDSA.visualizer.detailMode.v1","standard");}catch(error){}const speed=$("#vizSpeed");if(speed){speed.value="auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}const standard=document.querySelector("[data-detail=standard]");if(standard)standard.click();document.documentElement.dataset.reducedMotion="system";applyAnnouncementPreference("balanced");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
+    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");try{localStorage.setItem("grandLineDSA.visualizer.speed.v1","auto");localStorage.setItem("grandLineDSA.visualizer.detailMode.v1","standard");}catch(error){}const speed=$("#vizSpeed");if(speed){speed.value="auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}const standard=document.querySelector("[data-detail=standard]");if(standard)standard.click();applyReducedMotion("system");applyAnnouncementPreference("balanced");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
     else toast("Settings defaults could not be saved.");
   });
   $("#profileMenuContent").addEventListener("click",event=>{const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);});
@@ -361,8 +564,10 @@ function handleProfileAction(action){
   if(action==="edit"){openProfileEditor();$("#profileMenuDialog").close();}
   if(action==="progress"){window.GrandLineWorkspace.navigate("progress");$("#profileMenuDialog").close();}
   if(action==="settings"){window.GrandLineWorkspace.navigate("settings");$("#profileMenuDialog").close();}
-  if(action==="backup"){exportBackup(true);toast("Local backup exported.");}
+  if(action==="backup"){const checkbox=$("#backupIncludeActive");if(checkbox)exportBackup(checkbox.checked);else exportBackupWithChoice();}
   if(action==="delete"){deleteLocalProfile();}
+  if(action==="reset-progress"){resetLearningProgress();}
+  if(action==="reset-active-experiment"){resetActiveExperiment();}
 }
 async function applyProfileEdit(){
   const name=Array.from($("#profileDisplayName").value.trim()).slice(0,30).join("")||"Learner";

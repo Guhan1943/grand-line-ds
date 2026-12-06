@@ -146,3 +146,26 @@ html[data-reduced-motion="no-preference"] *,html[data-reduced-motion="no-prefere
 .search-related-categories button{padding:5px 8px;border:1px solid var(--workspace-border);border-radius:16px;background:var(--workspace-surface);color:var(--workspace-text);font-size:9px;cursor:pointer}
 .search-error-banner{display:grid;gap:5px;padding:10px;margin-bottom:7px;border:1px solid #a85c51;border-radius:8px;background:var(--workspace-surface-raised);font-size:10px}
 .search-error-banner span{color:var(--workspace-muted)}
+
+/* Phase 6: motion, focus, status and data portability */
+html[data-reduced-motion="reduce"] *,html[data-reduced-motion="reduce"] *::before,html[data-reduced-motion="reduce"] *::after{
+  scroll-behavior:auto!important;transition:none!important;animation:none!important;caret-color:auto!important
+}
+@media(prefers-reduced-motion:reduce){
+  html:not([data-reduced-motion="no-preference"]) *,html:not([data-reduced-motion="no-preference"]) *::before,html:not([data-reduced-motion="no-preference"]) *::after{
+    scroll-behavior:auto!important;transition:none!important;animation:none!important
+  }
+}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--workspace-accent,#69a9d4);outline-offset:3px
+}
+.visualizer-cell-status{display:block;min-height:12px;margin-top:4px;font-size:8px;font-weight:700;letter-spacing:.02em;text-align:center;color:var(--workspace-text)}
+.visualizer-cell.active .visualizer-cell-status{padding:2px 3px;border:1px solid currentColor;border-radius:4px}
+.portable-option{display:flex;align-items:center;gap:7px;margin-top:8px;color:var(--workspace-muted);font-size:10px}
+.portable-option input{accent-color:var(--workspace-accent)}
+.portable-file-label{display:inline-block;margin-top:8px;padding:7px 10px;border:1px solid var(--workspace-border);border-radius:7px;font-size:10px;cursor:pointer}
+#portableImportFile{display:block;max-width:100%;margin-top:7px;font-size:10px}
+.portable-preview{margin:12px 0;padding:12px;border:1px solid var(--workspace-border);border-radius:9px;background:var(--workspace-surface-raised);font-size:10px}
+.portable-preview p{margin:7px 0;color:var(--workspace-muted);line-height:1.5}
+.portable-import-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:540px){.portable-import-actions{display:grid;grid-template-columns:1fr}.portable-import-row .settings-action-row{align-items:flex-start}}
