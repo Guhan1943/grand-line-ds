@@ -81,6 +81,9 @@ assert.throws(() => Store.startNew(quota, Store.createExperiment({
 assert.throws(() => Store.closeActive(quota, 10000), /20 saved experiments/);
 assert.equal(quota.active.id, "quota-active", "A quota failure must not discard the active experiment.");
 assert.equal(quota.saved.length, 20, "Archived records count toward the saved limit.");
+const quotaSwap = Store.restoreSaved(quota, "saved-0", 11000);
+assert.equal(quotaSwap.saved.length, 20, "Restoring one of 20 saved sessions swaps the previous active session into the freed slot.");
+assert.equal(quotaSwap.active.id, "saved-0");
 
 assert.equal(Store.normalizeState({ schemaVersion: 99, active: null, saved: [] }).ok, false);
 const migrated = Store.normalizeState({ schemaVersion: 0, active: first, saved: [] });
