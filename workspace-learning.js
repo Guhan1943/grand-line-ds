@@ -12,11 +12,6 @@
   let hintsShown = 0;
   let feedback = null;
   let lessonContext = null;
-  const sectionOperations = {
-    "3.4": { operation: "traverse", inputs: { values: "4, 8, 12", argument: "", value: "" } },
-    "11.4": { operation: "linearSearch", inputs: { values: "4, 7, 9", argument: "7", value: "" } },
-    "11.6": { operation: "binarySearch", inputs: { values: "1, 3, 5, 7, 9", argument: "7", value: "" } }
-  };
   const $ = (selector, root) => (root || document).querySelector(selector);
   const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -132,83 +127,6 @@
       escapeHtml(next.challenge.title) + '</strong><p>' + escapeHtml(next.reason) +
       '</p></div><button class="workspace-action workspace-action-primary" data-open-challenge="' +
       escapeHtml(next.challenge.id) + '" type="button">Start recommended challenge</button></div>';
-  }
-  function renderGuidedLearning() {
-    const panel = $("#guidedLearningPath");
-    if (!panel || !window.GrandLineLearning) return;
-    const sectionId = window.GrandLineLearning.getCurrentSection();
-    const status = window.GrandLineLearning.getStatus(sectionId);
-    const title = $("#lessonTitle");
-    const lessonName = title ? title.textContent.replace(/^[\\d.]+\\s*·\\s*/, "") : "your current lesson";
-    const config = sectionOperations[sectionId];
-    const prediction = Engine.list({ sectionId: sectionId, difficulty: "beginner" })[0] || null;
-    const practice = Engine.list({ sectionId: sectionId, difficulty: "intermediate" })[0] || null;
-    const stage = panel.querySelector('[data-guided-stage="learn"]');
-    const learnButton = panel.querySelector('[data-guided-action="learn"]');
-    const visualizeButton = panel.querySelector('[data-guided-action="visualize"]');
-    const predictButton = panel.querySelector('[data-guided-action="predict"]');
-    const practiceButton = panel.querySelector('[data-guided-action="practice"]');
-    const current = $("#guidedLearningCurrent");
-    const description = $("#guidedLearningDescription");
-    if (current) current.textContent = sectionId + " · " + lessonName;
-    if (description) description.textContent = status === "mastered"
-      ? "You have marked this lesson as mastered. Revisit the example or practise a related challenge to keep the concept fresh."
-      : status === "studied"
-        ? "You have studied this lesson. Use the visualizer and a challenge to check that you can apply the idea independently."
-        : "Start with the current lesson, inspect a worked example, then test your understanding with a challenge.";
-    if (stage) {
-      stage.dataset.state = status === "mastered" || status === "studied" ? "complete" : "current";
-      stage.setAttribute("aria-current", status === "mastered" || status === "studied" ? "false" : "step");
-    }
-    if (learnButton) learnButton.textContent = status === "not-started" ? "Start current lesson" : "Continue current lesson";
-    if (visualizeButton) {
-      visualizeButton.disabled = false;
-      visualizeButton.textContent = config ? "Open lesson example" : "Explore visualizer";
-      visualizeButton.setAttribute("aria-describedby", "guidedLearningDescription");
-    }
-    if (predictButton) {
-      predictButton.disabled = false;
-      predictButton.textContent = prediction ? "Predict this result" : "Explore predictions";
-      predictButton.title = prediction ? "Predict the result of a related beginner challenge" : "Browse the available prediction challenges";
-    }
-    if (practiceButton) {
-      practiceButton.disabled = false;
-      practiceButton.textContent = practice ? "Try an intermediate task" : "Browse practice tasks";
-      practiceButton.title = practice ? "Practise a related task independently" : "Browse the available practice challenges";
-    }
-    const visualStage = panel.querySelector('[data-guided-stage="visualize"]');
-    const predictStage = panel.querySelector('[data-guided-stage="predict"]');
-    const practiceStage = panel.querySelector('[data-guided-stage="practice"]');
-    if (visualStage) visualStage.dataset.state = config ? "available" : "explore";
-    if (predictStage) predictStage.dataset.state = prediction ? "available" : "explore";
-    if (practiceStage) practiceStage.dataset.state = practice ? "available" : "explore";
-  }
-  function runGuidedAction(action) {
-    const sectionId = window.GrandLineLearning && window.GrandLineLearning.getCurrentSection();
-    if (action === "learn") {
-      const lesson = $("#lessonPanel");
-      if (lesson) lesson.scrollIntoView({ behavior: "smooth", block: "start" });
-      const heading = $("#lessonTitle");
-      if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
-      return;
-    }
-    if (action === "visualize") {
-      const config = sectionOperations[sectionId];
-      if (config) openVisualizer({
-        lessonId: sectionId,
-        label: sectionId + " · " + ($("#lessonTitle") ? $("#lessonTitle").textContent.split("·").slice(1).join("·").trim() : "Current lesson"),
-        operation: config.operation, inputs: config.inputs, scrollY: window.scrollY
-      });
-      else if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("visualizer");
-      return;
-    }
-    if (action === "predict" || action === "practice") {
-      const difficulty = action === "predict" ? "beginner" : "intermediate";
-      const item = Engine.list({ sectionId: sectionId, difficulty: difficulty })[0] || Engine.list({ difficulty: difficulty })[0];
-      if (!item) return;
-      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
-      selectChallenge(item.id);
-    }
   }
   function renderStorageNotices() {
     const html = Progress.isHealthy() ? "" : '<div class="learning-storage-warning" role="alert">Learning progress storage is unavailable or contains an unsupported record. Existing data has been preserved; progress changes may not survive reload.</div>';
@@ -348,43 +266,6 @@
     [values, argument, value].forEach(node => node.dispatchEvent(new Event("input", { bubbles: true })));
     $("#vizBuild").click();
   }
-  function renderLessonActions() {
-    const title = $("#lessonTitle");
-    const footer = $("#lessonPanel .lesson-footer");
-    if (!title || !footer) return;
-    const match = title.textContent.match(/^([\d.]+)\s*·/);
-    const sectionId = match && match[1];
-    let actions = $("#lessonLearningActions");
-    if (actions) actions.remove();
-    const config = sectionOperations[sectionId];
-    if (!config) return;
-    actions = document.createElement("span");
-    actions.id = "lessonLearningActions";
-    actions.className = "lesson-learning-actions";
-    const practice = document.createElement("button");
-    practice.type = "button";
-    practice.className = "subtle-button";
-    practice.textContent = "Practice related challenge";
-    practice.addEventListener("click", function () {
-      const item = Engine.list({ sectionId: sectionId, difficulty: "beginner" })[0] ||
-        Engine.list({ sectionId: sectionId })[0];
-      if (!item) return;
-      selectChallenge(item.id);
-      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
-    });
-    const visualize = document.createElement("button");
-    visualize.type = "button";
-    visualize.className = "subtle-button";
-    visualize.textContent = "Open in Array visualizer";
-    visualize.addEventListener("click", function () {
-      openVisualizer({
-        lessonId: sectionId, label: sectionId + " · " + title.textContent.split("·").slice(1).join("·").trim(),
-        operation: config.operation, inputs: config.inputs, scrollY: window.scrollY
-      });
-    });
-    actions.append(practice, visualize);
-    footer.insertBefore(actions, $("#nextSection", footer));
-  }
   challengePage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Challenges</h2><p>Practice the Array operations with curated tasks and deterministic variations. Hints are optional; retries are unlimited.</p></div></div>' +
     '<div id="challengeStorageNotice"></div><div id="challengeRecommendation"></div><div id="challengeSummary"></div><div class="learning-filters challenge-filters">' +
     '<label class="learning-filter-search">Search challenges<input id="challengeSearch" type="search" placeholder="Search by title, task, or operation…" autocomplete="off"></label>' +
@@ -404,11 +285,6 @@
     if (!next) return;
     if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("challenges");
     selectChallenge(next.challenge.id);
-  });
-  const guidedPath = $("#guidedLearningPath");
-  if (guidedPath) guidedPath.addEventListener("click", function (event) {
-    const button = event.target.closest("[data-guided-action]");
-    if (button && !button.disabled) runGuidedAction(button.dataset.guidedAction);
   });
   challengePage.addEventListener("change", function (event) {
     if (event.target.matches('input[name="challengeAnswer"]')) selectedAnswer = event.target.value;
@@ -497,10 +373,6 @@
       if (build) build.click();
     }
   });
-  const lessonTitle = $("#lessonTitle");
-  if (lessonTitle && typeof MutationObserver !== "undefined") {
-    new MutationObserver(function () { renderLessonActions(); renderGuidedLearning(); }).observe(lessonTitle, { childList: true, characterData: true, subtree: true });
-  }
   if (window.GrandLineLearning && window.GrandLineLearning.setStatus) {
     const originalSetStatus = window.GrandLineLearning.setStatus;
     const originalSelectSection = window.GrandLineLearning.selectSection;
@@ -514,8 +386,6 @@
       return result;
     };
   }
-  renderLessonActions();
-  renderGuidedLearning();
   renderChallenges();
   renderProgress();
   document.addEventListener("change", function (event) {
@@ -531,6 +401,6 @@
     }
   });
   document.addEventListener("grand-line:learning-progress-updated", function () {
-    renderChallenges(); renderProgress(); renderGuidedLearning();
+    renderChallenges(); renderProgress();
   });
 })();
