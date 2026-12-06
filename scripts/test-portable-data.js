@@ -43,6 +43,7 @@ function backup(overrides) {
 const valid = Portable.validateBackup(backup());
 assert.equal(valid.ok, true);
 assert.equal(Portable.validateBackup(Object.assign(backup(), { format: "grand-line-dsa-local-backup" })).ok, true, "previous Phase 5 backup format remains importable");
+assert.equal(Portable.validateBackup(Object.assign(backup(), { format: "grand-line-dsa-local-backup" })).ok, true, "previous Phase 5 backup format remains importable");
 const withActive = Store.emptyState();
 withActive.active = Store.createExperiment({ operation: "traverse", inputs: { values: "1, 2", argument: "", value: "" } }, now);
 const noActiveBackup = Portable.createBackup({
@@ -107,7 +108,7 @@ const incomingBackup = backup({
   experiments: activeIncoming
 });
 const mergePlan = Portable.planImport(local, incomingBackup, "merge", now + 8);
-assert.equal(mergePlan.ok, true);
+assert.equal(mergePlan.ok, true, mergePlan.error);
 assert.equal(mergePlan.data.profile.displayName, "Local");
 assert.equal(mergePlan.data.settings.appearance.theme, "dark");
 assert.equal(mergePlan.data.templates.templates[0].name, "Array traversal · small (2)");
