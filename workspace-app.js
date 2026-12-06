@@ -153,7 +153,7 @@ function renderSettings(){
   if(category==="notifications")body='<h2>Notifications</h2><p>Choose which non-critical events appear in notification history. Errors and save failures always remain enabled.</p>'+Services.CATEGORIES.map(key=>field(LABELS[key],'<input type="checkbox" data-setting="notifications.'+key+'"'+((key==="errors"||key==="save-failures")?' disabled':'')+'>',value.notifications[key])).join("");
   if(category==="profile")body='<h2>Profile</h2><p>Your profile is stored locally in this browser. No sign-in is required.</p><div class="settings-profile-preview">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div>'+field("Display name",'<input type="text" maxlength="30" id="settingsDisplayName" value="'+esc(profile.displayName)+'">',null)+'<button type="button" class="workspace-action workspace-action-primary" data-profile-action="edit">Edit profile and avatar</button>';
   if(category==="dataPrivacy")body='<h2>Data & Privacy</h2><p>Learning records and experiments remain in this browser. You control backup and permanent deletion.</p><div class="settings-action-row"><div><strong>Export local backup</strong><p>Download profile, settings, progress, experiments, and templates as JSON.</p></div><button type="button" class="workspace-action" data-profile-action="backup">Export backup</button></div><div class="settings-danger-zone"><strong>Delete local learner profile</strong><p>Permanently deletes this profile, learning progress, saved experiments, and templates from this browser. Workspace appearance preferences are retained.</p><button type="button" class="workspace-action workspace-action-danger" data-profile-action="delete">Delete profile and learning data</button></div>';
-  root.innerHTML='<div class="settings-layout"><nav class="settings-category-nav" aria-label="Settings categories">'+nav+'</nav><div class="settings-content">'+mobile+'<div class="settings-content-inner">'+body+'<div class="settings-save-status" id="settingsSaveStatus" role="status">Settings save automatically.</div></div></div></div>';
+  root.innerHTML='<div class="settings-layout"><nav class="settings-category-nav" aria-label="Settings categories">'+nav+'</nav><div class="settings-content">'+mobile+'<div class="settings-content-inner">'+body+'<div class="settings-save-status" id="settingsSaveStatus" role="status">'+(settings.isHealthy()?"Saved":"Save failed · Existing settings were preserved")+'</div><button type="button" class="workspace-action" id="settingsRetrySave" data-settings-retry'+(settings.isHealthy()?" hidden":"")+'">Retry save</button></div></div></div>';
   $$("[data-setting]",root).forEach(node=>{
     const [group,key]=node.dataset.setting.split(".");
     if(node.type==="checkbox")node.checked=Boolean(value[group][key]);else node.value=value[group][key];
@@ -172,7 +172,7 @@ function applyAnnouncementPreference(mode){
 function updateSetting(path,node){
   const [group,key]=path.split("."),value=node.type==="checkbox"?node.checked:node.value;
   const ok=settings.update(group,key,value);
-  const status=$("#settingsSaveStatus");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";
+  const status=$("#settingsSaveStatus"),retry=$("#settingsRetrySave");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";if(retry)retry.hidden=ok;
   if(!ok){toast("Settings could not be saved. Retry after checking browser storage.");return;}
   if(group==="appearance"&&key==="theme"&&window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(value);
   if(group==="playback"){
@@ -266,6 +266,7 @@ function init(){
     renderNotificationCenter();renderNotificationBadge();
   });
   $("#settingsWorkspace").addEventListener("click",event=>{
+    if(event.target.closest("[data-settings-retry]")){const ok=settings.save();const status=$("#settingsSaveStatus"),retry=$("#settingsRetrySave");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";if(retry)retry.hidden=ok;return;}
     const category=event.target.closest("[data-settings-category]");if(category){activeSettingsCategory=category.dataset.settingsCategory;renderSettings();}
     const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);
   });
@@ -287,6 +288,8 @@ function init(){
     if(event.target.closest("[data-profile-cancel]")){$("#profileEditorDialog").close();return;}
     if(event.target.closest("[data-profile-apply]"))applyProfileEdit();
   });
+  $("input[name=profileAvatar]").forEach(node=>node.addEventListener("change",()=>{if(avatarDraft){avatarDraft=null;$("#profileAvatarFile").value="";const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl)URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";preview.textContent="No new image selected";}}));
+  $("#profileEditorDialog").addEventListener("close",()=>{const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl){URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";}});
   $("#profileAvatarFile").addEventListener("change",event=>{
     const file=event.target.files&&event.target.files[0];if(!file)return;
     if(!["image/png","image/jpeg","image/webp"].includes(file.type)){toast("Choose a PNG, JPEG, or WebP image.");event.target.value="";return;}
