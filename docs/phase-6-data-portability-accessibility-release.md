@@ -29,7 +29,7 @@
 - Custom templates merge with existing templates. Names colliding with built-ins, existing custom templates, or other imported templates are automatically disambiguated; IDs are regenerated. The 500-template limit is enforced before writes.
 - Replace is a separate action with explicit confirmation. It replaces the imported profile, preferences, progress, saved experiments, and templates. If the backup omits an active experiment, the current active experiment is retained.
 - When local stores are corrupt/unavailable, merge is disabled. A validated Replace remains available as an explicit recovery path.
-- Multi-key writes capture previous values and attempt rollback if any write fails. The UI reports when rollback is incomplete. Import/reset reloads the workspace only after successful writes.
+- Multi-key writes capture previous values and attempt rollback if any write fails. The UI reports when rollback is incomplete. Import/reset reloads the workspace only after successful writes. Successful import and progress reset clear the legacy progress marker so stale statuses cannot reappear.
 
 ### Separate reset scopes
 
@@ -113,6 +113,7 @@ No browser or physical-device sessions have been run in this implementation envi
 - Backups are local JSON only. Notification history and custom avatar image bytes are excluded; custom avatars fall back to initials when a profile is replaced from backup.
 - Local storage remains browser-specific; there is no cloud sync or account migration.
 - The 10 MB import-file limit, 20 saved-experiment limit, and 500 custom-template limit remain.
+- If IndexedDB refuses custom-avatar deletion during profile deletion, the app warns that the image bytes may remain; profile/progress/experiment records are still reset.
 - Browser/device/assistive-technology acceptance and physical-device frame-rate measurements are outstanding.
 
 ## Review and deployment
