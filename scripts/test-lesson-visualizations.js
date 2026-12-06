@@ -78,7 +78,7 @@ click("[data-lesson-viz-next]");
 assert.ok(root.innerHTML.includes("lesson-detached-node") && root.innerHTML.includes("newNode: 15") && root.innerHTML.includes("next → 20"), "insertion step shows detached new node pointing to successor");
 assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>10</strong>'), "insertion step highlights predecessor");
 click("[data-lesson-viz-next]");
-assert.ok(root.innerHTML.includes('lesson-node is-active"><strong>15</strong>'), "completed insertion highlights inserted node");
+assert.ok(root.innerHTML.includes('lesson-node is-active is-inserted"><strong>15</strong>'), "completed insertion highlights inserted node");
 
 api.show("3.7");
 predictionSelect.value = "backward";
