@@ -14,6 +14,8 @@ function memoryStorage(seed){const data=Object.assign({},seed||{});return{getIte
   assert.equal(settings.update("notifications","save-failures",false),true);
   assert.equal(settings.snapshot().notifications["save-failures"],true,"critical save failures cannot be disabled");
   assert.equal(settings.update("unknown","key",true),false);
+  assert.equal(settings.update("appearance","theme","neon"),false,"unsupported settings values are rejected");
+  assert.equal(settings.update("accessibility","keyboardShortcuts","yes"),false,"boolean preferences require boolean values");
   assert.equal(settings.restoreDefaults(),true);
   assert.equal(settings.snapshot().appearance.theme,"system");
 }
