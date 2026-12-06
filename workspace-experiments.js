@@ -313,8 +313,10 @@
     try {
       state = Store.saveActive(state, snapshot || {}, Date.now());
       if (!options || options.persist !== false) scheduleSave();
-      renderSessionSwitcher();
-      renderExperimentPage();
+      if (!options || options.render !== false) {
+        renderSessionSwitcher();
+        renderExperimentPage();
+      }
       return true;
     } catch (error) {
       setSaveStatus("failed");
@@ -346,7 +348,13 @@
       const ok = await confirmAction("Close this experiment? It will be saved as a paused experiment and can be restored later.", "Close experiment");
       if (!ok) return;
       flushSave();
-      try { state = Store.closeActive(state, Date.now()); persistExperiments(); renderExperimentPage(); renderSessionSwitcher(); }
+      try {
+        state = Store.closeActive(state, Date.now());
+        persistExperiments();
+        renderExperimentPage();
+        renderSessionSwitcher();
+        window.dispatchEvent(new CustomEvent("grand-line:experiment-closed"));
+      }
       catch (error) { toast(error.message); }
       return;
     }
@@ -436,6 +444,14 @@
     getActive: getActive,
     getTemplates: function () { return JSON.parse(JSON.stringify(templates)); },
     getBuiltIns: function () { return JSON.parse(JSON.stringify(builtIns)); },
+    ensureActive: function (config) {
+      if (state.active) return getActive();
+      state.active = Store.createExperiment(config || {}, Date.now());
+      persistExperiments();
+      renderExperimentPage();
+      renderSessionSwitcher();
+      return getActive();
+    },
     startNew: startNew,
     switchOperation: startNew,
     updateActive: updateActive,
@@ -469,27 +485,27 @@
       event.target.value = "";
     });
   }
-  const savedSelect = document.getElementById("vizSavedSessions");
-  if (savedSelect) savedSelect.addEventListener("change", function () {
-    if (!savedSelect.value) return;
+  document.addEventListener("change", function (event) {
+    if (event.target.id !== "vizSavedSessions" || !event.target.value) return;
     try {
-      state = Store.restoreSaved(state, savedSelect.value, Date.now());
+      state = Store.restoreSaved(state, event.target.value, Date.now());
       persistExperiments();
       renderExperimentPage();
       renderSessionSwitcher();
       dispatchRestore(state.active);
     } catch (error) { toast(error.message); }
-    savedSelect.value = "";
+    event.target.value = "";
   });
-  const newButton = document.getElementById("vizNewExperiment");
-  if (newButton) newButton.addEventListener("click", function () {
-    const active = getActive();
-    startNew(active ? { operation: active.operation, inputs: active.inputs } : {});
+  document.addEventListener("click", function (event) {
+    if (event.target.closest("#vizNewExperiment")) {
+      const active = getActive();
+      startNew(active ? { operation: active.operation, inputs: active.inputs, detailMode: active.detailMode, speed: active.speed } : {});
+    } else if (event.target.closest("#vizSaveTemplate")) saveActiveAsTemplate();
+    else if (event.target.closest("#vizRetrySave")) retrySave();
+    else if (event.target.closest("#vizOpenExperiments")) {
+      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("experiments");
+    }
   });
-  const templateButton = document.getElementById("vizSaveTemplate");
-  if (templateButton) templateButton.addEventListener("click", saveActiveAsTemplate);
-  const retryButton = document.getElementById("vizRetrySave");
-  if (retryButton) retryButton.addEventListener("click", retrySave);
   window.addEventListener("pagehide", function () {
     if (!state.active) return;
     try { state = Store.saveActive(state, { status: state.active.status === "completed" ? "completed" : "paused" }, Date.now()); }
