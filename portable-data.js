@@ -152,7 +152,8 @@
     });
     const activity = a.recentActivity.concat(b.recentActivity), seenActivity = new Set();
     result.recentActivity = activity.filter(item => {
-      const key = JSON.stringify(item); if (seenActivity.has(key)) return false; seenActivity.add(key); return true;
+      const key = item.type === "challenge-attempt" ? [item.type, item.challengeId, item.at, item.correct, item.hintsUsed].join("|") : [item.type, item.operation, item.at].join("|");
+      if (seenActivity.has(key)) return false; seenActivity.add(key); return true;
     }).sort((x, y) => x.at - y.at).slice(-30);
     result.updatedAt = Number.isFinite(now) ? now : Date.now();
     return result;
