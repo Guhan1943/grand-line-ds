@@ -1,9 +1,8 @@
-/* Book-aligned curriculum index.
- * Section titles and ordering follow Data Structures and Algorithms Made Easy,
- * 5th edition, Table of Contents. Lesson explanations and code are authored
- * separately for Java; this file is the coverage checklist.
+/* Structured lesson index for Grand Line DSA.
+ * Stable module and lesson identifiers preserve existing progress records.
+ * Topic classifications live in topic-taxonomy.js.
  */
-window.GRAND_LINE_BOOK_CURRICULUM = [
+window.GRAND_LINE_CURRICULUM = [
 {number:1,title:"Introduction",sections:[
 ["1.1","Variables"],["1.2","Data Types"],["1.3","Data Structures"],["1.4","Abstract Data Types (ADTs)"],["1.5","What is an Algorithm?"],["1.6","Why the Analysis of Algorithms?"],["1.7","Goal of the Analysis of Algorithms"],["1.8","What is Running Time Analysis?"],["1.9","How to Compare Algorithms"],["1.10","What is Rate of Growth?"],["1.11","Commonly Used Rates of Growth"],["1.12","Types of Analysis"],["1.13","Asymptotic Notation"],["1.14","Big-O Notation [Upper Bounding Function]"],["1.15","Omega (Ω) Notation [Lower Bounding Function]"],["1.16","Theta (Θ) Notation [Order Function]"],["1.17","Important Notes"],["1.18","Why is it called Asymptotic Analysis?"],["1.19","Guidelines for Asymptotic Analysis"],["1.20","Simplifying Properties of Asymptotic Notations"],["1.21","Commonly Used Logarithms and Summations"],["1.22","Master Theorem for Divide and Conquer Recurrences"],["1.23","Divide and Conquer Master Theorem: Problems & Solutions"],["1.24","Master Theorem for Subtract and Conquer Recurrences"],["1.25","Variant of Subtraction and Conquer Master Theorem"],["1.26","Method of Guessing and Confirming"],["1.27","Amortized Analysis"],["1.28","Algorithms Analysis: Problems & Solutions"]
 ]},
@@ -68,3 +67,5 @@ window.GRAND_LINE_BOOK_CURRICULUM = [
 ["21.1","Introduction"],["21.2","Hacks on Bit-wise Programming"],["21.3","Other Programming Questions"]
 ]}
 ];
+
+window.GRAND_LINE_BOOK_CURRICULUM = window.GRAND_LINE_CURRICULUM; // Backward-compatible internal alias.
