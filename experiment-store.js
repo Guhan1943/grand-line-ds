@@ -319,6 +319,7 @@
   }
   function mergeTemplates(existing, incoming, builtInNames, now) {
     const result = clone(existing);
+    if (result.length + incoming.length > 500) throw new Error("The custom template library is limited to 500 items. No templates were imported.");
     const names = (builtInNames || []).concat(result.map(item => item.name));
     const time = Number.isFinite(now) ? now : Date.now();
     incoming.forEach(function (source, index) {
