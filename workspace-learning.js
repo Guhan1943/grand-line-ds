@@ -91,8 +91,8 @@
     if (!result.correct) return;
     challenge.sectionIds.forEach(id => {
       const target = Progress.getSectionStatus(id);
-      if (window.GrandLineBook && window.GrandLineBook.getStatus && window.GrandLineBook.getStatus(id) !== target) {
-        window.GrandLineBook.setStatus(id, target);
+      if (window.GrandLineLearning && window.GrandLineLearning.getStatus && window.GrandLineLearning.getStatus(id) !== target) {
+        window.GrandLineLearning.setStatus(id, target);
       }
     });
   }
@@ -158,8 +158,8 @@
       '<div class="learning-stat"><strong>' + stats.operationsExplored + '/7</strong><span>Array operations explored</span></div>' +
       '<div class="learning-stat"><strong>' + overallPercent + '%</strong><span>Overall challenge completion</span></div></div>' +
       '<div class="learning-progress-grid"><section class="learning-panel"><h3>Progress by structure</h3><div class="learning-breakdown-row"><strong>Array</strong><span>' +
-      stats.operationsExplored + ' of 7 operations explored</span></div><div class="learning-breakdown-row"><span>Book sections studied</span><span>' +
-      (sectionCounts.studied || 0) + '</span></div><div class="learning-breakdown-row"><span>Book sections mastered</span><span>' +
+      stats.operationsExplored + ' of 7 operations explored</span></div><div class="learning-breakdown-row"><span>Lessons studied</span><span>' +
+      (sectionCounts.studied || 0) + '</span></div><div class="learning-breakdown-row"><span>Lessons mastered</span><span>' +
       (sectionCounts.mastered || 0) + '</span></div></section><section class="learning-panel"><h3>Difficulty breakdown</h3>' +
       difficulties + '</section></div><section class="learning-panel"><div class="learning-panel-heading"><h3>Challenge mastery</h3><div class="learning-filters"><label>Difficulty<select id="progressDifficultyFilter"><option value="all">All</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="interview">Interview</option></select></label><label>Mastery<select id="progressMasteryFilter"><option value="all">All statuses</option><option value="not-started">Not started</option><option value="in-progress">In progress</option><option value="completed">Completed</option><option value="mastered">Mastered</option></select></label></div></div>' +
       (challengeRows || '<p class="learning-empty">No challenges match these filters.</p>') + '</section><section class="learning-panel"><h3>Recent activity</h3>' +
@@ -227,7 +227,7 @@
       const banner = $("#lessonContextBanner");
       if (banner) banner.remove();
       if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage ? context.sourcePage : "overview");
-      if (context && context.lessonId && window.GrandLineBook) window.GrandLineBook.selectSection(context.lessonId, false);
+      if (context && context.lessonId && window.GrandLineLearning) window.GrandLineLearning.selectSection(context.lessonId, false);
       window.setTimeout(function () {
         if (context && Number.isFinite(context.scrollY)) window.scrollTo(0, context.scrollY);
         else if ($("#lessonPanel")) $("#lessonPanel").scrollIntoView({ block: "start" });
@@ -353,7 +353,7 @@
           const sectionId = ({ traverse: "3.4", access: "3.4", update: "3.4", insert: "3.4", delete: "3.4", linearSearch: "11.4", binarySearch: "11.6" })[operation];
           if (firstCompletion && sectionId && Progress.getSectionStatus(sectionId) !== "mastered" && Progress.getSectionStatus(sectionId) !== "studied") {
             Progress.setSectionStatus(sectionId, "studied");
-            if (window.GrandLineBook && window.GrandLineBook.getStatus(sectionId) !== "mastered") window.GrandLineBook.setStatus(sectionId, "studied");
+            if (window.GrandLineLearning && window.GrandLineLearning.getStatus(sectionId) !== "mastered") window.GrandLineLearning.setStatus(sectionId, "studied");
           }
           if (!Progress.isHealthy() && window.GrandLineWorkspace) window.GrandLineWorkspace.toast("Progress could not be saved. Your current tab still has the result.");
           renderProgress();
@@ -386,14 +386,14 @@
   if (lessonTitle && typeof MutationObserver !== "undefined") {
     new MutationObserver(renderLessonActions).observe(lessonTitle, { childList: true, characterData: true, subtree: true });
   }
-  if (window.GrandLineBook && window.GrandLineBook.setStatus) {
-    const originalSetStatus = window.GrandLineBook.setStatus;
-    const originalSelectSection = window.GrandLineBook.selectSection;
-    window.GrandLineBook.setStatus = function (id, status) {
+  if (window.GrandLineLearning && window.GrandLineLearning.setStatus) {
+    const originalSetStatus = window.GrandLineLearning.setStatus;
+    const originalSelectSection = window.GrandLineLearning.selectSection;
+    window.GrandLineLearning.setStatus = function (id, status) {
       Progress.setSectionStatus(id, status);
       originalSetStatus(id, status);
     };
-    window.GrandLineBook.selectSection = function (id, scroll) {
+    window.GrandLineLearning.selectSection = function (id, scroll) {
       const result = originalSelectSection(id, scroll);
       Progress.setCurrentSection(id);
       return result;
@@ -404,7 +404,7 @@
   renderProgress();
   document.addEventListener("change", function (event) {
     let sectionId = "";
-    if (event.target.id === "currentStatus" && window.GrandLineBook) sectionId = window.GrandLineBook.getCurrentSection();
+    if (event.target.id === "currentStatus" && window.GrandLineLearning) sectionId = window.GrandLineLearning.getCurrentSection();
     else if (event.target.classList && event.target.classList.contains("section-select")) {
       const match = String(event.target.getAttribute("aria-label") || "").match(/^Learning status for ([\d.]+)/);
       sectionId = match ? match[1] : "";
