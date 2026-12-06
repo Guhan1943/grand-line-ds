@@ -2,7 +2,7 @@
 
 **Branch:** `feature/phase-5-search-notifications-profile-settings`  
 **Base:** `main` at Phase 4 merge commit `97b9707229a24deefdf516c3f5a78d15bd195e4f`  
-**Status:** Implementation prepared; GitHub Actions run #278 passed on branch head de91401d46564ed64f9d6ebf0811eea0382c437d. Real-browser/device and accessibility acceptance checks remain outstanding.  
+**Status:** Merged through [PR #8](https://github.com/Guhan1943/grand-line-ds/pull/8) on 2026-12-06; GitHub Actions run #280 passed on PR head c81d1f9466a86692a8cb00672da675cef79dcda1. Real-browser/device and accessibility acceptance checks remain outstanding.  
 **Production deployment:** Not performed or authorized.
 
 ## Scope
@@ -118,4 +118,4 @@ The Phase 5 suite verifies:
 
 ## Review and deployment
 
-Implementation is isolated on `feature/phase-5-search-notifications-profile-settings`. No changes were pushed directly to `main`, no PR has been merged, and no production deployment was initiated.
+Merged into `main` through [PR #8](https://github.com/Guhan1943/grand-line-ds/pull/8), merge commit `14d286bca4b198e979d07fb42c80d977bd05e610`. No production deployment was initiated.
