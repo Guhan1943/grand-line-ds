@@ -66,7 +66,7 @@
       '" role="status"><strong>' + (feedback.correct ? "Correct" : "Try again") + '</strong><p>' +
       escapeHtml(feedback.feedback) + '</p><p>' + escapeHtml(feedback.explanation) + '</p>' +
       (feedback.correct ? "" : '<p class="learning-misconception">' + escapeHtml(item.misconception) + '</p>') +
-      '</div>' : "";
+      '<button class="subtle-button" data-retry-challenge type="button">Try another attempt</button></div>' : "";
     root.innerHTML = '<div class="learning-detail-heading"><div><span class="learning-tag">' + escapeHtml(item.difficulty) +
       '</span><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.description) +
       '</p></div><button class="subtle-button" data-close-detail type="button">Back to challenges</button></div>' +
@@ -156,7 +156,9 @@
     if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("visualizer");
     const start = function () {
       const opButton = document.querySelector('[data-operation="' + config.operation + '"]');
-      if (opButton) opButton.click();
+      if (window.GrandLineExperiments && window.GrandLineExperiments.startNew) {
+        window.GrandLineExperiments.startNew({ operation: config.operation, inputs: config.inputs });
+      } else if (opButton) opButton.click();
       const values = $("#vizValues"), argument = $("#vizArgument"), value = $("#vizValue");
       if (!values || !argument || !value) return;
       values.value = config.inputs.values;
@@ -194,7 +196,7 @@
     lessonContext = null;
     const banner = $("#lessonContextBanner");
     if (banner) banner.remove();
-    if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate("overview");
+    if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage ? context.sourcePage : "overview");
     if (context && context.lessonId && window.GrandLineBook) window.GrandLineBook.selectSection(context.lessonId, false);
     window.setTimeout(function () {
       if (context && Number.isFinite(context.scrollY)) window.scrollTo(0, context.scrollY);
@@ -258,6 +260,7 @@
     const open = event.target.closest("[data-open-challenge]");
     if (open) { selectChallenge(open.dataset.openChallenge); return; }
     if (event.target.closest("[data-close-detail]")) { selectedId = ""; renderChallengeDetail(); return; }
+    if (event.target.closest("[data-retry-challenge]")) { selectedAnswer = ""; hintsShown = 0; feedback = null; renderChallengeDetail(); return; }
     if (event.target.closest("[data-reveal-hint]")) {
       if (hintsShown < 3) hintsShown++;
       renderChallengeDetail(); return;
@@ -279,7 +282,7 @@
     if (event.target.closest("[data-visualize-challenge]")) {
       const item = Engine.get(selectedId);
       openVisualizer({
-        lessonId: item.sectionIds[0], label: item.title,
+        lessonId: null, sourcePage: "challenges", label: item.title,
         operation: item.operation, inputs: item.inputs, scrollY: 0
       });
       return;
@@ -322,6 +325,13 @@
   const lessonTitle = $("#lessonTitle");
   if (lessonTitle && typeof MutationObserver !== "undefined") {
     new MutationObserver(renderLessonActions).observe(lessonTitle, { childList: true, characterData: true, subtree: true });
+  }
+  if (window.GrandLineBook && window.GrandLineBook.setStatus) {
+    const originalSetStatus = window.GrandLineBook.setStatus;
+    window.GrandLineBook.setStatus = function (id, status) {
+      originalSetStatus(id, status);
+      Progress.setSectionStatus(id, status);
+    };
   }
   renderLessonActions();
   renderChallenges();
