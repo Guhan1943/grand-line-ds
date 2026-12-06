@@ -219,7 +219,10 @@ function openProfileEditor(){
 }
 function init(){
   settings.load();notices.load();
-  try { if (!localStorage.getItem(Services.SETTINGS_KEY)) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme); } } catch(error) {}
+  try { if (!localStorage.getItem(Services.SETTINGS_KEY)) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme);
+      const oldSpeed=localStorage.getItem("grandLineDSA.visualizer.speed.v1"),speedMap={"auto":"automatic","0.5":"0.5x","1":"1x","2":"2x"};
+      if(speedMap[oldSpeed])settings.update("playback","speed",speedMap[oldSpeed]);
+    } } catch(error) {}
   profile=Services.normalizeProfile(readJson(Services.PROFILE_KEY)||{});
   try{if(!localStorage.getItem(Services.PROFILE_KEY))localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){}
   getAvatar();
@@ -227,10 +230,14 @@ function init(){
   if(window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(settings.snapshot().appearance.theme);
   const playbackDefaults=settings.snapshot().playback,speedControl=$("#vizSpeed");
   if(speedControl){const speedMap={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"};speedControl.value=speedMap[playbackDefaults.speed]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",speedControl.value);}catch(error){}}
+  try{localStorage.setItem("grandLineDSA.visualizer.detailMode.v1",playbackDefaults.detailMode);}catch(error){}
   if(playbackDefaults.detailMode==="detailed"){const detailed=document.querySelector("[data-detail=detailed]");if(detailed)detailed.click();}
   document.documentElement.dataset.reducedMotion=settings.snapshot().accessibility.reducedMotion;
   applyAnnouncementPreference(settings.snapshot().accessibility.announcements);
   const searchDialog=$("#globalSearchDialog");
+  document.addEventListener("grand-line:theme-changed",event=>settings.update("appearance","theme",event.detail.theme));
+  document.addEventListener("grand-line:playback-speed-changed",event=>{const map={auto:"automatic","0.5":"0.5x","1":"1x","2":"2x"};settings.update("playback","speed",map[event.detail.speed]||"automatic");});
+  document.addEventListener("grand-line:playback-detail-changed",event=>settings.update("playback","detailMode",event.detail.detailMode));
   $("#workspaceSearchButton").addEventListener("click",()=>openSearch(false));
   $("#workspaceNotificationsButton").addEventListener("click",()=>{renderNotificationCenter();$("#notificationCenterDialog").showModal();});
   $("#workspaceProfileButton").addEventListener("click",()=>{$("#profileMenuDialog").showModal();renderProfile();});
@@ -290,7 +297,7 @@ function init(){
   $("#settingsRestoreDefaults").addEventListener("click",async()=>{
     const ok=await window.GrandLineWorkspace.confirm("Restore Appearance, Playback, Accessibility, and Notification settings to defaults? Learning progress, experiments, profile, and templates will not be deleted.","Restore settings defaults");
     if(!ok)return;
-    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
+    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");try{localStorage.setItem("grandLineDSA.visualizer.speed.v1","auto");localStorage.setItem("grandLineDSA.visualizer.detailMode.v1","standard");}catch(error){}const speed=$("#vizSpeed");if(speed){speed.value="auto";speed.dispatchEvent(new Event("change",{bubbles:true}));}const standard=document.querySelector("[data-detail=standard]");if(standard)standard.click();document.documentElement.dataset.reducedMotion="system";applyAnnouncementPreference("balanced");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
     else toast("Settings defaults could not be saved.");
   });
   $("#profileMenuContent").addEventListener("click",event=>{const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);});
