@@ -325,4 +325,4 @@ The phased prompts and acceptance criteria are maintained in [`docs/visualizer-i
 
 ### Implementation status
 
-Phase 0, Phase 1, Phase 2, and Phase 3 have been implemented and merged. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 4 is authorized and in progress on `feature/phase-4-challenges-learning-progress`; do not mark its requirements implemented until automated and acceptance checks pass. Phases 5–6 have not been authorized. Production deployment remains separately gated and has not been authorized.
+Phases 0–4 have been implemented and merged. Their documented manual browser/device verification items remain outstanding where noted in their phase reports. Phase 5 is authorized and in progress on `feature/phase-5-search-notifications-profile-settings`; do not mark its requirements implemented until automated and acceptance checks pass. Phase 6 has not been authorized. Production deployment remains separately gated and has not been authorized.
