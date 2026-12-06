@@ -216,7 +216,12 @@ function init(){
   $("#workspaceNotificationsButton").addEventListener("click",()=>{renderNotificationCenter();$("#notificationCenterDialog").showModal();});
   $("#workspaceProfileButton").addEventListener("click",()=>{$("#profileMenuDialog").showModal();renderProfile();});
   $("#globalSearchInput").addEventListener("input",()=>{searchPreview=null;renderSearchResults();});
-  $("#globalSearchCategory").addEventListener("change",renderSearchResults);
+  $("#globalSearchCategory").addEventListener("change",function(){
+    const choices={all:[["relevance","Relevance"],["recent","Recently used"]],lessons:[["relevance","Relevance"],["alphabetical","Alphabetical"]],challenges:[["relevance","Relevance"],["difficulty","Difficulty"],["recent","Recently used"]],experiments:[["recent","Recently used"],["recently-created","Recently created"],["alphabetical","Alphabetical"]],templates:[["recently-modified","Recently modified"],["recently-created","Recently created"],["alphabetical","Alphabetical"]],operations:[["relevance","Relevance"],["alphabetical","Alphabetical"]],navigation:[["relevance","Relevance"],["alphabetical","Alphabetical"]]};
+    const select=$("#globalSearchSort");select.replaceChildren();
+    (choices[this.value]||choices.all).forEach(function(choice){const option=document.createElement("option");option.value=choice[0];option.textContent=choice[1];select.append(option);});
+    renderSearchResults();
+  });
   $("#globalSearchSort").addEventListener("change",renderSearchResults);
   $("#globalSearchExpand").addEventListener("click",()=>{searchFull=!searchFull;searchDialog.classList.toggle("is-full-search",searchFull);});
   $("#globalSearchResults").addEventListener("click",event=>{
