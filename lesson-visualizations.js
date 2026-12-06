@@ -209,7 +209,7 @@
       type: "heap", title: "Insert into a binary min-heap",
       intro: "Append the new value at the next open position, then sift it upward while it is smaller than its parent.",
       steps: [
-        { values: [4,9,7,15,12,10,8], active: 7, candidate: 3, explanation: "Insert 3 at the next open array index, 7. The complete-tree shape is preserved.", prediction: "parent" },
+        { values: [4,9,7,15,12,10,8,3], active: 7, candidate: 3, explanation: "Append 3 at the next open array index, 7. The complete-tree shape is preserved.", prediction: "parent" },
         { values: [4,9,7,3,12,10,8,15], active: 3, candidate: 3, explanation: "The inserted 3 is smaller than its parent 15, so swap them.", prediction: "swap" },
         { values: [4,3,7,9,12,10,8,15], active: 1, candidate: 3, explanation: "Now 3 is at index 1. It is smaller than parent 4, so swap again.", prediction: "swap" },
         { values: [3,4,7,9,12,10,8,15], active: 0, candidate: 3, explanation: "3 reaches the root. No parent remains, so sift-up is complete.", prediction: "finish" }
@@ -321,7 +321,7 @@
   function predictionChoices(config) {
     const choicesByType = {
       array: ["inspect", "finish"], search: ["continue", "found"], binary: ["right", "found"],
-      recursion: ["call", "return", "finish"], list: ["follow", "null", "finish"],
+      recursion: ["call", "return", "finish"], list: ["follow", "null", "save", "relink", "finish"],
       doubly: ["backward", "forward", "finish"], circular: ["next", "head", "finish"],
       stack: ["push", "peek", "pop", "finish"], queue: ["enqueue", "dequeue", "finish"],
       tree: ["children", "left", "right", "finish"], bst: ["left", "right", "found"],
