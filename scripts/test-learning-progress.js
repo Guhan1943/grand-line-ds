@@ -27,6 +27,22 @@ assert.equal(store.snapshot().challenges[challenge.id].status, "in-progress");
 store.recordAttempt(challenge, { correct: true, hintsUsed: 2, answer: "2" });
 assert.equal(store.snapshot().challenges[challenge.id].status, "completed", "hinted correct answer is Completed");
 assert.equal(store.getSectionStatus("11.4"), "studied");
+const recommendationEngine = {
+  difficulties: ["beginner", "intermediate", "interview"],
+  list() {
+    return [
+      { id: "first", title: "First in curriculum", operation: "traverse", difficulty: "beginner" },
+      { id: "weak", title: "Weak topic", operation: "access", difficulty: "beginner" }
+    ];
+  }
+};
+const freshRecommendationStore = api.createStore(memoryStorage());
+freshRecommendationStore.load();
+assert.equal(freshRecommendationStore.recommendation(recommendationEngine).challenge.id, "first", "default recommendation follows curriculum order");
+const weakChallenge = { id: "weak", title: "Weak topic", difficulty: "beginner", sectionIds: [] };
+freshRecommendationStore.recordAttempt(weakChallenge, { correct: false, hintsUsed: 0, answer: "x" });
+freshRecommendationStore.recordAttempt(weakChallenge, { correct: false, hintsUsed: 0, answer: "x" });
+assert.equal(freshRecommendationStore.recommendation(recommendationEngine).challenge.id, "weak", "repeated misses prioritize a weak area");
 store.recordAttempt(challenge, { correct: true, hintsUsed: 0, answer: "2" });
 assert.equal(store.snapshot().challenges[challenge.id].status, "mastered", "independent correct attempt grants Mastered");
 store.recordAttempt(challenge, { correct: false, hintsUsed: 0, answer: "wrong" });
