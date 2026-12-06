@@ -2,7 +2,7 @@
 
 **Branch:** \`feature/phase-3-experiments-templates-persistence\`  
 **Base:** \`main\` after Phase 2 PR #5 merge  
-**Status:** Final automated CI passed; real-browser/device verification remains before marking Phase 3 complete.  
+**Status:** Merged in PR #6; final automated CI passed. Real-browser/device verification remains outstanding.  
 **Production deployment:** Not performed.
 
 ## Scope delivered
