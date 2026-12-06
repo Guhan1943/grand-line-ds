@@ -203,7 +203,7 @@
     if (state.active) {
       const active = state.active;
       const card = node("article", "experiment-card experiment-active-card");
-      card.append(cardTop("active", active.updatedAt), node("h3", "", active.name));
+      card.append(cardTop(active.status === "completed" ? "completed" : "active", active.updatedAt), node("h3", "", active.name));
       card.append(node("p", "", "Array · " + active.operation + " · Step " + (active.cursor + 1)));
       const actions = node("div", "experiment-card-actions");
       actions.append(actionButton("Open visualizer", "open", active.id, true), actionButton("Rename", "rename", active.id), actionButton("Close and save", "close", active.id));
@@ -279,6 +279,7 @@
           const top = node("div", "experiment-card-top");
           top.append(node("span", "template-category", groupData.custom ? "Custom" : groupData.title), node("span", "template-difficulty", item.difficulty || "all"));
           card.append(top, node("h3", "", item.name), node("p", "", item.description || "Array example template."), node("p", "template-meta", "Array · " + item.operation + " · [" + item.inputs.values + "]"));
+          if (groupData.custom) card.append(node("p", "template-meta", "Created " + new Date(item.createdAt).toLocaleDateString() + " · Modified " + new Date(item.updatedAt).toLocaleDateString()));
           const details = node("details", "template-preview");
           details.append(node("summary", "", "Preview inputs"));
           const definition = node("dl");
@@ -405,8 +406,10 @@
     if (name === null) return;
     const description = window.prompt("Short description (optional):", "Reusable Array " + active.operation + " inputs.");
     if (description === null) return;
+    const difficulty = window.prompt("Difficulty: beginner, intermediate, interview, or all", "all");
+    if (difficulty === null) return;
     try {
-      const template = Store.createTemplate({ name: name, description: description, operation: active.operation, inputs: active.inputs, difficulty: "all" }, Date.now());
+      const template = Store.createTemplate({ name: name, description: description, operation: active.operation, inputs: active.inputs, difficulty: difficulty.trim().toLowerCase() }, Date.now());
       template.name = Store.uniqueName(template.name, allTemplateNames());
       templates.push(template);
       persistTemplates();
@@ -446,9 +449,11 @@
       if (value === null) return;
       const description = window.prompt("Description:", item.description);
       if (description === null) return;
+      const difficulty = window.prompt("Difficulty: beginner, intermediate, interview, or all", item.difficulty || "all");
+      if (difficulty === null) return;
       try {
         const unique = Store.uniqueName(name.trim() || item.name, allTemplateNames().filter(existing => existing.toLocaleLowerCase() !== item.name.toLocaleLowerCase()));
-        templates = Store.updateTemplate(templates, id, { name: unique, description: description, inputs: { values: values, argument: argument, value: value } }, Date.now());
+        templates = Store.updateTemplate(templates, id, { name: unique, description: description, difficulty: difficulty.trim().toLowerCase(), inputs: { values: values, argument: argument, value: value } }, Date.now());
         persistTemplates();
       } catch (error) { toast(error.message); }
     }
