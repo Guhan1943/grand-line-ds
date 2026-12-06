@@ -141,3 +141,8 @@ html[data-reduced-motion="no-preference"] *,html[data-reduced-motion="no-prefere
 .search-preview-metadata{padding:9px;border:1px solid var(--workspace-border);border-radius:7px;background:var(--workspace-surface);overflow-wrap:anywhere}
 .global-search-dialog{width:min(680px,calc(100vw - 28px))}
 .global-search-dialog.is-full-search{width:min(1240px,calc(100vw - 24px))}
+
+.search-related-categories{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.search-related-categories button{padding:5px 8px;border:1px solid var(--workspace-border);border-radius:16px;background:var(--workspace-surface);color:var(--workspace-text);font-size:9px;cursor:pointer}
+.search-error-banner{display:grid;gap:5px;padding:10px;margin-bottom:7px;border:1px solid #a85c51;border-radius:8px;background:var(--workspace-surface-raised);font-size:10px}
+.search-error-banner span{color:var(--workspace-muted)}
