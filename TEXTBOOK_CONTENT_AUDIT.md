@@ -59,12 +59,15 @@ These are not automatically gaps. The section's main purpose is explanatory, mat
 - All 225 lesson sections now have a non-empty, section-specific trace panel; the generic placeholder scan found no remaining trace placeholders.
 - 91 of 225 lessons have Java code panels. The remaining 134 sections are the conceptual, mathematical, comparison, or survey sections described above.
 - The repository validator checks the shared lesson data and the Chapter 2/app integration.
-- GitHub Actions run 441 passed, including lesson validation and Java compilation, on commit 359aa0e.
-- A newer run is in progress for the latest additions. Do not merge until that latest workflow also passes.
+- GitHub Actions validation run **487** passed on commit `4bb1c1567aeea460367bd16ccde00480ce900f9d`; all validation steps passed, including lesson/workspace contracts, JavaScript syntax checks, Phase 6 acceptance checks, and Java compilation.
+- Java compilation result: **113/113 snippets compiled**.
+- The Vercel deployment workflow triggered by the same commit completed successfully.
+- Topic taxonomy validation: all **225/225** curriculum sections have exactly one explicit section mapping; all **32** topic IDs are recognized and have at least one mapped section; no duplicate, missing, or orphan section mappings were found.
+- Topic search now includes section ID, section title, and chapter title. Book View preserves expanded chapter state during rerenders.
 
 ## Remaining review
 
 1. Verify each trace's exact algorithm assumptions and edge cases against the cited textbook section, not just its broad topic.
 2. Run the latest GitHub Actions workflow and fix any Java compilation or lesson-contract failures.
 3. Confirm that the application renders the updated trace/code panels correctly for every chapter.
-4. Update this file with the final workflow run and any remaining source limitations before marking the audit complete.
+4. Manually inspect the rendered lesson panels in a browser across representative chapters; automated checks do not replace visual and interaction testing.
