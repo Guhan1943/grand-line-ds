@@ -56,6 +56,7 @@ function emitNotice(input){
   const prefs=settings.snapshot().notifications||{};
   const critical=Boolean(input.critical)||input.category==="errors"||input.category==="save-failures";
   if(!critical&&prefs[input.category]===false)return null;
+  if(critical){const existing=notices.snapshot().find(item=>item.critical&&!item.resolved&&item.category===input.category&&item.title===input.title);if(existing)return existing;}
   const record=notices.add(input);
   if(!window.GrandLineWorkspace||window.GrandLineWorkspace.getCurrentPage()!=="visualizer")renderNoticeToast(record);
   renderNotificationBadge();return record;
