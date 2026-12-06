@@ -68,6 +68,10 @@ GitHub Actions run **#365** (ID `47679307560`) passed on the current implementat
 - Clipboard access depends on browser permissions and secure-context support.
 - No production deployment is included.
 
+## Follow-up mobile visualizer fix
+
+A post-merge mobile report identified that operation-specific input fields could remain visible even when the visualizer marked them hidden. The `.viz-input-field` grid display rule overrode the browser hidden behavior. The follow-up fix adds an explicit `[hidden]` display rule and a visualizer contract regression assertion. This fixes the visible form state on narrow screens; the deterministic execution engine and operation handlers remain unchanged.
+
 ## Review and deployment
 
 Work is isolated on \`feature/phase-7-java-synchronized-visualization\`. Do not merge the pull request or deploy Phase 7 without separate project-owner authorization.
