@@ -100,7 +100,7 @@ function init(){
   document.getElementById("workspaceSidebarToggle").addEventListener("click",function(){setSidebarCollapsed(!body.classList.contains("sidebar-collapsed"));});
   document.getElementById("workspaceMobileMenu").addEventListener("click",function(){body.classList.contains("drawer-open")?closeDrawer():openDrawer();});
   overlay.addEventListener("click",closeDrawer);
-  document.getElementById("workspaceThemeToggle").addEventListener("click",function(){const next=body.dataset.theme==="dark"?"light":"dark";applyTheme(next);safeWrite(THEME_KEY,next);});
+  document.getElementById("workspaceThemeToggle").addEventListener("click",function(){const next=body.dataset.theme==="dark"?"light":"dark";applyTheme(next);safeWrite(THEME_KEY,next);document.dispatchEvent(new CustomEvent("grand-line:theme-changed",{detail:{theme:next}}));});
   navLinks.forEach(function(link){link.addEventListener("click",function(){showPage(link.dataset.workspaceTarget,true);});});
   window.addEventListener("hashchange",function(){showPage(window.location.hash.slice(1),false);});
   window.addEventListener("popstate",function(){showPage(window.location.hash.slice(1),false);});
