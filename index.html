@@ -154,6 +154,31 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div class="stat"><strong id="statMastered">0</strong><span>Lessons mastered</span></div>
 </section>
 
+<section class="guided-learning-panel" id="guidedLearningPath" aria-labelledby="guidedLearningTitle">
+  <div class="guided-learning-heading">
+    <div><div class="eyebrow">Your next steps</div><h2 id="guidedLearningTitle">Learn it. See it. Solve it.</h2>
+      <p id="guidedLearningDescription">Follow a short learning loop: understand the current lesson, explore an example, then test your understanding.</p></div>
+    <span class="guided-learning-current" id="guidedLearningCurrent" aria-live="polite">Getting your next step…</span>
+  </div>
+  <ol class="guided-learning-steps" aria-label="Guided learning sequence">
+    <li class="guided-learning-step" data-guided-stage="learn">
+      <span class="guided-learning-step-number" aria-hidden="true">1</span>
+      <div><strong>Learn the concept</strong><p>Read the explanation and work through the Java example.</p>
+        <button class="workspace-action workspace-action-primary" type="button" data-guided-action="learn">Open current lesson</button></div>
+    </li>
+    <li class="guided-learning-step" data-guided-stage="visualize">
+      <span class="guided-learning-step-number" aria-hidden="true">2</span>
+      <div><strong>See it in action</strong><p>Step through the operation and explain each state change.</p>
+        <button class="workspace-action" type="button" data-guided-action="visualize">Open visualizer</button></div>
+    </li>
+    <li class="guided-learning-step" data-guided-stage="practice">
+      <span class="guided-learning-step-number" aria-hidden="true">3</span>
+      <div><strong>Test your understanding</strong><p>Predict the result, use hints only when needed, and review the explanation.</p>
+        <button class="workspace-action" type="button" data-guided-action="practice">Practice a challenge</button></div>
+    </li>
+  </ol>
+</section>
+
 <section class="panel" id="lessonPanel">
   <div class="lesson-top">
     <div>
