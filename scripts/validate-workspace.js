@@ -39,10 +39,10 @@ assert.equal((html.match(/id="nextSection"/g) || []).length, 1, "next lesson con
 assert.ok(html.includes('class="lesson-sequence-track"') && html.includes('role="progressbar"'), "curriculum position needs an accessible progress indicator");
 assert.ok(html.includes('id="lessonSequenceProgress"'), "curriculum position progress fill is missing");
 assert.ok(html.includes('id="lessonSequenceLabel"'), "curriculum position label is missing");
-assert.ok(js.includes("function getSectionPosition("), "lesson position calculation is missing");
-assert.ok(js.includes("function adjacentSectionId("), "adjacent lesson lookup is missing");
-assert.ok(js.includes("previousButton.disabled = !previous"), "previous navigation must disable at the start of the curriculum");
-assert.ok(js.includes("nextButton.disabled = !next"), "next navigation must disable at the end of the curriculum");
+assert.ok(html.includes("function getSectionPosition("), "lesson position calculation is missing");
+assert.ok(html.includes("function adjacentSectionId("), "adjacent lesson lookup is missing");
+assert.ok(html.includes("previousButton.disabled = !previous"), "previous navigation must disable at the start of the curriculum");
+assert.ok(html.includes("nextButton.disabled = !next"), "next navigation must disable at the end of the curriculum");
 assert.ok(css.includes("lesson-navigation-actions"), "lesson navigation layout styles are missing");
 assert.ok(css.includes("lesson-sequence-track"), "curriculum position styles are missing");
 console.log("Workspace shell checks passed: navigation, accessibility, responsive behavior, and Phase 2 lesson sequence.");
