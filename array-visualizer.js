@@ -185,7 +185,7 @@ root.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("
 $("vizInspector").querySelector("summary").addEventListener("click",()=>{inspectorManual=true;});
 $("vizInspector").addEventListener("toggle",()=>{if(inspectorManual){try{window.localStorage.setItem(INSPECTOR_KEY,$("vizInspector").open?"open":"closed");}catch(error){}saveSession(true);}});
 $("vizValues").addEventListener("input",()=>{updateInputs();saveSession(true);});$("vizArgument").addEventListener("input",()=>saveSession(true));$("vizValue").addEventListener("input",()=>saveSession(true));$("vizExamplePreset").addEventListener("change",()=>{applyPreset($("vizExamplePreset").value);saveSession(true);});$("vizBuild").addEventListener("click",build);$("vizRestore").addEventListener("click",restore);
-$("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();});
+$("vizSort").addEventListener("click",()=>{const current=values();if(!current||current.length>window.ArrayExecutionEngine.MAX_ARRAY_SIZE){$("vizError").textContent="Correct the array values before sorting; use at most 20 valid integers.";return;}const sortedValues=current.slice().sort((a,b)=>a-b);$("vizValues").value=sortedValues.join(",");$("vizError").textContent="";updateInputs();saveSession(true);});
 $("vizReset").addEventListener("click",()=>{stop();cursor=0;draw();saveSession(true);});
 $("vizPrev").addEventListener("click",()=>{stop();cursor=Math.max(0,cursor-1);draw();saveSession(true);});
 $("vizNext").addEventListener("click",()=>{stop();cursor=Math.min(trace.steps.length-1,cursor+1);draw();saveSession(true);});
@@ -221,7 +221,7 @@ history=window.ArrayExecutionHistory.buildHistory(trace.steps,8);
 const byId=session.stepId?trace.steps.findIndex(step=>step.id===session.stepId):-1;
 cursor=byId>=0?byId:Math.max(0,Math.min(session.cursor,trace.steps.length-1));
 $("vizValues").value=savedInputs.values;$("vizArgument").value=savedInputs.argument;$("vizValue").value=savedInputs.value;
-updateInputs();draw();
+updateInputs();draw();saveSession(false,false);
 }catch(error){trace=null;history=null;builtInputs=null;$("vizError").textContent="The saved execution could not be rebuilt: "+error.message;}
 }else clearExecution();
 if(window.GrandLineExperiments)window.GrandLineExperiments.renderSessionSwitcher();
@@ -233,6 +233,4 @@ const initial=window.GrandLineExperiments.ensureActive({operation:"traverse",inp
 restoreSession(initial);
 window.GrandLineExperiments.renderSessionSwitcher();
 }else updateInputs();
-}
-updateInputs();
 })();
