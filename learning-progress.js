@@ -136,9 +136,11 @@
     }
     function recommendation(engine) {
       const all = engine.list();
+      const operationOrder = ["traverse", "access", "update", "insert", "delete", "linearSearch", "binarySearch"];
       const sequence = all.slice().sort((a, b) => {
+        const operation = operationOrder.indexOf(a.operation) - operationOrder.indexOf(b.operation);
         const difficulty = engine.difficulties.indexOf(a.difficulty) - engine.difficulties.indexOf(b.difficulty);
-        return difficulty || a.title.localeCompare(b.title);
+        return operation || difficulty;
       });
       const weak = sequence.filter(item => {
         const record = state.challenges[item.id];
