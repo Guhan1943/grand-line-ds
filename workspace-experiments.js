@@ -180,10 +180,11 @@
     const limit = document.getElementById("vizExperimentLimit");
     if (limit) limit.textContent = state.saved.length + " / " + Store.MAX_SAVED_EXPERIMENTS + " saved";
   }
-  function cardTop(status, updated) {
+  function cardTop(status, updated, created) {
     const top = node("div", "experiment-card-top");
     top.append(node("span", "experiment-status status-" + status, status.charAt(0).toUpperCase() + status.slice(1)));
-    top.append(node("span", "experiment-updated", updated ? new Date(updated).toLocaleString() : ""));
+    const dates = (created ? "Created " + new Date(created).toLocaleString() : "") + (updated ? " · Updated " + new Date(updated).toLocaleString() : "");
+    top.append(node("span", "experiment-updated", dates));
     return top;
   }
   function renderExperimentPage() {
@@ -203,7 +204,7 @@
     if (state.active) {
       const active = state.active;
       const card = node("article", "experiment-card experiment-active-card");
-      card.append(cardTop(active.status === "completed" ? "completed" : active.status === "paused" ? "paused" : "active", active.updatedAt), node("h3", "", active.name));
+      card.append(cardTop(active.status === "completed" ? "completed" : active.status === "paused" ? "paused" : "active", active.updatedAt, active.createdAt), node("h3", "", active.name));
       card.append(node("p", "", "Array · " + active.operation + " · Step " + (active.cursor + 1)));
       const actions = node("div", "experiment-card-actions");
       actions.append(actionButton("Open visualizer", "open", active.id, true), actionButton("Rename", "rename", active.id), actionButton("Close and save", "close", active.id));
@@ -226,7 +227,7 @@
       const list = node("div", "experiment-list");
       items.forEach(function (item) {
         const card = node("article", "experiment-card");
-        card.append(cardTop(status, item.updatedAt), node("h3", "", item.name));
+        card.append(cardTop(status, item.updatedAt, item.createdAt), node("h3", "", item.name));
         card.append(node("p", "", "Array · " + item.operation + " · Step " + (item.cursor + 1)));
         const actions = node("div", "experiment-card-actions");
         actions.append(actionButton(status === "archived" ? "Restore" : "Resume", "restore", item.id, true), actionButton("Rename", "rename", item.id));
