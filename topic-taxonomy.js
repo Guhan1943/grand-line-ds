@@ -1,8 +1,8 @@
 /*
  * Topic taxonomy for Grand Line DSA.
  *
- * This taxonomy classifies existing textbook sections; it does not duplicate
- * lesson content. Section-to-topic mappings are the source of truth here.
+ * This taxonomy organises the existing lesson catalogue by DSA topic.
+ * Topic-to-lesson mappings are the source of truth for topic navigation.
  * A section may belong to more than one topic.
  */
 (function (global) {
