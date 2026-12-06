@@ -82,7 +82,8 @@ function renderNotificationCenter(){
 }
 function renderProfile(){
   const button=$("#workspaceProfileButton");if(button)button.innerHTML=avatarMarkup("small")+'<span class="profile-button-name">'+esc(profile.displayName)+'</span>';
-  const root=$("#profileMenuContent");if(root)root.innerHTML='<div class="profile-summary">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div><div class="profile-shortcuts"><button type="button" data-profile-action="edit">Edit profile</button><button type="button" data-profile-action="progress">View learning progress</button><button type="button" data-profile-action="settings">Settings</button><button type="button" data-profile-action="backup">Export backup</button></div><p class="settings-footnote">Profile and learning data stay in this browser. No sign-in or cloud sync is available.</p>';
+  const stats=window.GrandLineLearningProgress&&window.GrandLineLearningProgress.stats?window.GrandLineLearningProgress.stats():{challengesCompleted:0,operationsExplored:0,attempts:0};
+  const root=$("#profileMenuContent");if(root)root.innerHTML='<div class="profile-summary">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div><div class="profile-learning-stats"><div><strong>'+stats.challengesCompleted+'</strong><span>Challenges completed</span></div><div><strong>'+stats.operationsExplored+'/7</strong><span>Array operations explored</span></div><div><strong>'+stats.attempts+'</strong><span>Attempts recorded</span></div></div><div class="profile-shortcuts"><button type="button" data-profile-action="edit">Edit profile</button><button type="button" data-profile-action="progress">View learning progress</button><button type="button" data-profile-action="settings">Settings</button><button type="button" data-profile-action="backup">Export backup</button></div><p class="settings-footnote">Profile and learning data stay in this browser. No sign-in or cloud sync is available.</p>';
 }
 function buildSearchIndex(){
   const items=[],push=item=>items.push(item);
@@ -260,7 +261,7 @@ function init(){
     const action=button.dataset.notificationAction,id=button.dataset.id;
     if(action==="read-all")notices.snapshot().forEach(x=>notices.markRead(x.id));
     if(action==="read")notices.markRead(id);
-    if(action==="resolve")notices.resolve(id);
+    if(action==="resolve"){notices.resolve(id);const toastNode=document.querySelector('[data-notification-toast="'+id+'"]');if(toastNode)toastNode.remove();}
     if(action==="clear")notices.clear(id);
     renderNotificationCenter();renderNotificationBadge();
   });
@@ -297,7 +298,11 @@ function init(){
   document.addEventListener("grand-line:experiment-save-status",event=>{
     const detail=event.detail||{};
     if(detail.status==="failed")emitNotice({category:"save-failures",critical:true,title:"Experiment save failed",message:detail.message||"Your changes remain in this tab. Retry saving."});
-    else if(detail.status==="saved")emitNotice({category:"save-notifications",title:"Experiment saved",message:detail.message||"Your experiment was saved."});
+    else if(detail.status==="saved"){
+      notices.snapshot().filter(item=>item.category==="save-failures"&&item.critical&&!item.resolved).forEach(item=>{notices.resolve(item.id);const node=document.querySelector('[data-notification-toast="'+item.id+'"]');if(node)node.remove();});
+      renderNotificationCenter();renderNotificationBadge();
+      emitNotice({category:"save-notifications",title:"Experiment saved",message:detail.message||"Your experiment was saved."});
+    }
   });
   document.addEventListener("grand-line:experiment-activity",event=>emitNotice(Object.assign({category:"experiment-activity"},event.detail||{})));
   document.addEventListener("grand-line:challenge-completed",event=>emitNotice(Object.assign({category:"challenge-completions",title:"Challenge completed"},event.detail||{})));
