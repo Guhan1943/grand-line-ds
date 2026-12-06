@@ -325,4 +325,4 @@ The phased prompts and acceptance criteria are maintained in [`docs/visualizer-i
 
 ### Implementation status
 
-No new implementation is authorized. Do not mark requirements implemented until code is built and verified against acceptance criteria.
+Phase 0, Phase 1, and Phase 2 have been implemented and merged; their documented manual verification items remain outstanding where noted in their phase reports. Phase 3 is authorized and in progress on `feature/phase-3-experiments-templates-persistence`; do not mark its requirements implemented until the final CI and acceptance checks pass. Phases 4–6 have not been authorized. Production deployment remains separately gated and has not been authorized.
