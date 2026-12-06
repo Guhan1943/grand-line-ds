@@ -2,8 +2,7 @@
  * Canonical lesson concept index for Grand Line DSA.
  *
  * Lesson HTML, Java code, traces, and problem content remain in their
- * existing lesson/resource files. This registry only indexes textbook
- * sections and connects them to topic classifications.
+ * existing lesson/resource files. This registry indexes lessons and connects them to topic classifications.
  *
  * Initial granularity: one concept entry per lesson. Topic
  * classification is many-to-many; the canonical lesson remains in one place.
