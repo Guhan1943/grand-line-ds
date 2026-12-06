@@ -91,6 +91,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <link rel="stylesheet" href="./workspace.css">
 <link rel="stylesheet" href="./experiment-workspace.css">
 <link rel="stylesheet" href="./learning-workspace.css">
+<link rel="stylesheet" href="./lesson-visualizations.css">
 <link rel="stylesheet" href="./workspace-app.css">
 </head>
 <body>
@@ -155,35 +156,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div class="stat"><strong id="statMastered">0</strong><span>Lessons mastered</span></div>
 </section>
 
-<section class="guided-learning-panel" id="guidedLearningPath" aria-labelledby="guidedLearningTitle">
-  <div class="guided-learning-heading">
-    <div><div class="eyebrow">Your next steps</div><h2 id="guidedLearningTitle">Learn it. See it. Solve it.</h2>
-      <p id="guidedLearningDescription">Follow a short learning loop: understand the current lesson, explore an example, then test your understanding.</p></div>
-    <span class="guided-learning-current" id="guidedLearningCurrent" aria-live="polite">Getting your next step…</span>
-  </div>
-  <ol class="guided-learning-steps" aria-label="Guided learning sequence">
-    <li class="guided-learning-step" data-guided-stage="learn">
-      <span class="guided-learning-step-number" aria-hidden="true">1</span>
-      <div><strong>Learn the concept</strong><p>Read the explanation and work through the Java example.</p>
-        <button class="workspace-action workspace-action-primary" type="button" data-guided-action="learn">Open current lesson</button></div>
-    </li>
-    <li class="guided-learning-step" data-guided-stage="visualize">
-      <span class="guided-learning-step-number" aria-hidden="true">2</span>
-      <div><strong>See it in action</strong><p>Step through the operation and explain each state change.</p>
-        <button class="workspace-action" type="button" data-guided-action="visualize">Open visualizer</button></div>
-    </li>
-    <li class="guided-learning-step" data-guided-stage="predict">
-      <span class="guided-learning-step-number" aria-hidden="true">3</span>
-      <div><strong>Predict the next result</strong><p>Think through the operation before checking the answer.</p>
-        <button class="workspace-action" type="button" data-guided-action="predict">Try a prediction</button></div>
-    </li>
-    <li class="guided-learning-step" data-guided-stage="practice">
-      <span class="guided-learning-step-number" aria-hidden="true">4</span>
-      <div><strong>Practise independently</strong><p>Solve a harder task and use hints only when you need them.</p>
-        <button class="workspace-action" type="button" data-guided-action="practice">Practise independently</button></div>
-    </li>
-  </ol>
-</section>
+
 
 <section class="panel" id="lessonPanel">
   <div class="lesson-top">
@@ -203,6 +176,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
     </div>
   </div>
   <div id="lessonBody" class="lesson-body"></div>
+  <section class="lesson-visualization" id="lessonVisualization" aria-label="Concept visualization" hidden></section>
   <pre id="lessonCode" class="java-code" hidden></pre>
   <div id="lessonTrace" class="trace" hidden></div>
   <div class="lesson-sequence" aria-label="Curriculum position">
@@ -321,6 +295,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
 <script src="./workspace.js"></script>
 <script src="./experiment-store.js"></script>
 <script src="./workspace-experiments.js"></script>
+<script src="./lesson-visualizations.js"></script>
 <script src="./visualizer.js" defer></script>
 <script>
 (function(){
@@ -489,6 +464,7 @@ function renderLesson(){
   } else {
     body.innerHTML = '<div class="lesson-placeholder"><strong>Lesson content not added yet.</strong><br>This lesson is part of the learning path. Its explanation, Java examples, dry run, complexity analysis and practice exercises can be expanded as the curriculum grows.</div>';
   }
+  document.dispatchEvent(new CustomEvent("grand-line:lesson-rendered", { detail: { sectionId: item.section[0], title: item.section[1] } }));
   document.getElementById("lessonSource").textContent = "Module " + item.chapter.number + " · " + item.chapter.title;
   const position = getSectionPosition(item.section[0]);
   const previous = adjacentSectionId(item.section[0], -1);
