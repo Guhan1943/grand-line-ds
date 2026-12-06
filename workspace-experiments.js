@@ -492,9 +492,10 @@
       if (event.target.id !== "templateImportFile" || !event.target.files || !event.target.files[0]) return;
       const file = event.target.files[0];
       try {
-        if (file.type && file.type !== "application/json" && !file.name.toLowerCase().endsWith(".json")) {
+        if (file.type !== "application/json" && !file.name.toLowerCase().endsWith(".json")) {
           throw new Error("Choose a JSON template file.");
         }
+        if (file.size > 1048576) throw new Error("Template import files must be 1 MB or smaller.");
         const parsed = Store.parseTemplateImport(await file.text());
         if (!parsed.ok) throw new Error(parsed.error);
         const merged = Store.mergeTemplates(templates, parsed.templates, builtIns.map(item => item.name), Date.now());
