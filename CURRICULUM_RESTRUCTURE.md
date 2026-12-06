@@ -87,7 +87,7 @@ A learner's personal status (not started / in progress / studied / mastered) is 
 
 ### Phase B — Content audit and repair
 - [x] Source-audit Chapters 1–2 against the chapter body (Chapter 1, pp. 16–61; Chapter 2, pp. 62–74). Chapter 1 sections 1.1–1.28 and Chapter 2 sections 2.1–2.12 were checked in source order. Figure-only formulas/code in Chapter 1 problem sets remain explicitly partial and are not treated as fully transcribed. Chapter 2 now has explicit traces for call-stack memory, recursion versus iteration, binary backtracking, k-ary strings, eight-neighbor regions and the source recurrence T(n) = 2T(n − 1) + 2ⁿ.
-- [ ] Audit Chapters 3–7 for section-specific explanations, Java code and dry runs.
+- [ ] Source-audit Chapters 4–7 for section-level examples, Java code and source-faithful dry runs.
   - [x] Chapter 3 source-audited against pp. 74–161. Replaced generic material in 3.3–3.12 with section-specific explanations and traces; corrected the unrelated StackDemo in 3.12. The XOR-pointer section is conceptual only for Java; figure-based unrolled-list formulas and skip-list implementation diagrams remain labelled source limitations. Java problem solutions still require independent compilation and verification.
 - [ ] Repair Chapter 8, including the newly indexed 8.6 and 8.7.
 - [ ] Audit Chapters 9–15 algorithm-by-algorithm.
@@ -100,9 +100,11 @@ A learner's personal status (not started / in progress / studied / mastered) is 
 - [ ] Do not claim full coverage of the book's approximately 700 problems without a completed reconciliation.
 
 ### Phase D — Learning experience
+- [x] Standardize all non-Chapter-3 lessons (Chapters 1, 2 and 4–21) to the Chapter 3 lesson layout: numbered concept, intuition, core explanation, Java mapping where applicable, complexity guidance, common mistakes, understanding checks, practice and mastery checkpoint. Preserve existing code panels and source text. Conceptual/mathematical sections are not forced to contain Java code.
 - [ ] Show source coverage separately from lesson quality and learner mastery.
 - [ ] Add section prerequisites and recommended learning order without changing book order.
 - [ ] Keep interview supplements explicitly labelled.
+- [ ] Source-audit the new guided trace panels against the exact textbook algorithms; some chapter-level traces are illustrative scaffolds rather than complete per-section worked solutions.
 - [ ] Run curriculum, lesson-contract, Java compilation and dry-run regression checks.
 
 ## 6. Acceptance criteria
