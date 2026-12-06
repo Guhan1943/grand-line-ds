@@ -1,6 +1,7 @@
 (function (global) {
   "use strict";
 
+  const JavaReference = global.ArrayJavaReference || (typeof require === "function" ? require("./java-reference.js") : null);
   const MAX_ARRAY_SIZE = 20;
   const PSEUDOCODE = {
     traverse: [
@@ -142,6 +143,7 @@
         })(),
         variables: Object.assign({}, variables || {}),
         pseudocodeLine: line,
+        javaLine: JavaReference ? JavaReference.getLine(operation, line) : null,
         explanation: explanation,
         counters: { operations: operations, comparisons: comparisons, total: operations + comparisons }
       });
