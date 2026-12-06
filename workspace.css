@@ -81,6 +81,9 @@ body[data-theme="light"] .java-code,body[data-theme="light"] .lesson-body code{b
 body[data-theme="light"] .trace,body[data-theme="light"] .visualizer-explanation{background:#edf6f2;color:#29483f}
 body[data-theme="light"] .book-problem-list details,body[data-theme="light"] .chapter{background:#f8fafb}
 body[data-theme="light"] .chapter summary:hover,body[data-theme="light"] .section-open:hover{background:#edf3f4}
+/* The roadmap buttons use the legacy --text token, which remains dark-theme-only. */
+body[data-theme="light"] .section-open{color:var(--workspace-text)}
+body[data-theme="light"] .section-open .section-name{color:inherit}
 body[data-theme="light"] .section-open[aria-current="true"]{background:#e9f3ef;border-color:#8ab8a8}
 body[data-theme="light"] .subtle-button,body[data-theme="light"] .visualizer-actions button{background:#f3f7f8;color:var(--workspace-text);border-color:#cbd7dc}
 body[data-theme="light"] .visualizer-cell-value{background:#f1f6f7;color:#1e3039;border-color:#b9cbd2}
