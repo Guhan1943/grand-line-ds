@@ -125,12 +125,14 @@
     }
   }
   function setSaveStatus(next) {
+    const previous = saveState;
     saveState = next;
     const status = document.getElementById("vizSaveState");
     if (status) {
       status.textContent = next === "saving" ? "Saving…" : next === "failed" ? "Save failed" : "Saved";
       status.dataset.state = next;
     }
+    if (next !== previous && (next === "saved" || next === "failed")) document.dispatchEvent(new CustomEvent("grand-line:experiment-save-status", { detail: { status: next, message: next === "failed" ? "Experiment changes could not be saved. Retry is available." : "Experiment changes were saved." } }));
     const retry = document.getElementById("vizRetrySave");
     if (retry) retry.hidden = next !== "failed";
     renderExperimentPage();
@@ -323,6 +325,7 @@
     renderExperimentPage();
     renderSessionSwitcher();
     dispatchRestore(state.active);
+    document.dispatchEvent(new CustomEvent("grand-line:experiment-activity", { detail: { title: "Experiment started", message: "A new " + (state.active.operation || "Array") + " experiment is active." } }));
     return true;
   }
   function updateActive(snapshot, options) {
