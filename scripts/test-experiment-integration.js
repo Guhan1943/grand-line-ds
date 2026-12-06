@@ -46,6 +46,11 @@ assert.ok(html.includes('grandLineDSA.bookProgress.v1'), "The existing learning 
   "saveSession(false,false)"
 ].forEach(token => assert.ok(visualizer.includes(token), "Missing visualizer session contract: " + token));
 
+const restoreStart = visualizer.indexOf("function restoreSession(session)");
+const restoreEnd = visualizer.indexOf('window.addEventListener("grand-line:restore-experiment"', restoreStart);
+assert.ok(restoreStart >= 0 && restoreEnd > restoreStart);
+assert.ok(!visualizer.slice(restoreStart, restoreEnd).includes("play()"), "Restored sessions must never autoplay.");
+
 assert.ok(store.includes("schemaVersion"));
 assert.ok(store.includes("function normalizeState"));
 assert.ok(store.includes("function normalizeTemplateCollection"));
