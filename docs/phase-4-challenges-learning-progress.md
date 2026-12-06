@@ -1,7 +1,7 @@
 # Phase 4 — Challenges, Learning Progress, and Lesson Integration
 
-**Branch:** \`feature/phase-4-challenges-learning-progress\`  
-**Base:** \`main\` at Phase 3 merge commit \`495a4534393dfd2e39bf53e53488069c3f908d7e\`  
+**Branch:** `feature/phase-4-challenges-learning-progress`  
+**Base:** `main` at Phase 3 merge commit `495a4534393dfd2e39bf53e53488069c3f908d7e`  
 **Status:** Implementation prepared; GitHub Actions CI passed on the completed branch head. Real-browser/device and accessibility acceptance checks remain outstanding.  
 **Production deployment:** Not performed or authorized.
 
@@ -21,8 +21,8 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 
 ## Learning progress and persistence
 
-- Added versioned local progress at \`grandLineDSA.learningProgress.v1\`.
-- Migrates existing \`grandLineDSA.bookProgress.v1\` statuses and legacy \`grandLineDSA.bookProgress\` markers without discarding the existing book progress key.
+- Added versioned local progress at `grandLineDSA.learningProgress.v1`.
+- Migrates existing `grandLineDSA.bookProgress.v1` statuses and legacy `grandLineDSA.bookProgress` markers without discarding the existing book progress key.
 - Mirrors section status updates back to the existing book progress key so the current lesson and roadmap continue to use their established renderer.
 - Tracks challenge attempts, hints used, correctness, completion/mastery status, unique explored Array operations, and recent activity.
 - Operation exploration is idempotent: replaying a completed operation does not increase the explored count.
@@ -39,18 +39,18 @@ Phase 4 implements the challenge and learning layer against the current Array ex
 
 ## Files added or changed
 
-- \`challenge-engine.js\` — deterministic challenge scenarios, answer checking, hint metadata, and section mapping.
-- \`learning-progress.js\` — versioned local progress schema, legacy migration, attempt/mastery rules, operation exploration, and recommendations.
-- \`workspace-learning.js\` — Challenges and Progress page UI, hint/retry flow, filters, lesson actions, and visualizer context.
-- \`learning-workspace.css\` — responsive challenge, progress, and lesson-context styles.
-- \`index.html\` — challenge/progress page integration, script/style loading, and a small public lesson navigation/status API.
-- \`scripts/test-challenge-engine.js\` — deterministic catalog and grading checks.
-- \`scripts/test-learning-progress.js\` — migration, status, attempt, mastery, and operation idempotency checks.
-- \`scripts/test-learning-integration.js\` — page, script, lesson-context, retry, and progress integration contracts.
-- \`package.json\` — Phase 4 test command included in the aggregate suite.
-- \`.github/workflows/validate-lessons.yml\` — Phase 4 tests and syntax checks in CI.
-- \`docs/visualizer-ux-decision-log.md\` — implementation status updated.
-- \`docs/phase-4-challenges-learning-progress.md\` — this report.
+- `challenge-engine.js` — deterministic challenge scenarios, answer checking, hint metadata, and section mapping.
+- `learning-progress.js` — versioned local progress schema, legacy migration, attempt/mastery rules, operation exploration, and recommendations.
+- `workspace-learning.js` — Challenges and Progress page UI, hint/retry flow, filters, lesson actions, and visualizer context.
+- `learning-workspace.css` — responsive challenge, progress, and lesson-context styles.
+- `index.html` — challenge/progress page integration, script/style loading, and a small public lesson navigation/status API.
+- `scripts/test-challenge-engine.js` — deterministic catalog and grading checks.
+- `scripts/test-learning-progress.js` — migration, status, attempt, mastery, and operation idempotency checks.
+- `scripts/test-learning-integration.js` — page, script, lesson-context, retry, and progress integration contracts.
+- `package.json` — Phase 4 test command included in the aggregate suite.
+- `.github/workflows/validate-lessons.yml` — Phase 4 tests and syntax checks in CI.
+- `docs/visualizer-ux-decision-log.md` — implementation status updated.
+- `docs/phase-4-challenges-learning-progress.md` — this report.
 
 ## Automated verification
 
@@ -101,4 +101,4 @@ No real-browser or physical-device verification has been performed. Check:
 
 ## Review and deployment
 
-Implementation is isolated on \`feature/phase-4-challenges-learning-progress\`. No changes were pushed directly to \`main\`, no PR has been merged, and no production deployment was initiated.
+Implementation is isolated on `feature/phase-4-challenges-learning-progress`. No changes were pushed directly to `main`, no PR has been merged, and no production deployment was initiated.
