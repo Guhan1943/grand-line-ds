@@ -201,10 +201,16 @@ function openProfileEditor(){
 }
 function init(){
   settings.load();notices.load();
+  try { if (!localStorage.getItem(Services.SETTINGS_KEY)) { const previousTheme=localStorage.getItem("grandLineDSA.workspace.theme.v1"); if(previousTheme==="dark"||previousTheme==="light")settings.update("appearance","theme",previousTheme); } } catch(error) {}
   profile=Services.normalizeProfile(readJson(Services.PROFILE_KEY)||{});
   try{if(!localStorage.getItem(Services.PROFILE_KEY))localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){}
   getAvatar();
   renderProfile();renderNotificationBadge();renderSettings();
+  if(window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(settings.snapshot().appearance.theme);
+  const playbackDefaults=settings.snapshot().playback,speedControl=$("#vizSpeed");
+  if(speedControl){const speedMap={automatic:"auto","0.5x":"0.5","1x":"1","2x":"2"};speedControl.value=speedMap[playbackDefaults.speed]||"auto";try{localStorage.setItem("grandLineDSA.visualizer.speed.v1",speedControl.value);}catch(error){}}
+  if(playbackDefaults.detailMode==="detailed"){const detailed=document.querySelector("[data-detail=detailed]");if(detailed)detailed.click();}
+  document.documentElement.dataset.reducedMotion=settings.snapshot().accessibility.reducedMotion;
   const searchDialog=$("#globalSearchDialog");
   $("#workspaceSearchButton").addEventListener("click",()=>openSearch(false));
   $("#workspaceNotificationsButton").addEventListener("click",()=>{renderNotificationCenter();$("#notificationCenterDialog").showModal();});
