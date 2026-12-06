@@ -1,0 +1,301 @@
+(function(){
+"use strict";
+const Services=window.GrandLineWorkspaceServices;
+if(!Services)return;
+const $=(selector,root)=> (root||document).querySelector(selector);
+const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
+const settings=Services.createSettingsStore(),notices=Services.createNotificationStore(),searchEngine=Services.createSearchEngine();
+let profile=Services.normalizeProfile({}),searchItems=[],searchRows=[],searchPreview=null,searchFull=false,avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
+const SETTINGS_CATEGORIES=[
+  ["appearance","Appearance"],["playback","Playback"],["accessibility","Accessibility"],["notifications","Notifications"],["profile","Profile"],["dataPrivacy","Data & Privacy"]
+];
+const PRESETS={compass:"⌖",ship:"船",anchor:"⚓",sword:"⚔",wave:"〰",book:"▤",star:"✦"};
+const LABELS={errors:"Errors", "save-failures":"Save failures","experiment-activity":"Experiment activity","challenge-completions":"Challenge completions","progress-milestones":"Progress milestones","save-notifications":"Save notifications"};
+function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function toast(message){if(window.GrandLineWorkspace&&window.GrandLineWorkspace.toast)window.GrandLineWorkspace.toast(message);}
+function download(name,data,type){
+  const blob=new Blob([typeof data==="string"?data:JSON.stringify(data,null,2)],{type:type||"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function readJson(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(error){return null;}}
+function saveProfile(next){
+  try{profile=Services.normalizeProfile(Object.assign({},profile,next,{updatedAt:Date.now()}));localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));renderProfile();renderSettings();return true;}
+  catch(error){toast("Profile could not be saved. Your current settings remain available until this page closes.");return false;}
+}
+function initials(name){const parts=String(name||"Learner").trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0].slice(0,2)).toLocaleUpperCase();}
+function avatarMarkup(size){
+  const cls="profile-avatar"+(size?" profile-avatar-"+size:"");
+  if(profile.avatarType==="custom"&&avatarUrl)return '<span class="'+cls+'"><img alt="" src="'+avatarUrl+'"></span>';
+  if(profile.avatarType==="preset")return '<span class="'+cls+'" aria-hidden="true">'+(PRESETS[profile.avatarPreset]||"⌖")+'</span>';
+  return '<span class="'+cls+'" aria-hidden="true">'+esc(initials(profile.displayName))+'</span>';
+}
+function openAvatarDb(){
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("This browser does not support local avatar storage."));return;}
+    const request=indexedDB.open("grandLineDSA.profile-assets.v1",1);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("assets"))request.result.createObjectStore("assets");};
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Avatar storage is unavailable."));
+  });
+}
+async function getAvatar(){
+  try{const db=await openAvatarDb();const blob=await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readonly"),req=tx.objectStore("assets").get("avatar");req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();if(blob){if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=URL.createObjectURL(blob);avatarUrl=avatarObjectUrl;}}
+  catch(error){avatarUrl=null;}
+  renderProfile();
+}
+async function storeAvatar(blob){
+  const db=await openAvatarDb();
+  await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").put(blob,"avatar");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();
+  if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=URL.createObjectURL(blob);avatarUrl=avatarObjectUrl;
+}
+async function removeAvatar(){
+  try{const db=await openAvatarDb();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").delete("avatar");tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){}
+  if(avatarObjectUrl)URL.revokeObjectURL(avatarObjectUrl);avatarObjectUrl=null;avatarUrl=null;
+}
+function emitNotice(input){
+  const prefs=settings.snapshot().notifications||{};
+  const critical=Boolean(input.critical)||input.category==="errors"||input.category==="save-failures";
+  if(!critical&&prefs[input.category]===false)return null;
+  const record=notices.add(input);
+  if(critical||window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()!=="visualizer")renderNoticeToast(record);
+  renderNotificationBadge();return record;
+}
+function renderNoticeToast(item){
+  const region=$("#workspaceToastRegion");if(!region)return;
+  const node=document.createElement("div");node.className="workspace-toast"+(item.critical?" workspace-toast-critical":"");node.dataset.notificationToast=item.id;
+  node.innerHTML='<div class="workspace-toast-copy"><strong>'+esc(item.title)+'</strong><span>'+esc(item.message)+'</span></div><button type="button" class="workspace-toast-close" aria-label="Dismiss notification">×</button>';
+  node.querySelector("button").addEventListener("click",()=>{if(!item.critical||item.resolved){notices.markRead(item.id);node.remove();renderNotificationBadge();}});
+  region.append(node);
+  if(!item.critical)setTimeout(()=>{if(node.isConnected){notices.markRead(item.id);node.remove();renderNotificationBadge();}},4200);
+}
+function renderNotificationBadge(){
+  const button=$("#workspaceNotificationsButton");if(!button)return;
+  const count=notices.unreadCount();button.innerHTML='Notifications'+(count?'<span class="notification-count" aria-label="'+count+' unread">'+(count>99?"99+":count)+'</span>':"");
+  button.setAttribute("aria-label",count?count+" unread notifications":"Notifications");
+}
+function renderNotificationCenter(){
+  const root=$("#notificationCenterContent");if(!root)return;
+  const rows=notices.snapshot().slice().reverse();
+  root.innerHTML='<div class="settings-section-heading"><div><h3>Notification history</h3><p>'+notices.unreadCount()+' unread · Critical errors remain until resolved</p></div><button type="button" class="workspace-action" data-notification-action="read-all">Mark all read</button></div>'+
+    (rows.length?'<div class="notification-list">'+rows.map(item=>'<article class="notification-item'+(item.read?" is-read":"")+(item.critical?" is-critical":"")+'"><div class="notification-item-main"><div class="notification-item-top"><strong>'+esc(item.title)+'</strong><span>'+new Date(item.createdAt).toLocaleString()+'</span></div><p>'+esc(item.message)+'</p><small>'+esc(LABELS[item.category]||item.category)+(item.critical?(item.resolved?" · Resolved":" · Critical"):"")+'</small></div><div class="notification-item-actions">'+(!item.read?'<button type="button" data-notification-action="read" data-id="'+esc(item.id)+'">Mark read</button>':"")+(item.critical&&!item.resolved?'<button type="button" data-notification-action="resolve" data-id="'+esc(item.id)+'">Resolve</button>':'<button type="button" data-notification-action="clear" data-id="'+esc(item.id)+'">Clear</button>')+'</div></article>').join("")+'</div>':'<div class="settings-empty">No notifications yet.</div>')+
+    '<p class="settings-footnote">Critical errors and save failures cannot be disabled. Unresolved critical items cannot be cleared.</p>';
+}
+function renderProfile(){
+  const button=$("#workspaceProfileButton");if(button)button.innerHTML=avatarMarkup("small")+'<span class="profile-button-name">'+esc(profile.displayName)+'</span>';
+  const root=$("#profileMenuContent");if(root)root.innerHTML='<div class="profile-summary">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div><div class="profile-shortcuts"><button type="button" data-profile-action="edit">Edit profile</button><button type="button" data-profile-action="progress">View learning progress</button><button type="button" data-profile-action="settings">Settings</button><button type="button" data-profile-action="backup">Export backup</button></div><p class="settings-footnote">Profile and learning data stay in this browser. No sign-in or cloud sync is available.</p>';
+}
+function buildSearchIndex(){
+  const items=[],push=item=>items.push(item);
+  const nav=[["overview","Overview"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
+  nav.forEach(([id,title])=>push({id:"nav:"+id,category:"navigation",title,description:"Open the "+title+" workspace page.",keywords:[id],action:"navigate",target:id}));
+  const book=window.GrandLineBook&&window.GrandLineBook.getCurriculum?window.GrandLineBook.getCurriculum():[];
+  book.forEach(chapter=>chapter.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Chapter "+chapter.number+" · "+chapter.title,keywords:[chapter.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));
+  const operations=window.GrandLineChallengeEngine&&window.GrandLineChallengeEngine.operations||{};
+  Object.keys(operations).forEach(key=>push({id:"operation:"+key,category:"operations",title:operations[key],description:"Array operation · Open the visualizer.",keywords:[key,"array",operations[key]],action:"operation",operation:key}));
+  const engine=window.GrandLineChallengeEngine;
+  if(engine)engine.list().forEach(item=>push({id:"challenge:"+item.id,category:"challenges",title:item.title,description:item.description+" "+item.prompt,keywords:[item.operation,item.difficulty,item.structure,item.prompt],difficulty:item.difficulty,difficultyRank:engine.difficulties.indexOf(item.difficulty),action:"challenge",challengeId:item.id}));
+  const exp=window.GrandLineExperiments;
+  if(exp){
+    const state=exp.getState();
+    [state&&state.active].concat(state&&state.saved||[]).filter(Boolean).forEach(item=>push({id:"experiment:"+item.id,category:"experiments",title:item.name,description:item.structure+" · "+item.operation+" · "+item.status,keywords:[item.operation,item.structure,item.status],createdAt:item.createdAt,updatedAt:item.updatedAt,lastUsedAt:item.lastOpenedAt,action:"experiment",recordId:item.id}));
+    (exp.getBuiltIns()||[]).concat(exp.getTemplates()||[]).forEach(item=>push({id:"template:"+item.id,category:"templates",title:item.name,description:item.description+" · "+item.operation,keywords:[item.operation,item.difficulty,item.category],createdAt:item.createdAt,updatedAt:item.updatedAt,action:"template",recordId:item.id}));
+  }
+  searchItems=items;
+}
+function searchCategoryLabel(category){return ({navigation:"Navigation",lessons:"Lessons",operations:"Operations",challenges:"Challenges",experiments:"Experiments",templates:"Templates"})[category]||category;}
+function renderSearchResults(){
+  const root=$("#globalSearchResults");if(!root)return;
+  const q=$("#globalSearchInput").value,category=$("#globalSearchCategory").value,sort=$("#globalSearchSort").value;
+  searchRows=searchEngine.search(searchItems,q,{category,sort});
+  root.innerHTML=searchRows.length?searchRows.map(item=>'<button type="button" class="search-result" data-search-result="'+esc(item.id)+'"><span class="search-result-category">'+esc(searchCategoryLabel(item.category))+'</span><span class="search-result-title">'+esc(item.title)+'</span><span class="search-result-description">'+esc(item.description)+'</span></button>').join(""):'<div class="search-empty"><strong>No results found</strong><span>Try a different term or clear the category filter.</span><button type="button" class="workspace-action" data-search-clear>Clear search</button></div>';
+  const count=$("#globalSearchCount");if(count)count.textContent=searchRows.length+" results";
+  if(searchPreview&&!searchRows.some(x=>x.id===searchPreview.id))searchPreview=null;
+  renderSearchPreview();
+}
+function renderSearchPreview(){
+  const root=$("#globalSearchPreview");if(!root)return;
+  if(!searchPreview){root.innerHTML='<div class="search-preview-empty">Select a result to preview its details and available action.</div>';return;}
+  const item=searchPreview;
+  root.innerHTML='<div class="eyebrow">'+esc(searchCategoryLabel(item.category))+'</div><h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p><div class="search-preview-meta">'+(item.difficulty?'<span>'+esc(item.difficulty)+'</span>':"")+(item.operation?'<span>'+esc(item.operation)+'</span>':"")+'</div><div class="search-preview-actions"><button type="button" class="workspace-action workspace-action-primary" data-search-open="'+esc(item.id)+'">'+(item.category==="experiments"||item.category==="templates"?"View in workspace":"Open")+'</button><button type="button" class="workspace-action" data-search-back>Back to results</button></div>';
+}
+function openSearch(full){
+  buildSearchIndex();searchFull=Boolean(full);searchPreview=null;
+  const dialog=$("#globalSearchDialog");dialog.classList.toggle("is-full-search",searchFull);
+  $("#globalSearchInput").value=$("#globalSearchInput").value||"";
+  dialog.showModal();renderSearchResults();$("#globalSearchInput").focus();
+}
+function launchSearchItem(item){
+  if(!item)return;
+  const nav=window.GrandLineWorkspace;
+  if(item.action==="navigate"){nav.navigate(item.target);$("#globalSearchDialog").close();return;}
+  if(item.action==="lesson"){nav.navigate("overview");$("#globalSearchDialog").close();setTimeout(()=>window.GrandLineBook.selectSection(item.sectionId,true),0);return;}
+  if(item.action==="operation"){
+    nav.navigate("visualizer");$("#globalSearchDialog").close();
+    setTimeout(()=>{const select=$("#vizOperation");if(select){select.value=item.operation;select.dispatchEvent(new Event("change",{bubbles:true}));}},0);return;
+  }
+  if(item.action==="challenge"){
+    nav.navigate("challenges");$("#globalSearchDialog").close();
+    setTimeout(()=>{const target=$('[data-open-challenge="'+CSS.escape(item.challengeId)+'"]');if(target)target.click();},0);return;
+  }
+  if(item.action==="experiment"){nav.navigate("experiments");$("#globalSearchDialog").close();return;}
+  if(item.action==="template"){nav.navigate("templates");$("#globalSearchDialog").close();return;}
+}
+function renderSettings(){
+  const root=$("#settingsWorkspace");if(!root)return;
+  const value=settings.snapshot(),category=activeSettingsCategory;
+  const nav=SETTINGS_CATEGORIES.map(([id,label])=>'<button type="button" class="settings-category'+(category===id?" is-active":"")+'" data-settings-category="'+id+'">'+label+'</button>').join("");
+  const mobile='<label class="settings-mobile-label" for="settingsCategorySelect">Settings category</label><select id="settingsCategorySelect">'+SETTINGS_CATEGORIES.map(([id,label])=>'<option value="'+id+'"'+(id===category?" selected":"")+'>'+label+'</option>').join("")+'</select>';
+  let body="";
+  if(category==="appearance")body='<h2>Appearance</h2><p>Choose a theme. System follows your operating system preference.</p>'+field("Theme",'<select data-setting="appearance.theme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select>',value.appearance.theme);
+  if(category==="playback")body='<h2>Playback</h2><p>Set defaults for visualizer playback and execution detail.</p>'+field("Default playback speed",'<select data-setting="playback.speed"><option value="automatic">Automatic</option><option value="0.5x">0.5×</option><option value="1x">1×</option><option value="2x">2×</option></select>',value.playback.speed)+field("Execution detail",'<select data-setting="playback.detailMode"><option value="standard">Standard</option><option value="detailed">Detailed</option></select>',value.playback.detailMode)+field("Autoplay after building",'<input type="checkbox" data-setting="playback.autoplay">',value.playback.autoplay);
+  if(category==="accessibility")body='<h2>Accessibility</h2><p>Control motion, keyboard shortcuts, and announcements.</p>'+field("Reduced motion",'<select data-setting="accessibility.reducedMotion"><option value="system">Follow system</option><option value="reduce">Reduce motion</option><option value="no-preference">Allow motion</option></select>',value.accessibility.reducedMotion)+field("Visualizer keyboard shortcuts",'<input type="checkbox" data-setting="accessibility.keyboardShortcuts">',value.accessibility.keyboardShortcuts)+field("Screen-reader announcements",'<select data-setting="accessibility.announcements"><option value="balanced">Balanced</option><option value="all">Every selected step</option><option value="critical">Important events only</option></select>',value.accessibility.announcements);
+  if(category==="notifications")body='<h2>Notifications</h2><p>Choose which non-critical events appear in notification history. Errors and save failures always remain enabled.</p>'+Services.CATEGORIES.map(key=>field(LABELS[key],'<input type="checkbox" data-setting="notifications.'+key+'"'+((key==="errors"||key==="save-failures")?' disabled':'')+'>',value.notifications[key])).join("");
+  if(category==="profile")body='<h2>Profile</h2><p>Your profile is stored locally in this browser. No sign-in is required.</p><div class="settings-profile-preview">'+avatarMarkup("large")+'<div><strong>'+esc(profile.displayName)+'</strong><span>Local learner profile</span></div></div>'+field("Display name",'<input type="text" maxlength="30" id="settingsDisplayName" value="'+esc(profile.displayName)+'">',null)+'<button type="button" class="workspace-action workspace-action-primary" data-profile-action="edit">Edit profile and avatar</button>';
+  if(category==="dataPrivacy")body='<h2>Data & Privacy</h2><p>Learning records and experiments remain in this browser. You control backup and permanent deletion.</p><div class="settings-action-row"><div><strong>Export local backup</strong><p>Download profile, settings, progress, experiments, and templates as JSON.</p></div><button type="button" class="workspace-action" data-profile-action="backup">Export backup</button></div><div class="settings-danger-zone"><strong>Delete local learner profile</strong><p>Permanently deletes this profile, learning progress, saved experiments, and templates from this browser. Workspace appearance preferences are retained.</p><button type="button" class="workspace-action workspace-action-danger" data-profile-action="delete">Delete profile and learning data</button></div>';
+  root.innerHTML='<div class="settings-layout"><nav class="settings-category-nav" aria-label="Settings categories">'+nav+'</nav><div class="settings-content">'+mobile+'<div class="settings-content-inner">'+body+'<div class="settings-save-status" id="settingsSaveStatus" role="status">Settings save automatically.</div></div></div></div>';
+  $$("[data-setting]",root).forEach(node=>{
+    const [group,key]=node.dataset.setting.split(".");
+    if(node.type==="checkbox")node.checked=Boolean(value[group][key]);else node.value=value[group][key];
+  });
+}
+function field(label,control,value){
+  return '<label class="settings-field"><span>'+esc(label)+'</span><span class="settings-control">'+control+'</span></label>';
+}
+function updateSetting(path,node){
+  const [group,key]=path.split("."),value=node.type==="checkbox"?node.checked:node.value;
+  const ok=settings.update(group,key,value);
+  const status=$("#settingsSaveStatus");if(status)status.textContent=ok?"Saved":"Save failed · changes remain in this tab";
+  if(!ok){toast("Settings could not be saved. Retry after checking browser storage.");return;}
+  if(group==="appearance"&&key==="theme"&&window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(value);
+  if(group==="playback"){
+    const speed=$("#vizSpeed"),detail=$("#vizDetailMode");
+    if(key==="speed"&&speed)speed.value=value;
+    if(key==="detailMode"&&detail){detail.value=value;detail.dispatchEvent(new Event("change",{bubbles:true}));}
+  }
+  if(group==="accessibility"&&key==="reducedMotion")document.documentElement.dataset.reducedMotion=value;
+  if(group==="notifications"){renderNotificationCenter();renderNotificationBadge();}
+}
+function collectBackup(includeActive){
+  const exp=window.GrandLineExperiments&&window.GrandLineExperiments.getState?window.GrandLineExperiments.getState():null;
+  return {format:"grand-line-dsa-local-backup",schemaVersion:1,exportedAt:new Date().toISOString(),profile:profile,settings:settings.snapshot(),learningProgress:readJson("grandLineDSA.learningProgress.v1"),bookProgress:readJson("grandLineDSA.bookProgress.v1"),experiments:exp?{schemaVersion:exp.schemaVersion,saved:exp.saved,active:includeActive?exp.active:null}:null,templates:readJson("grandLineDSA.templates.v1")};
+}
+function exportBackup(includeActive){
+  download("grand-line-dsa-backup-"+new Date().toISOString().slice(0,10)+".json",collectBackup(includeActive));
+}
+async function deleteLocalProfile(){
+  const includeBackup=window.confirm("Would you like to export a backup before deleting? Choose Cancel to skip the backup; deletion confirmation follows.");
+  if(includeBackup)exportBackup(true);
+  const confirmed=window.confirm("Permanently delete the local profile, learning progress, book statuses, experiments, and custom templates from this browser? This cannot be undone.");
+  if(!confirmed)return;
+  const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1","grandLineDSA.templates.v1","grandLineDSA.notifications.v1"];
+  keys.forEach(key=>{try{localStorage.removeItem(key);}catch(error){}});
+  await removeAvatar();
+  profile=Services.normalizeProfile({});settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
+  toast("Local profile and learning data deleted. A new Learner profile is ready.");
+}
+function openProfileEditor(){
+  $("#profileDisplayName").value=profile.displayName;
+  $$('input[name="profileAvatar"]').forEach(node=>node.checked=node.value===(profile.avatarType==="preset"?profile.avatarPreset:profile.avatarType));
+  $("#profileAvatarFile").value="";avatarDraft=null;
+  $("#profileEditorDialog").showModal();
+}
+function init(){
+  settings.load();notices.load();
+  profile=Services.normalizeProfile(readJson(Services.PROFILE_KEY)||{});
+  try{if(!localStorage.getItem(Services.PROFILE_KEY))localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){}
+  getAvatar();
+  renderProfile();renderNotificationBadge();renderSettings();
+  const searchDialog=$("#globalSearchDialog");
+  $("#workspaceSearchButton").addEventListener("click",()=>openSearch(false));
+  $("#workspaceNotificationsButton").addEventListener("click",()=>{renderNotificationCenter();$("#notificationCenterDialog").showModal();});
+  $("#workspaceProfileButton").addEventListener("click",()=>{$("#profileMenuDialog").showModal();renderProfile();});
+  $("#globalSearchInput").addEventListener("input",()=>{searchPreview=null;renderSearchResults();});
+  $("#globalSearchCategory").addEventListener("change",renderSearchResults);
+  $("#globalSearchSort").addEventListener("change",renderSearchResults);
+  $("#globalSearchExpand").addEventListener("click",()=>{searchFull=!searchFull;searchDialog.classList.toggle("is-full-search",searchFull);});
+  $("#globalSearchResults").addEventListener("click",event=>{
+    const button=event.target.closest("[data-search-result]");
+    if(button){searchPreview=searchRows.find(x=>x.id===button.dataset.searchResult)||null;renderSearchPreview();}
+    if(event.target.closest("[data-search-clear]")){$("#globalSearchInput").value="";searchPreview=null;renderSearchResults();}
+  });
+  $("#globalSearchPreview").addEventListener("click",event=>{
+    if(event.target.closest("[data-search-back]")){searchPreview=null;renderSearchPreview();return;}
+    const button=event.target.closest("[data-search-open]");if(button)launchSearchItem(searchPreview);
+  });
+  $("#globalSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&searchRows.length){searchPreview=searchRows[0];renderSearchPreview();}});
+  document.addEventListener("keydown",event=>{
+    const editing=event.target&&(event.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!editing){event.preventDefault();if(!searchDialog.open)openSearch(false);else $("#globalSearchInput").focus();}
+    if(event.key==="Escape"&&searchDialog.open&&searchFull){searchFull=false;searchDialog.classList.remove("is-full-search");}
+  });
+  $("#notificationCenterContent").addEventListener("click",event=>{
+    const button=event.target.closest("[data-notification-action]");if(!button)return;
+    const action=button.dataset.notificationAction,id=button.dataset.id;
+    if(action==="read-all")notices.snapshot().forEach(x=>notices.markRead(x.id));
+    if(action==="read")notices.markRead(id);
+    if(action==="resolve")notices.resolve(id);
+    if(action==="clear")notices.clear(id);
+    renderNotificationCenter();renderNotificationBadge();
+  });
+  $("#settingsWorkspace").addEventListener("click",event=>{
+    const category=event.target.closest("[data-settings-category]");if(category){activeSettingsCategory=category.dataset.settingsCategory;renderSettings();}
+    const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);
+  });
+  $("#settingsWorkspace").addEventListener("change",event=>{
+    if(event.target.id==="settingsCategorySelect"){activeSettingsCategory=event.target.value;renderSettings();return;}
+    if(event.target.dataset.setting)updateSetting(event.target.dataset.setting,event.target);
+  });
+  $("#settingsWorkspace").addEventListener("change",event=>{
+    if(event.target.id==="settingsDisplayName"){saveProfile({displayName:event.target.value});}
+  });
+  $("#settingsRestoreDefaults").addEventListener("click",async()=>{
+    const ok=await window.GrandLineWorkspace.confirm("Restore Appearance, Playback, Accessibility, and Notification settings to defaults? Learning progress, experiments, profile, and templates will not be deleted.","Restore settings defaults");
+    if(!ok)return;
+    const saved=settings.restoreDefaults();if(saved){window.GrandLineWorkspace.setTheme("system");activeSettingsCategory="appearance";renderSettings();toast("Settings restored. Learning data was not changed.");}
+    else toast("Settings defaults could not be saved.");
+  });
+  $("#profileMenuContent").addEventListener("click",event=>{const action=event.target.closest("[data-profile-action]");if(action)handleProfileAction(action.dataset.profileAction);});
+  $("#profileEditorDialog").addEventListener("click",event=>{
+    if(event.target.closest("[data-profile-cancel]")){$("#profileEditorDialog").close();return;}
+    if(event.target.closest("[data-profile-apply]"))applyProfileEdit();
+  });
+  $("#profileAvatarFile").addEventListener("change",event=>{
+    const file=event.target.files&&event.target.files[0];if(!file)return;
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)){toast("Choose a PNG, JPEG, or WebP image.");event.target.value="";return;}
+    if(file.size>2*1024*1024){toast("Avatar images must be 2 MB or smaller.");event.target.value="";return;}
+    avatarDraft=file;const preview=$("#profileAvatarPreview");const url=URL.createObjectURL(file);preview.innerHTML='<img alt="Avatar preview" src="'+url+'">';preview.dataset.previewUrl=url;
+  });
+  $("#notificationPreferencesShortcut").addEventListener("click",()=>{activeSettingsCategory="notifications";renderSettings();$("#notificationCenterDialog").close();window.GrandLineWorkspace.navigate("settings");});
+  document.addEventListener("grand-line:notification",event=>emitNotice(event.detail||{}));
+  document.addEventListener("grand-line:experiment-save-status",event=>{
+    const detail=event.detail||{};
+    if(detail.status==="failed")emitNotice({category:"save-failures",critical:true,title:"Experiment save failed",message:detail.message||"Your changes remain in this tab. Retry saving."});
+    else if(detail.status==="saved")emitNotice({category:"save-notifications",title:"Experiment saved",message:detail.message||"Your experiment was saved."});
+  });
+  document.addEventListener("grand-line:experiment-activity",event=>emitNotice(Object.assign({category:"experiment-activity"},event.detail||{})));
+  document.addEventListener("grand-line:challenge-completed",event=>emitNotice(Object.assign({category:"challenge-completions",title:"Challenge completed"},event.detail||{})));
+  document.addEventListener("grand-line:progress-milestone",event=>emitNotice(Object.assign({category:"progress-milestones"},event.detail||{})));
+  document.addEventListener("grand-line:storage-error",event=>emitNotice(Object.assign({category:"errors",critical:true},event.detail||{})));
+  window.GrandLineNotifications={add:emitNotice,resolve:id=>{notices.resolve(id);renderNotificationCenter();renderNotificationBadge();},getAll:notices.snapshot};
+  window.GrandLineProfile={get:()=>JSON.parse(JSON.stringify(profile)),exportBackup:exportBackup};
+  window.GrandLineSettings={get:settings.snapshot,update:(group,key,value)=>{const ok=settings.update(group,key,value);renderSettings();return ok;}};
+}
+function handleProfileAction(action){
+  if(action==="edit"){openProfileEditor();$("#profileMenuDialog").close();}
+  if(action==="progress"){window.GrandLineWorkspace.navigate("progress");$("#profileMenuDialog").close();}
+  if(action==="settings"){window.GrandLineWorkspace.navigate("settings");$("#profileMenuDialog").close();}
+  if(action==="backup"){exportBackup(true);toast("Local backup exported.");}
+  if(action==="delete"){deleteLocalProfile();}
+}
+async function applyProfileEdit(){
+  const name=Array.from($("#profileDisplayName").value.trim()).slice(0,30).join("")||"Learner";
+  const choice=$('input[name="profileAvatar"]:checked');
+  const avatarValue=choice?choice.value:"initials";
+  if(avatarDraft){try{await storeAvatar(avatarDraft);saveProfile({displayName:name,avatarType:"custom"});}catch(error){toast(error.message||"Avatar could not be stored in this browser.");return;}}
+  else if(avatarValue==="initials"){await removeAvatar();saveProfile({displayName:name,avatarType:"initials"});}
+  else if(PRESETS[avatarValue]){await removeAvatar();saveProfile({displayName:name,avatarType:"preset",avatarPreset:avatarValue});}
+  else saveProfile({displayName:name,avatarType:"initials"});
+  $("#profileEditorDialog").close();renderProfile();toast("Profile updated.");
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
