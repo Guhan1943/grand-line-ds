@@ -143,6 +143,7 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
   <div class="eyebrow">Your learning path</div>
   <h2>Master Data Structures and Algorithms.</h2>
   <p>Build problem-solving skills through structured topics, practical Java examples, visual learning tools, and interview-style challenges. Track your progress as you move from understanding to independent implementation.</p>
+  <div class="overview-hero-actions"><button class="workspace-action workspace-action-primary" type="button" data-workspace-target="curriculum">Explore curriculum <span aria-hidden="true">→</span></button><button class="workspace-action" type="button" onclick="document.getElementById('lessonPanel').scrollIntoView({behavior:'smooth',block:'start'})">Continue current lesson</button></div>
 </section>
 
 <section class="stats" aria-label="Learning progress summary">
@@ -194,7 +195,28 @@ footer{padding-top:18px;border-top:1px solid var(--line);margin-top:22px;color:#
         <div><div class="eyebrow">Your learning path</div><h2>Curriculum</h2><p>Explore every DSA domain, choose a lesson, and track your understanding as you progress.</p></div>
         <div class="curriculum-page-summary"><span>Structured learning</span><strong>Concepts · Java · Practice · Mastery</strong></div>
       </div>
-      <div id="curriculumContent"></div>
+      <div id="curriculumContent"><section class="panel" id="roadmapPanel">
+  <div class="panel-heading">
+    <div><h2>Explore DSA topics</h2><p>Browse concepts by domain, open lessons, and track mastery.</p></div>
+    <button type="button" class="subtle-button" id="resetProgress">Reset learning progress</button>
+  </div>
+  <div class="roadmap-tools">
+    <input id="sectionSearch" type="search" placeholder="Search topics or lessons…" aria-label="Search topics and lessons">
+    <select id="statusFilter" aria-label="Filter lessons by learning status">
+      <option value="all">All lesson statuses</option>
+      <option value="not-started">Not started</option>
+      <option value="in-progress">In progress</option>
+      <option value="studied">Studied</option>
+      <option value="mastered">Mastered</option>
+    </select>
+  </div>
+    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
+    <option value="all">All domains</option>
+  </select>
+  <div id="topicList" class="topic-list-root"></div>
+
+  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
+</section></div>
     </section>
     <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
       <!-- Existing visualizer DOM is moved here by workspace.js; one instance is retained. -->
