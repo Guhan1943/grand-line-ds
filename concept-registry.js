@@ -1,17 +1,17 @@
 /*
- * Canonical concept index for Grand Line DSA.
+ * Canonical lesson concept index for Grand Line DSA.
  *
  * Lesson HTML, Java code, traces, and problem content remain in their
  * existing lesson/resource files. This registry only indexes textbook
  * sections and connects them to topic classifications.
  *
- * Initial granularity: one concept entry per textbook section. Topic
+ * Initial granularity: one concept entry per lesson. Topic
  * classification is many-to-many; the canonical lesson remains in one place.
  */
 (function (global) {
   "use strict";
 
-  var chapters = global.GRAND_LINE_BOOK_CURRICULUM || [];
+  var chapters = global.GRAND_LINE_CURRICULUM || global.GRAND_LINE_BOOK_CURRICULUM || [];
   var getTopicIds = global.GRAND_LINE_GET_TOPIC_IDS || function () { return []; };
   var concepts = [];
   var byId = Object.create(null);
