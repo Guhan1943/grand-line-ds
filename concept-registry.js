@@ -1,30 +1,32 @@
 /*
  * Canonical concept index for Grand Line DSA.
  *
- * This file intentionally does not copy lesson HTML, Java code, traces, or
- * problem content. Each entry points to the existing textbook section record
- * by sectionId. The existing lesson renderer remains the source of lesson
- * content.
+ * Lesson HTML, Java code, traces, and problem content remain in their
+ * existing lesson/resource files. This registry only indexes textbook
+ * sections and connects them to topic classifications.
  *
- * Initial granularity: one concept entry per textbook section. Sections can
- * later be split into multiple concept blocks when the UI needs that level of
- * granularity; existing lesson files do not need to be rewritten.
- *
- * Topic assignments are intentionally empty until the topic taxonomy is
- * defined and reviewed.
+ * Initial granularity: one concept entry per textbook section. Topic
+ * classification is many-to-many; the canonical lesson remains in one place.
  */
 (function (global) {
   "use strict";
 
   var chapters = global.GRAND_LINE_BOOK_CURRICULUM || [];
+  var getTopicIds = global.GRAND_LINE_GET_TOPIC_IDS || function () { return []; };
   var concepts = [];
   var byId = Object.create(null);
   var bySectionId = Object.create(null);
+  var byTopicId = Object.create(null);
+
+  (global.GRAND_LINE_TOPICS || []).forEach(function (topic) {
+    byTopicId[topic.id] = [];
+  });
 
   chapters.forEach(function (chapter) {
     (chapter.sections || []).forEach(function (section, sectionIndex) {
       var sectionId = section[0];
       var conceptId = "section-" + String(sectionId).replace(/[^a-zA-Z0-9]+/g, "-");
+      var topicIds = getTopicIds(sectionId, chapter.number);
 
       var concept = {
         id: conceptId,
@@ -33,22 +35,22 @@
         chapterNumber: chapter.number,
         chapterTitle: chapter.title,
         order: sectionIndex + 1,
-
-        // Resolve this key against the existing lesson map at render time.
         lessonRef: sectionId,
-
-        // Populate when the topic taxonomy is ready. One concept may have
-        // multiple topic IDs; the lesson itself remains stored only once.
-        topicIds: []
+        topicIds: topicIds
       };
 
       concepts.push(concept);
       byId[conceptId] = concept;
       bySectionId[sectionId] = concept;
+
+      topicIds.forEach(function (topicId) {
+        if (byTopicId[topicId]) byTopicId[topicId].push(concept);
+      });
     });
   });
 
   global.GRAND_LINE_CONCEPT_REGISTRY = concepts;
   global.GRAND_LINE_CONCEPTS_BY_ID = byId;
   global.GRAND_LINE_CONCEPTS_BY_SECTION = bySectionId;
+  global.GRAND_LINE_CONCEPTS_BY_TOPIC = byTopicId;
 })(window);
