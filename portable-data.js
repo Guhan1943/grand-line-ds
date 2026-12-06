@@ -164,6 +164,9 @@
       const replaced = clone(incoming.state);
       if (!replaced.active && local.state.active) replaced.active = clone(local.state.active);
       if (replaced.active) replaced.active.status = "paused";
+      const names = [];
+      if (replaced.active) { replaced.active.name = ExperimentStore.uniqueName(replaced.active.name, names); names.push(replaced.active.name); }
+      replaced.saved.forEach(item => { item.name = ExperimentStore.uniqueName(item.name, names); names.push(item.name); });
       return replaced;
     }
     const result = clone(local.state), existing = [result.active].concat(result.saved).filter(Boolean), usedIds = new Set(existing.map(item => item.id)), usedNames = existing.map(item => item.name);
@@ -186,7 +189,7 @@
   function mergeTemplates(localRaw, incomingRaw, mode, now, builtInNames) {
     const local = ExperimentStore.normalizeTemplateCollection(localRaw), incoming = ExperimentStore.normalizeTemplateCollection(incomingRaw);
     if (!local.ok || !incoming.ok) throw new Error("Template data is invalid and cannot be merged.");
-    if (mode === "replace") return { schemaVersion: 1, templates: clone(incoming.templates) };
+    if (mode === "replace") return { schemaVersion: 1, templates: ExperimentStore.mergeTemplates([], incoming.templates, builtInNames || [], now) };
     const merged = ExperimentStore.mergeTemplates(local.templates, incoming.templates, builtInNames || [], now);
     return { schemaVersion: 1, templates: merged };
   }
