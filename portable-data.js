@@ -42,7 +42,8 @@
   function validateProfile(raw) {
     if (!object(raw) || raw.schemaVersion !== 1 || typeof raw.displayName !== "string" ||
         Array.from(raw.displayName).length > 30 || !["initials", "preset", "custom"].includes(raw.avatarType) ||
-        !["compass", "ship", "anchor", "sword", "wave", "book", "star"].includes(raw.avatarPreset)) {
+        (raw.createdAt != null && !finite(raw.createdAt)) || (raw.updatedAt != null && !finite(raw.updatedAt)) || (raw.avatarUpdatedAt != null && !finite(raw.avatarUpdatedAt)) ||
+        !["initials", "compass", "ship", "anchor", "sword", "wave", "book", "star"].includes(raw.avatarPreset)) {
       return { ok: false, error: "The local profile record is invalid." };
     }
     return { ok: true, value: clone(raw) };
@@ -55,21 +56,24 @@
     for (const status of Object.values(raw.sections)) if (!SECTION_STATUSES.includes(status)) return { ok: false, error: "Learning progress contains an invalid lesson status." };
     for (const [id, record] of Object.entries(raw.challenges)) {
       if (!id || !object(record) || !CHALLENGE_STATUSES.includes(record.status) || !Array.isArray(record.attempts) ||
-          record.attempts.length > 10000 || !finite(record.hintsUsed) || !finite(record.correctCount)) return { ok: false, error: "A challenge progress record is invalid." };
+          record.attempts.length > 10000 || !finite(record.hintsUsed) || !finite(record.correctCount) ||
+          (record.lastAttemptAt != null && !finite(record.lastAttemptAt))) return { ok: false, error: "A challenge progress record is invalid." };
+      const attemptIds = new Set();
       for (const attempt of record.attempts) {
         if (!object(attempt) || typeof attempt.id !== "string" || !finite(attempt.at) || typeof attempt.correct !== "boolean" ||
             !Number.isInteger(attempt.hintsUsed) || attempt.hintsUsed < 0 || attempt.hintsUsed > 3 ||
-            !DIFFICULTIES.includes(attempt.difficulty) || typeof attempt.answer !== "string") return { ok: false, error: "A challenge attempt is invalid." };
+            !DIFFICULTIES.includes(attempt.difficulty) || typeof attempt.answer !== "string" || attemptIds.has(attempt.id)) return { ok: false, error: "A challenge attempt is invalid or duplicated." };
+        attemptIds.add(attempt.id);
       }
     }
     for (const [operation, record] of Object.entries(raw.operations)) {
-      if (!operation || !object(record) || record.explored !== true || !finite(record.completedAt)) return { ok: false, error: "An explored-operation record is invalid." };
+      if (!ExperimentStore || !ExperimentStore.OPERATIONS.includes(operation) || !object(record) || record.explored !== true || !finite(record.completedAt)) return { ok: false, error: "An explored-operation record is invalid." };
     }
-    for (const item of raw.recentActivity) if (!object(item) || typeof item.type !== "string" || !finite(item.at)) return { ok: false, error: "Recent learning activity is invalid." };
+    for (const item of raw.recentActivity) if (!object(item) || !["challenge-attempt", "operation-explored"].includes(item.type) || !finite(item.at)) return { ok: false, error: "Recent learning activity is invalid." };
     return { ok: true, value: clone(raw) };
   }
   function validateBookProgress(raw, progress) {
-    if (!object(raw) || typeof raw.current !== "string" || !object(raw.statuses)) return { ok: false, error: "Book progress is malformed." };
+    if (!object(raw) || typeof raw.current !== "string" || raw.current !== progress.current || !object(raw.statuses)) return { ok: false, error: "Book progress is malformed." };
     for (const status of Object.values(raw.statuses)) if (!SECTION_STATUSES.includes(status)) return { ok: false, error: "Book progress contains an invalid status." };
     const statusKeys = Object.keys(raw.statuses), progressKeys = Object.keys(progress.sections);
     if (statusKeys.length !== progressKeys.length || statusKeys.some(key => raw.statuses[key] !== progress.sections[key])) return { ok: false, error: "Book progress does not match the canonical learning-progress lesson statuses." };
