@@ -57,3 +57,22 @@
 @media(max-width:420px){.learning-card-grid,.learning-progress-grid,.learning-stats-grid{grid-template-columns:1fr}.learning-actions>*{width:100%}}
 
 .learning-storage-warning{padding:11px 13px;border:1px solid var(--gold);border-left:3px solid var(--gold);border-radius:8px;background:var(--panel);color:var(--muted);font-size:12px;margin:12px 0}
+
+/* Phase 4: challenge discovery and progress overview */
+.learning-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.learning-summary-card{min-width:0;padding:15px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.learning-summary-card>span{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.learning-summary-card>strong{display:block;margin-top:7px;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
+.learning-summary-card>strong small{font-size:13px;color:var(--muted);font-weight:500}
+.learning-summary-card>p{margin:6px 0 0;font-size:10px;color:var(--muted)}
+.learning-summary-track{height:4px;margin-top:12px;border-radius:10px;background:var(--line);overflow:hidden}
+.learning-summary-track i{display:block;height:100%;border-radius:inherit;background:var(--teal);transition:width .2s ease}
+.challenge-filters{align-items:end;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.challenge-filters label{flex:0 1 auto}
+.challenge-filters .learning-filter-search{flex:1 1 250px;min-width:220px}
+.challenge-filters input,.challenge-filters select{width:100%;min-height:40px}
+.learning-results-line{display:flex;justify-content:space-between;align-items:center;min-height:28px;margin:0 0 9px;color:var(--muted);font-size:11px}
+.challenge-filters :focus-visible,.learning-card :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:760px){.learning-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-summary-grid{gap:8px}.learning-summary-card{padding:12px}}
+@media(max-width:520px){.learning-summary-grid{grid-template-columns:1fr}.learning-summary-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px}.learning-summary-card>strong{grid-column:2;grid-row:1 / span 2;margin:0}.learning-summary-track{grid-column:1;margin-top:4px}.learning-summary-card>p{grid-column:1}.challenge-filters{display:grid;grid-template-columns:1fr;gap:10px}.challenge-filters label,.challenge-filters .learning-filter-search{min-width:0;width:100%}.learning-card-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.learning-summary-track i{transition:none}}
