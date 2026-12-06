@@ -131,6 +131,12 @@
       return '<li><strong>' + escapeHtml(title) + '</strong><span>' + escapeHtml(detail) + '</span></li>';
     }).join("");
     const sectionStatuses = state.sections;
+    const progressDifficulty = $("#progressDifficultyFilter") ? $("#progressDifficultyFilter").value : "all";
+    const progressMastery = $("#progressMasteryFilter") ? $("#progressMasteryFilter").value : "all";
+    const challengeRows = Engine.list({ difficulty: progressDifficulty }).filter(item => progressMastery === "all" || recordFor(item.id).status === progressMastery).map(item => {
+      const record = recordFor(item.id);
+      return '<div class="learning-breakdown-row"><span>' + escapeHtml(item.title) + '</span><span>' + statusLabel(record.status) + " · " + record.attempts.length + " attempt(s)" + '</span></div>';
+    }).join("");
     const sectionCounts = Object.values(sectionStatuses).reduce((acc, value) => {
       acc[value] = (acc[value] || 0) + 1; return acc;
     }, {});
@@ -253,6 +259,7 @@
   progressPage.innerHTML = '<div class="learning-workspace"><div class="learning-page-heading"><div><div class="eyebrow">Learning</div><h2>Progress</h2><p>Challenge mastery, explored Array operations, curriculum status, and recent activity.</p></div></div><div id="progressDashboard"></div></div>';
   $("#challengeDifficulty").addEventListener("change", renderChallengeList);
   $("#challengeStatus").addEventListener("change", renderChallengeList);
+  progressPage.addEventListener("change", function (event) { if (event.target.id === "progressDifficultyFilter" || event.target.id === "progressMasteryFilter") renderProgress(); });
   challengePage.addEventListener("click", function (event) {
     const open = event.target.closest("[data-open-challenge]");
     if (open) { selectChallenge(open.dataset.openChallenge); return; }
@@ -297,7 +304,12 @@
         const labels = { "Traverse": "traverse", "Access by index": "access", "Update value": "update", "Insert at index": "insert", "Delete at index": "delete", "Linear search": "linearSearch", "Binary search": "binarySearch" };
         const operation = operationTitle && labels[operationTitle.textContent];
         if (operation) {
-          Progress.recordOperationExplored(operation);
+          const firstCompletion = Progress.recordOperationExplored(operation);
+          const sectionId = ({ traverse: "3.4", access: "3.4", update: "3.4", insert: "3.4", delete: "3.4", linearSearch: "11.4", binarySearch: "11.6" })[operation];
+          if (firstCompletion && sectionId && Progress.getSectionStatus(sectionId) !== "mastered" && Progress.getSectionStatus(sectionId) !== "studied") {
+            Progress.setSectionStatus(sectionId, "studied");
+            if (window.GrandLineBook && window.GrandLineBook.getStatus(sectionId) !== "mastered") window.GrandLineBook.setStatus(sectionId, "studied");
+          }
           renderProgress();
         }
       }
