@@ -5,7 +5,7 @@ if(!Services)return;
 const $=(selector,root)=> (root||document).querySelector(selector);
 const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
 const settings=Services.createSettingsStore(),notices=Services.createNotificationStore(),searchEngine=Services.createSearchEngine();
-let profile=Services.normalizeProfile({}),searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
+let profile=Services.normalizeProfile({}),profileHealthy=true,searchItems=[],searchRows=[],searchPreview=null,searchFull=false,searchIndexFailed=false,lastSuccessfulQuery="",avatarDraft=null,avatarUrl=null,avatarObjectUrl=null,activeSettingsCategory="appearance";
 const SETTINGS_CATEGORIES=[
   ["appearance","Appearance"],["playback","Playback"],["accessibility","Accessibility"],["notifications","Notifications"],["profile","Profile"],["dataPrivacy","Data & Privacy"]
 ];
@@ -18,8 +18,17 @@ function download(name,data,type){
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function readJson(key){try{return JSON.parse(localStorage.getItem(key)||"null");}catch(error){return null;}}
+function loadProfile(){
+  try{
+    const raw=localStorage.getItem(Services.PROFILE_KEY);
+    if(raw===null){profile=Services.normalizeProfile({});localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));profileHealthy=true;return;}
+    const parsed=JSON.parse(raw);
+    if(!parsed||parsed.schemaVersion!==1||typeof parsed.displayName!=="string"){profile=Services.normalizeProfile({});profileHealthy=false;return;}
+    profile=Services.normalizeProfile(parsed);profileHealthy=true;
+  }catch(error){profile=Services.normalizeProfile({});profileHealthy=false;}
+}
 function saveProfile(next){
-  try{profile=Services.normalizeProfile(Object.assign({},profile,next,{updatedAt:Date.now()}));localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));renderProfile();renderSettings();return true;}
+  try{profile=Services.normalizeProfile(Object.assign({},profile,next,{updatedAt:Date.now()}));localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));profileHealthy=true;renderProfile();renderSettings();return true;}
   catch(error){toast("Profile could not be saved. Your current settings remain available until this page closes.");return false;}
 }
 function initials(name){const parts=String(name||"Learner").trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0].slice(0,2)).toLocaleUpperCase();}
@@ -213,7 +222,7 @@ async function deleteLocalProfile(){
   const keys=["grandLineDSA.profile.v1","grandLineDSA.learningProgress.v1","grandLineDSA.bookProgress.v1","grandLineDSA","grandLineDSA.experiments.v1"];
   keys.forEach(key=>{try{localStorage.removeItem(key);}catch(error){}});
   await removeAvatar();
-  profile=Services.normalizeProfile({});settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
+  profile=Services.normalizeProfile({});profileHealthy=true;try{localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){profileHealthy=false;}settings.load();notices.load();renderProfile();renderNotificationBadge();renderSettings();
   toast("Local profile and learning data deleted. A new Learner profile is ready.");
 }
 function openProfileEditor(){
@@ -231,8 +240,7 @@ function init(){
       const oldSpeed=localStorage.getItem("grandLineDSA.visualizer.speed.v1"),speedMap={"auto":"automatic","0.5":"0.5x","1":"1x","2":"2x"};
       if(speedMap[oldSpeed])settings.update("playback","speed",speedMap[oldSpeed]);
     } } catch(error) {}
-  profile=Services.normalizeProfile(readJson(Services.PROFILE_KEY)||{});
-  try{if(!localStorage.getItem(Services.PROFILE_KEY))localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));}catch(error){}
+  loadProfile();
   getAvatar();
   renderProfile();renderNotificationBadge();renderSettings();
   if(window.GrandLineWorkspace)window.GrandLineWorkspace.setTheme(settings.snapshot().appearance.theme);
