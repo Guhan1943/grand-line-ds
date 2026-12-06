@@ -18,16 +18,18 @@ let toastTimer=null;
 function safeRead(key){try{return localStorage.getItem(key);}catch(error){return null;}}
 function safeWrite(key,value){try{localStorage.setItem(key,value);return true;}catch(error){return false;}}
 function applyTheme(theme){
-  const selected=theme==="light"?"light":"dark";
+  const selected=theme==="system"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):(theme==="light"?"light":"dark");
   body.dataset.theme=selected;
+  body.dataset.themePreference=theme==="system"?"system":selected;
   const button=document.getElementById("workspaceThemeToggle");
   if(button){button.textContent=selected==="dark"?"Light theme":"Dark theme";button.setAttribute("aria-label","Switch to "+(selected==="dark"?"light":"dark")+" theme");}
 }
 function initTheme(){
   const saved=safeRead(THEME_KEY);
-  if(saved==="dark"||saved==="light"){applyTheme(saved);return;}
+  if(saved==="dark"||saved==="light"||saved==="system"){applyTheme(saved);return;}
   const prefersLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;
-  applyTheme(prefersLight?"light":"dark");
+  applyTheme("system");
+  if(window.matchMedia){const media=window.matchMedia("(prefers-color-scheme: light)");const listener=function(){if(body.dataset.themePreference==="system")applyTheme("system");};if(media.addEventListener)media.addEventListener("change",listener);else if(media.addListener)media.addListener(listener);}
 }
 function setSidebarCollapsed(collapsed){
   body.classList.toggle("sidebar-collapsed",collapsed);
@@ -119,7 +121,8 @@ function init(){
       dialog.showModal();
       return new Promise(function(resolve){dialogResolve=resolve;});
     },
-    getCurrentPage:function(){return currentPage;}
+    getCurrentPage:function(){return currentPage;},
+    setTheme:function(theme){const next=["system","dark","light"].includes(theme)?theme:"system";applyTheme(next);safeWrite(THEME_KEY,next);}
   };
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
