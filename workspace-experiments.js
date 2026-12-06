@@ -168,7 +168,7 @@
     const status = document.getElementById("vizSessionStatus");
     if (!select || !name || !status) return;
     name.textContent = state.active ? state.active.name : "No active experiment";
-    status.textContent = state.active ? (state.active.status === "completed" ? "Completed" : "Active") : "Inactive";
+    status.textContent = state.active ? (state.active.status === "completed" ? "Completed" : state.active.status === "paused" ? "Paused" : "Active") : "Inactive";
     select.innerHTML = '<option value="">Switch to saved experiment…</option>';
     state.saved.forEach(function (item) {
       const option = node("option", "", item.name + " · " + item.status);
@@ -203,7 +203,7 @@
     if (state.active) {
       const active = state.active;
       const card = node("article", "experiment-card experiment-active-card");
-      card.append(cardTop(active.status === "completed" ? "completed" : "active", active.updatedAt), node("h3", "", active.name));
+      card.append(cardTop(active.status === "completed" ? "completed" : active.status === "paused" ? "paused" : "active", active.updatedAt), node("h3", "", active.name));
       card.append(node("p", "", "Array · " + active.operation + " · Step " + (active.cursor + 1)));
       const actions = node("div", "experiment-card-actions");
       actions.append(actionButton("Open visualizer", "open", active.id, true), actionButton("Rename", "rename", active.id), actionButton("Close and save", "close", active.id));
