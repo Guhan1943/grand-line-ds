@@ -5,7 +5,7 @@ const html=fs.readFileSync("index.html","utf8");
 const app=fs.readFileSync("workspace-app.js","utf8");
 const css=fs.readFileSync("workspace-app.css","utf8");
 const shellCss=fs.readFileSync("workspace.css","utf8");
-assert.equal((html.match(/<header\\b/g)||[]).length,1,"the workspace renders only its shared header");
+assert.equal((html.match(/<header\b/g)||[]).length,1,"the workspace renders only its shared header");
 assert.ok(!html.includes("Book-aligned roadmap · 5th edition"),"the duplicate Overview masthead is removed");
 assert.ok(shellCss.includes("#lessonPanel{scroll-margin-top:96px}")&&shellCss.includes("#lessonPanel{scroll-margin-top:88px}"),"lesson scroll targets remain clear of the sticky header on desktop and mobile");
 assert.ok(html.includes('id="globalSearchDialog"')&&html.includes('id="globalSearchInput"'),"global search dialog and input are integrated");
