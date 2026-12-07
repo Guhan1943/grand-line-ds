@@ -203,3 +203,62 @@
     max-width: min(100%, 96ch);
   }
 }
+
+
+/* Lesson-first wide canvas: never reserve a side column beside the reading area. */
+@media (min-width: 821px) {
+  #page-overview .workspace-content-shell {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero hero stats stats stats stats"
+      "lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"
+      "visual visual visual visual visual visual visual visual visual visual visual visual"
+      "footer footer footer footer footer footer footer footer footer footer footer footer";
+  }
+
+  #page-overview .workspace-content-shell > #lessonPanel {
+    grid-area: lesson;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #page-overview .workspace-content-shell > #lessonPanel .lesson-body,
+  #page-overview .workspace-content-shell > #lessonPanel .lesson-sequence {
+    width: 100%;
+    max-width: min(100%, 110ch);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  #page-overview .workspace-content-shell > #visualizerPanel {
+    grid-area: visual;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #page-overview .workspace-content-shell > #visualizerPanel:has(> #dsaVisualizer:empty) {
+    display: none;
+  }
+
+  #page-overview .workspace-content-shell:has(> #visualizerPanel > #dsaVisualizer:empty) {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero hero stats stats stats stats"
+      "lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"
+      "footer footer footer footer footer footer footer footer footer footer footer footer";
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1120px) {
+  #page-overview .workspace-content-shell {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero stats stats stats stats stats"
+      "lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"
+      "visual visual visual visual visual visual visual visual visual visual visual visual"
+      "footer footer footer footer footer footer footer footer footer footer footer footer";
+  }
+  #page-overview .workspace-content-shell:has(> #visualizerPanel > #dsaVisualizer:empty) {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero stats stats stats stats stats"
+      "lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"
+      "footer footer footer footer footer footer footer footer footer footer footer footer";
+  }
+}
