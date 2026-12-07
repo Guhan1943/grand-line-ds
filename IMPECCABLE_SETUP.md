@@ -7,10 +7,10 @@ This repository is a static HTML/CSS/JavaScript application. Impeccable is a dev
 From the repository root, run:
 
 ```bash
-npx impeccable install
+npx impeccable install --providers=codex --scope=project
 ```
 
-Choose project scope and select the coding tool(s) used by the team. Accept the design hook when offered, then restart/reload the coding tool.
+After installing, reload Codex and approve the project hook from `/hooks`. The hook checks UI edits with Impeccable's detector.
 
 Initialize project context:
 
