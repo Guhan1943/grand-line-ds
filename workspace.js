@@ -27,9 +27,9 @@ function applyTheme(theme){
 function initTheme(){
   const saved=safeRead(THEME_KEY);
   if(saved==="dark"||saved==="light"||saved==="system"){applyTheme(saved);return;}
-  const prefersLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;
-  applyTheme("system");
-  if(window.matchMedia){const media=window.matchMedia("(prefers-color-scheme: light)");const listener=function(){if(body.dataset.themePreference==="system")applyTheme("system");};if(media.addEventListener)media.addEventListener("change",listener);else if(media.addListener)media.addListener(listener);}
+  // Grand Line DSA now starts in dark glass mode unless the learner has saved a preference.
+  // The explicit system preference remains available when selected from Settings.
+  applyTheme("dark");
 }
 function setSidebarCollapsed(collapsed){
   body.classList.toggle("sidebar-collapsed",collapsed);
