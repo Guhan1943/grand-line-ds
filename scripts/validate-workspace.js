@@ -37,7 +37,7 @@ assert.ok(js.includes("visualizerObserver.observe"), "dynamic visualizer content
 assert.ok(js.includes("visualizerPanel.hidden=!(loading||hasElements||hasText)"), "empty visualizers must not reserve Overview space");
 assert.ok(visualizerLoader.includes('setAttribute("aria-busy","true")') && visualizerLoader.includes('setAttribute("aria-busy","false")'), "visualizer loading state must be exposed until modules load");
 assert.ok(!layoutCss.includes("min-height:270px") && !layoutCss.includes("min-height:250px"), "Overview hero must not have fixed minimum heights");
-assert.ok(!layoutCss.includes("grid-auto-rows:minmax(112px") && !layoutCss.includes("min-height:112px"), "Overview stats must use content-driven card heights");
+assert.ok(!layoutCss.includes("grid-auto-rows:minmax(112px") && layoutCss.includes(".workspace-content-shell>.stats .stat{\n  min-width:0;min-height:0;"), "Overview stats must use content-driven card heights");
 assert.ok(layoutCss.includes('"hero hero hero hero hero hero hero hero stats stats stats stats"'), "desktop Overview must use an 8/4 hero and statistics split");
 assert.ok(layoutCss.includes('"lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"'), "Overview lesson must span the full desktop grid");
 assert.ok(layoutCss.includes('"visual visual visual visual visual visual visual visual visual visual visual visual"'), "Overview visualizer must occupy its own full-width row");
