@@ -33,7 +33,7 @@ assert.ok(js.includes("closeDrawer()"), "destination selection must close mobile
 assert.ok(html.includes('aria-label="Overview" title="Overview"'), "collapsed navigation needs accessible tooltips");
 assert.ok(js.includes("confirm:function"), "shared accessible confirmation dialog primitive missing");
 assert.ok(js.includes("visualizerPage.append(visualizerPanel)"), "the original visualizer panel must move into the Visualizer page");
-assert.ok(js.includes("overviewShell.append(visualizerPanel)"), "the original visualizer panel must return to Overview");
+assert.ok(js.includes("overviewShell.insertBefore(visualizerPanel,overviewFooter)"), "the original visualizer panel must return to Overview");
 assert.ok(js.includes("visualizerObserver.observe"), "dynamic visualizer content must update its visibility");
 assert.ok(js.includes("visualizerPanel.hidden=!(loading||hasElements||hasText)"), "empty visualizers must not reserve Overview space");
 assert.ok(visualizerLoader.includes('setAttribute("aria-busy","true")') && visualizerLoader.includes('setAttribute("aria-busy","false")'), "visualizer loading state must be exposed until modules load");
