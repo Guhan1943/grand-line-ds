@@ -84,7 +84,7 @@
   }
   function renderActivity(snapshot) {
     const root = $("dashboardActivityList");
-    const rows = (snapshot.recentActivity || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
+    const rows = (snapshot.recentActivity || []).filter((item) => item && typeof item === "object").slice().sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0)).slice(0, 5);
     root.replaceChildren();
     if (!rows.length) {
       const empty = document.createElement("p"); empty.className = "dashboard-empty";
@@ -98,8 +98,12 @@
       row.innerHTML = `<span class="dashboard-activity-mark" aria-hidden="true"></span><span class="dashboard-activity-copy"><strong></strong><small></small></span><time></time>`;
       row.querySelector("strong").textContent = title;
       row.querySelector("small").textContent = detail;
-      row.querySelector("time").textContent = formatWhen(item.at || item.completedAt);
-      row.querySelector("time").dateTime = new Date(item.at || item.completedAt).toISOString();
+      const timestamp = Number(item.at || item.completedAt);
+      const time = row.querySelector("time");
+      if (Number.isFinite(timestamp) && timestamp > 0) {
+        time.textContent = formatWhen(timestamp);
+        time.dateTime = new Date(timestamp).toISOString();
+      } else time.remove();
       root.append(row);
     });
   }
