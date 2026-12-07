@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const vm = require("node:vm");
 const html = fs.readFileSync("index.html", "utf8");
 const css = fs.readFileSync("workspace.css", "utf8");
 const layoutCss = fs.readFileSync("bento-grid.css", "utf8");
@@ -36,6 +37,8 @@ assert.ok(js.includes("overviewShell.append(visualizerPanel)"), "the original vi
 assert.ok(js.includes("visualizerObserver.observe"), "dynamic visualizer content must update its visibility");
 assert.ok(js.includes("visualizerPanel.hidden=!(loading||hasElements||hasText)"), "empty visualizers must not reserve Overview space");
 assert.ok(visualizerLoader.includes('setAttribute("aria-busy","true")') && visualizerLoader.includes('setAttribute("aria-busy","false")'), "visualizer loading state must be exposed until modules load");
+assert.doesNotThrow(() => new vm.Script(js), "workspace navigation script must remain syntactically valid");
+assert.doesNotThrow(() => new vm.Script(visualizerLoader), "visualizer loader script must remain syntactically valid");
 assert.ok(!layoutCss.includes("min-height:270px") && !layoutCss.includes("min-height:250px"), "Overview hero must not have fixed minimum heights");
 assert.ok(!layoutCss.includes("grid-auto-rows:minmax(112px") && layoutCss.includes(".workspace-content-shell>.stats .stat{\n  min-width:0;min-height:0;"), "Overview stats must use content-driven card heights");
 assert.ok(layoutCss.includes('"hero hero hero hero hero hero hero hero stats stats stats stats"'), "desktop Overview must use an 8/4 hero and statistics split");
