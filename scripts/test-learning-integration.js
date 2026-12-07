@@ -21,7 +21,7 @@ console.log("Challenge and progress integration contract tests passed.");
 const visualizations = fs.readFileSync("lesson-visualizations.js", "utf8");
 assert.ok(!index.includes('id="guidedLearningPath"'), "overview must not show generic guided navigation");
 assert.ok(index.includes('id="lessonVisualization"'), "lesson must contain a visualization mount");
-assert.ok(index.includes('src="./lesson-visualizations.js"') && index.includes('href="./lesson-visualizations.css"'), "lesson visualization assets must load");
+assert.ok(index.includes('src="./lesson-visualizations.js') && index.includes('href="./lesson-visualizations.css'), "lesson visualization assets must load");
 assert.ok(index.includes("grand-line:lesson-rendered"), "lesson renderer must notify visualization layer");
 assert.ok(!ui.includes("renderGuidedLearning") && !ui.includes("runGuidedAction"), "generic guided navigation logic must be removed");
 assert.ok(visualizations.includes('"3.4"') && visualizations.includes('"11.4"') && visualizations.includes('"11.6"') && visualizations.includes('"2.2"'), "initial visualizations must cover arrays, search and recursion");
