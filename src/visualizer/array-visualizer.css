@@ -175,3 +175,11 @@ body[data-theme="light"] .visualizer-error{color:#a12f2a}
 #vizPredictionCheck:disabled{opacity:.5;cursor:not-allowed}
 #vizPredictionFeedback{margin:10px 0 0;padding:10px;border-left:3px solid var(--teal);background:var(--panel-2);color:var(--text);font-size:11px;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.viz-prediction-panel *{transition:none!important}}
+
+/* Keep the algorithm and its changing data visible together while stepping. */
+.viz-live-layout{display:grid;grid-template-columns:minmax(250px,.85fr) minmax(0,1.65fr);gap:16px;align-items:start}
+.viz-code-card{position:sticky;top:16px;max-height:min(72vh,680px);overflow:auto}
+.viz-code-card h4{position:sticky;top:-12px;z-index:1;padding:2px 0 8px;background:var(--workspace-surface)}
+.viz-stage{min-width:0}
+.viz-stage .viz-analysis-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.viz-live-layout{grid-template-columns:minmax(0,1fr)}.viz-code-card{position:static;max-height:none;overflow:visible}.viz-code-card h4{position:static;padding:0;background:transparent}}
