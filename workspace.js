@@ -15,6 +15,11 @@ const labels={overview:"Overview",curriculum:"Curriculum",visualizer:"Visualizer
 const icons={overview:"⌂",curriculum:"▤",visualizer:"▦",experiments:"◫",templates:"▤",challenges:"◇",progress:"↗",settings:"⚙"};
 let currentPage="overview";
 let toastTimer=null;
+let visualizerPanel=null;
+let visualizerRoot=null;
+let overviewShell=null;
+let visualizerPage=null;
+let visualizerObserver=null;
 function safeRead(key){try{return localStorage.getItem(key);}catch(error){return null;}}
 function safeWrite(key,value){try{localStorage.setItem(key,value);return true;}catch(error){return false;}}
 function applyTheme(theme){
@@ -49,9 +54,23 @@ function openDrawer(){
   const firstLink=sidebar&&sidebar.querySelector("[data-workspace-target]");
   if(firstLink)firstLink.focus();
 }
+function refreshVisualizerPanel(){
+  if(!visualizerPanel||!visualizerRoot)return;
+  const loading=visualizerRoot.getAttribute("aria-busy")==="true";
+  const hasElements=visualizerRoot.children.length>0;
+  const hasText=visualizerRoot.textContent.trim().length>0;
+  visualizerPanel.hidden=!(loading||hasElements||hasText);
+}
+function placeVisualizer(page){
+  if(!visualizerPanel)return;
+  if(page==="visualizer"&&visualizerPage){visualizerPage.append(visualizerPanel);}
+  else if(overviewShell){overviewShell.append(visualizerPanel);}
+  refreshVisualizerPanel();
+}
 function showPage(name,updateHash,moveFocus){
   const page=labels[name]?name:"overview";
   currentPage=page;
+  placeVisualizer(page);
   pages.forEach(function(node){node.hidden=node.dataset.workspacePage!==page;});
   navLinks.forEach(function(link){
     const active=link.dataset.workspaceTarget===page;
@@ -100,9 +119,14 @@ function init(){
   const roadmap=document.getElementById("roadmapPanel");
   const curriculumContent=document.getElementById("curriculumContent");
   if(roadmap&&curriculumContent)curriculumContent.append(roadmap);
-  const visualizer=document.getElementById("visualizerPanel");
-  const visualizerPage=document.querySelector('[data-workspace-page="visualizer"]');
-  if(visualizer&&visualizerPage)visualizerPage.append(visualizer);
+  visualizerPanel=document.getElementById("visualizerPanel");
+  visualizerRoot=document.getElementById("dsaVisualizer");
+  overviewShell=document.querySelector("#page-overview .workspace-content-shell");
+  visualizerPage=document.querySelector('[data-workspace-page="visualizer"]');
+  if(visualizerRoot){
+    visualizerObserver=new MutationObserver(refreshVisualizerPanel);
+    visualizerObserver.observe(visualizerRoot,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-busy"]});
+  }
   const savedSidebar=safeRead(SIDEBAR_KEY);
   setSidebarCollapsed(savedSidebar==="collapsed");
   initTheme();
