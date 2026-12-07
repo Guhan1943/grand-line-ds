@@ -26,7 +26,7 @@ jobs:
       - name: Validate lesson visualization navigation and active states
         run: npm run test:lesson-visualizations
       - name: Check lesson visualization JavaScript syntax
-        run: node --check lesson-visualizations.js
+        run: node --check src/lesson-visualizations/lesson-visualizations.js
       - name: Validate Java reference source and trace-line mappings
         run: npm run test:java-reference
       - name: Validate experiment lifecycle, persistence, and templates
@@ -36,15 +36,15 @@ jobs:
       - name: Validate challenge presentation states and responsive styles
         run: npm run test:challenge-presentation
       - name: Check visualizer, experiment, and learning JavaScript syntax
-        run: node --check visualizer.js && node --check java-reference.js && node --check array-visualizer.js && node --check execution-engine.js && node --check execution-history.js && node --check experiment-store.js && node --check workspace-experiments.js && node --check challenge-engine.js && node --check learning-progress.js && node --check workspace-learning.js && node --check workspace-app.js && node --check workspace-services.js
+        run: node --check src/visualizer/visualizer.js && node --check src/visualizer/java-reference.js && node --check src/visualizer/array-visualizer.js && node --check src/visualizer/execution-engine.js && node --check src/visualizer/execution-history.js && node --check src/experiments/experiment-store.js && node --check src/experiments/workspace-experiments.js && node --check src/learning/challenge-engine.js && node --check src/learning/learning-progress.js && node --check src/learning/workspace-learning.js && node --check src/learning/book-renderer.js && node --check src/workspace/workspace-app.js && node --check src/workspace/workspace-services.js
       - name: Validate search, notifications, profile, and settings
         run: npm run test:workspace-app
       - name: Check Phase 5 workspace application syntax
-        run: node --check workspace-services.js && node --check workspace-app.js
+        run: node --check src/workspace/workspace-services.js && node --check src/workspace/workspace-app.js
       - name: Validate portable backup, merge, and reset planning
         run: npm run test:portable
       - name: Check Phase 6 portability module syntax
-        run: node --check portable-data.js
+        run: node --check src/workspace/portable-data.js
       - name: Validate Phase 6 trace integrity and accessibility contracts
         run: npm run test:phase6
       - name: Set up Java
