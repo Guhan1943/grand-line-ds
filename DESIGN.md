@@ -1,19 +1,3 @@
-ary action:** Quiet outlined surface; use when the action is useful but not primary.
-- **Panel:** Full border, 12–14px radius, restrained surface contrast, and consistent internal spacing.
-- **Status chip:** Concise status words plus a subtle color cue; never rely on color alone.
-- **Progress track:** Use only with a clear denominator and accessible value text.
-- **Navigation:** Preserve the existing sidebar, active route state, and keyboard focus treatment.
-
-## Do's and Don'ts
-
-- Do make the current lesson and next useful action immediately visible.
-- Do derive counts, status, and activity from saved curriculum and learner data.
-- Do preserve dark and light theme behavior and visible keyboard focus.
-- Do keep Java code and algorithm data in monospace contexts only.
-- Don't invent progress, timestamps, or curriculum coverage.
-- Don't turn every section into a same-sized icon card.
-- Don't add decorative gradients, glass, or shadows to ordinary content surfaces.
-- Don't use color as the only way to communicate learning status.
 ---
 name: Grand Line DSA
 description: Structured Java DSA self-study with interactive visualizations.
@@ -140,4 +124,19 @@ Workspace panels use 12–14px corners; buttons and compact controls use approxi
 ## Components
 
 - **Primary action:** Teal-backed, plainly labeled button. Keep its purpose specific and its target easy to reach.
-- **Second
+- **Secondary action:** Quiet outlined surface; use when the action is useful but not primary.
+- **Panel:** Full border, 12–14px radius, restrained surface contrast, and consistent internal spacing.
+- **Status chip:** Concise status words plus a subtle color cue; never rely on color alone.
+- **Progress track:** Use only with a clear denominator and accessible value text.
+- **Navigation:** Preserve the existing sidebar, active route state, and keyboard focus treatment.
+
+## Do's and Don'ts
+
+- Do make the current lesson and next useful action immediately visible.
+- Do derive counts, status, and activity from saved curriculum and learner data.
+- Do preserve dark and light theme behavior and visible keyboard focus.
+- Do keep Java code and algorithm data in monospace contexts only.
+- Don't invent progress, timestamps, or curriculum coverage.
+- Don't turn every section into a same-sized icon card.
+- Don't add decorative gradients, glass, or shadows to ordinary content surfaces.
+- Don't use color as the only way to communicate learning status.

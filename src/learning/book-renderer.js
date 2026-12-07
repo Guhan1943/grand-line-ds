@@ -142,7 +142,7 @@ function selectSection(id,scroll){
   renderLesson();
   renderRoadmap();
   if(scroll){
-    if(window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()==="curriculum")window.GrandLineWorkspace.navigate("overview");
+    if(window.GrandLineWorkspace&&window.GrandLineWorkspace.getCurrentPage()==="curriculum")window.GrandLineWorkspace.navigate("lesson");
     window.setTimeout(function(){const panel=document.getElementById("lessonPanel");if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});},0);
   }
 }

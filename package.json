@@ -2,8 +2,32 @@
   "name": "grand-line-dsa",
   "private": true,
   "version": "1.0.0",
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.88.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
   "scripts": {
-    "dev": "vercel dev",
+    "dev": "next dev",
+    "dev:legacy": "vercel dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint src/app src/components",
+    "typecheck": "tsc --noEmit",
     "test:workspace": "node scripts/validate-workspace.js && node scripts/test-dashboard-contract.js",
     "test:engine": "node scripts/test-execution-engine.js",
     "test:visualizer": "node scripts/test-visualizer-contract.js",
