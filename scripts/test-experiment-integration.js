@@ -15,7 +15,7 @@ const packageJson = JSON.parse(read("package.json"));
 assert.ok(html.includes('id="experimentsWorkspace"'));
 assert.ok(html.includes('id="templatesWorkspace"'));
 assert.ok(html.indexOf('src="./experiment-store.js"') < html.indexOf('src="./workspace-experiments.js"'));
-assert.ok(html.indexOf('src="./workspace-experiments.js"') < html.indexOf('src="./visualizer.js"'));
+assert.ok(html.indexOf('src="./workspace-experiments.js"') < html.indexOf('src="./visualizer.js'));
 assert.ok(html.includes('grandLineDSA.bookProgress.v1'), "The existing learning progress key must remain intact.");
 
 [
