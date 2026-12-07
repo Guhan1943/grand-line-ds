@@ -427,7 +427,7 @@ async function deleteLocalProfile(){
 }
 function openProfileEditor(){
   $("#profileDisplayName").value=profile.displayName;
-  $('input[name="profileAvatar"]').forEach(node=>node.checked=node.value===(profile.avatarType==="preset"?profile.avatarPreset:profile.avatarType));
+  $$('input[name="profileAvatar"]').forEach(node=>node.checked=node.value===(profile.avatarType==="preset"?profile.avatarPreset:profile.avatarType));
   $("#profileAvatarFile").value="";avatarDraft=null;
   const preview=$("#profileAvatarPreview");preview.innerHTML=profile.avatarType==="custom"&&avatarUrl?avatarMarkup("large"):"No new image selected";preview.dataset.previewUrl="";
   $("#profileEditorDialog").showModal();
@@ -498,7 +498,7 @@ function init(){
       else if(event.key==="End"){const next=document.getElementById("vizNext");if(next&&!next.disabled){event.preventDefault();let guard=0;while(next&&!next.disabled&&guard++<600)next.click();}}
       else if(event.key==="?"){event.preventDefault();toast("Visualizer shortcuts: Space play/pause · ←/→ step · Home/R reset · End final step.");}
     }
-    if(event.key==="Escape"&&searchDialog.open&&searchFull){searchFull=false;searchDialog.classList.remove("is-full-search");}
+    if(event.key==="Escape"&&searchDialog.open){event.preventDefault();searchDialog.close();searchFull=false;searchDialog.classList.remove("is-full-search");}
   });
   $("#notificationCenterContent").addEventListener("click",event=>{
     const button=event.target.closest("[data-notification-action]");if(!button)return;
@@ -535,7 +535,7 @@ function init(){
     if(event.target.closest("[data-profile-cancel]")){$("#profileEditorDialog").close();return;}
     if(event.target.closest("[data-profile-apply]"))applyProfileEdit();
   });
-  $("input[name=profileAvatar]").forEach(node=>node.addEventListener("change",()=>{if(avatarDraft){avatarDraft=null;$("#profileAvatarFile").value="";const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl)URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";preview.textContent="No new image selected";}}));
+  $$('input[name="profileAvatar"]').forEach(node=>node.addEventListener("change",()=>{if(avatarDraft){avatarDraft=null;$("#profileAvatarFile").value="";const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl)URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";preview.textContent="No new image selected";}}));
   $("#profileEditorDialog").addEventListener("close",()=>{const preview=$("#profileAvatarPreview");if(preview.dataset.previewUrl){URL.revokeObjectURL(preview.dataset.previewUrl);preview.dataset.previewUrl="";}});
   $("#profileAvatarFile").addEventListener("change",event=>{
     const file=event.target.files&&event.target.files[0];if(!file)return;

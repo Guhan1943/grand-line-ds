@@ -4,10 +4,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
-const ui = read("array-visualizer.js");
-const loader = read("visualizer.js");
-const engine = read("execution-engine.js");
-const css = read("array-visualizer.css");
+const ui = read("src/visualizer/array-visualizer.js");
+const loader = read("src/visualizer/visualizer.js");
+const engine = read("src/visualizer/execution-engine.js");
+const css = read("src/visualizer/array-visualizer.css");
 
 [
   "vizBuild", "vizRestore", "vizExamplePreset", "vizSort", "vizReset", "vizPrev", "vizNext",

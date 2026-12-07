@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
-const css = fs.readFileSync("array-visualizer.css", "utf8");
+const css = fs.readFileSync("src/visualizer/array-visualizer.css", "utf8");
 const checks = [
   ["responsive visualizer heading", "#dsaVisualizer .panel-heading h2{font-size:clamp("],
   ["session controls layout", ".viz-session-bar{display:grid;"],

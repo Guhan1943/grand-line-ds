@@ -2,13 +2,13 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { performance } = require("node:perf_hooks");
-const Engine = require("../execution-engine.js");
-const History = require("../execution-history.js");
-const app = fs.readFileSync("workspace-app.js", "utf8");
-const visualizer = fs.readFileSync("array-visualizer.js", "utf8");
+const Engine = require("../src/visualizer/execution-engine.js");
+const History = require("../src/visualizer/execution-history.js");
+const app = fs.readFileSync("src/workspace/workspace-app.js", "utf8");
+const visualizer = fs.readFileSync("src/visualizer/array-visualizer.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
-const css = fs.readFileSync("workspace-app.css", "utf8");
-const services = fs.readFileSync("workspace-services.js", "utf8");
+const css = fs.readFileSync("src/workspace/workspace-app.css", "utf8");
+const services = fs.readFileSync("src/workspace/workspace-services.js", "utf8");
 
 const values = Array.from({ length: 20 }, (_, index) => index + 1);
 const cases = [

@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
-const engine = require("../execution-engine.js");
-const history = require("../execution-history.js");
+const engine = require("../src/visualizer/execution-engine.js");
+const history = require("../src/visualizer/execution-history.js");
 
 function run(input) { return engine.build(input); }
 function lastState(trace) { return trace.steps[trace.steps.length - 1].afterState; }

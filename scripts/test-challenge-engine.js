@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const context = {};
-vm.runInNewContext(fs.readFileSync("challenge-engine.js", "utf8"), context, { filename: "challenge-engine.js" });
+vm.runInNewContext(fs.readFileSync("src/learning/challenge-engine.js", "utf8"), context, { filename: "challenge-engine.js" });
 const engine = context.GrandLineChallengeEngine;
 assert.ok(engine, "challenge engine should register its API");
 assert.deepEqual(Array.from(engine.difficulties), ["beginner", "intermediate", "interview"]);

@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const source = fs.readFileSync("workspace-learning.js", "utf8");
-const styles = fs.readFileSync("learning-workspace.css", "utf8");
+const source = fs.readFileSync("src/learning/workspace-learning.js", "utf8");
+const styles = fs.readFileSync("src/learning/learning-workspace.css", "utf8");
 const packageJson = JSON.parse(fs.readFileSync("package.json", "utf8"));
 
 assert.doesNotThrow(() => new vm.Script(source), "challenge workspace script should parse");

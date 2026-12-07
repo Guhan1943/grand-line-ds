@@ -1,6 +1,6 @@
 (function (root) {
   "use strict";
-  const ExperimentStore = root.GrandLineExperimentStore || (typeof require === "function" ? require("./experiment-store.js") : null);
+  const ExperimentStore = root.GrandLineExperimentStore || (typeof require === "function" ? require("../experiments/experiment-store.js") : null);
   const FORMAT = "grand-line-dsa-portable";
   const VERSION = 1;
   const SECTION_STATUSES = ["not-started", "in-progress", "studied", "mastered"];

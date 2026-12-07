@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const source = fs.readFileSync("lesson-visualizations.js", "utf8");
-const css = fs.readFileSync("lesson-visualizations.css", "utf8");
+const source = fs.readFileSync("src/lesson-visualizations/lesson-visualizations.js", "utf8");
+const css = fs.readFileSync("src/lesson-visualizations/lesson-visualizations.css", "utf8");
 const index = fs.readFileSync("index.html", "utf8");
 const handlers = {};
 const root = {
