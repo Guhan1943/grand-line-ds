@@ -187,13 +187,13 @@ body[data-theme="light"] .workspace-placeholder{background:#fff}
 .workspace-content-shell #lessonPanel .lesson-top{gap:20px;padding-bottom:15px;border-bottom:1px solid var(--workspace-border)}
 .workspace-content-shell #lessonPanel .lesson-top>div:first-child{min-width:0}
 .workspace-content-shell #lessonPanel .lesson-top h2{line-height:1.25}
-.workspace-content-shell #lessonPanel .lesson-body{max-width:780px;margin:0 auto;padding:clamp(18px,3vw,34px) 0;font-size:14px;line-height:1.85}
+.workspace-content-shell #lessonPanel .lesson-body{width:100%;max-width:none;margin:0;padding:clamp(18px,2.2vw,28px) 0;font-size:14px;line-height:1.8}
 .workspace-content-shell #lessonPanel .lesson-body h2,
 .workspace-content-shell #lessonPanel .lesson-body h3,
 .workspace-content-shell #lessonPanel .lesson-body h4{scroll-margin-top:24px;line-height:1.35;letter-spacing:-.2px}
-.workspace-content-shell #lessonPanel .lesson-body p{max-width:74ch;line-height:1.85}
+.workspace-content-shell #lessonPanel .lesson-body p{max-width:none;line-height:1.8}
 .workspace-content-shell #lessonPanel .lesson-body pre{max-width:100%;overflow-x:auto}
-.lesson-sequence{max-width:780px;margin:0 auto 14px}
+.lesson-sequence{width:100%;max-width:none;margin:0 0 14px}
 .lesson-sequence-track{height:5px;overflow:hidden;border-radius:99px;background:var(--workspace-surface-raised);border:1px solid var(--workspace-border)}
 .lesson-sequence-track>span{display:block;width:0;height:100%;border-radius:inherit;background:var(--workspace-accent);transition:width .2s ease}
 .lesson-sequence-meta{display:flex;justify-content:space-between;gap:12px;margin-top:7px;color:var(--workspace-muted);font-size:10px}
