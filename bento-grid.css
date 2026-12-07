@@ -262,3 +262,37 @@
       "footer footer footer footer footer footer footer footer footer footer footer footer";
   }
 }
+
+
+/* Full-width lesson reading area: override the legacy 780px / 74ch reading caps. */
+@media (min-width: 821px) {
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > p,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > ul,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > ol,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > h2,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > h3,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body > h4 {
+    width: 100%;
+    max-width: none;
+  }
+
+  #page-overview .workspace-content-shell #lessonPanel .lesson-sequence {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body pre,
+  #page-overview .workspace-content-shell #lessonPanel .lesson-body .java-code {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
