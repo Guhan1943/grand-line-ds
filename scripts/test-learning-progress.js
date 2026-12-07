@@ -11,7 +11,7 @@ function memoryStorage(seed) {
   };
 }
 const context = { localStorage: memoryStorage() };
-vm.runInNewContext(fs.readFileSync("learning-progress.js", "utf8"), context, { filename: "learning-progress.js" });
+vm.runInNewContext(fs.readFileSync("src/learning/learning-progress.js", "utf8"), context, { filename: "learning-progress.js" });
 const api = context.GrandLineLearningProgress;
 const oldStorage = memoryStorage({
   "grandLineDSA.bookProgress.v1": JSON.stringify({ current: "11.6", statuses: { "3.4": "studied", "11.6": "mastered" } })

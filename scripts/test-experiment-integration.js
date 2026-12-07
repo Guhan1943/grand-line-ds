@@ -7,16 +7,18 @@ function read(file) {
   return fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 }
 const html = read("index.html");
-const workspace = read("workspace-experiments.js");
-const visualizer = read("array-visualizer.js");
-const store = read("experiment-store.js");
+const bookRenderer = read("src/learning/book-renderer.js");
+const workspace = read("src/experiments/workspace-experiments.js");
+const visualizer = read("src/visualizer/array-visualizer.js");
+const store = read("src/experiments/experiment-store.js");
 const packageJson = JSON.parse(read("package.json"));
 
 assert.ok(html.includes('id="experimentsWorkspace"'));
 assert.ok(html.includes('id="templatesWorkspace"'));
-assert.ok(html.indexOf('src="./experiment-store.js"') < html.indexOf('src="./workspace-experiments.js"'));
-assert.ok(html.indexOf('src="./workspace-experiments.js"') < html.indexOf('src="./visualizer.js'));
-assert.ok(html.includes('grandLineDSA.bookProgress.v1'), "The existing learning progress key must remain intact.");
+assert.ok(html.indexOf('src="./src/experiments/experiment-store.js"') < html.indexOf('src="./src/experiments/workspace-experiments.js"'));
+assert.ok(html.indexOf('src="./src/experiments/workspace-experiments.js"') < html.indexOf('src="./src/visualizer/visualizer.js'));
+assert.ok(bookRenderer.includes('grandLineDSA.bookProgress.v1'), "The existing learning progress key must remain intact.");
+assert.ok(workspace.includes('let pendingSave = false;'), "Experiment navigation guard needs an initialized pending-save flag.");
 
 [
   "grandLineDSA.experiments.v1",

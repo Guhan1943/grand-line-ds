@@ -11,6 +11,10 @@ Grand Line DSA is a Java-focused Data Structures and Algorithms learning workspa
 - Coding challenges with hints, feedback, and mastery tracking.
 - Learning progress, global search, learner settings, and portable backups.
 
+## Project map
+
+The app is a static browser workspace. `index.html` defines the pages and loads classic scripts in a required order; domain logic and content are grouped under `src/`, `content/`, and `styles/`. See [the source map](docs/source-map.md) for module ownership, runtime dependencies, and contracts to preserve when organizing files. The [project review and organization plan](PROJECT_REVIEW_AND_ORGANIZATION_PLAN.md) tracks the reviewed menus, known UX follow-ups, and safe migration sequence.
+
 ## Run locally
 
 Install dependencies and start the Vercel development server:

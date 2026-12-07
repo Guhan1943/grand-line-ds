@@ -10,11 +10,11 @@ const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 const context = { window: {} };
 
 for (const file of [
-  "curriculum.js",
-  "chapter-1-lessons.js",
-  "remaining-book-lessons.js",
-  "problem-set-catalog.js",
-  "problem-set-java-examples.js",
+  "content/curriculum.js",
+  "content/chapter-1-lessons.js",
+  "content/remaining-book-lessons.js",
+  "content/problem-set-catalog.js",
+  "content/problem-set-java-examples.js",
 ]) {
   vm.runInNewContext(read(file), context, { filename: file, timeout: 3000 });
 }

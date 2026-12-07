@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict");
-const Services=require("../workspace-services.js");
+const Services=require("../src/workspace/workspace-services.js");
 function memoryStorage(seed){const data=Object.assign({},seed||{});return{getItem:key=>Object.prototype.hasOwnProperty.call(data,key)?data[key]:null,setItem:(key,value)=>{data[key]=String(value);},removeItem:key=>delete data[key],dump:()=>data};}
 {
   const storage=memoryStorage();

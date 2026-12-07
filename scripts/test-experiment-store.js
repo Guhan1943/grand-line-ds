@@ -1,6 +1,6 @@
 "use strict";
 const assert = require("node:assert/strict");
-const Store = require("../experiment-store.js");
+const Store = require("../src/experiments/experiment-store.js");
 
 const empty = Store.emptyState();
 assert.equal(empty.schemaVersion, 1);

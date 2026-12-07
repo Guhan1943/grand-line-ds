@@ -9,7 +9,7 @@ const { spawnSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const context = { window: {} };
-for (const file of ["remaining-book-lessons.js", "problem-set-java-examples.js", "java-reference.js"]) {
+for (const file of ["content/remaining-book-lessons.js", "content/problem-set-java-examples.js", "src/visualizer/java-reference.js"]) {
   const source = fs.readFileSync(path.join(root, file), "utf8");
   vm.runInNewContext(source, context, { filename: file, timeout: 3000 });
 }

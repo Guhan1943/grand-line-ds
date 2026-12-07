@@ -1,8 +1,8 @@
 "use strict";
 
 const assert = require("node:assert/strict");
-const JavaReference = require("../java-reference.js");
-const Engine = require("../execution-engine.js");
+const JavaReference = require("../src/visualizer/java-reference.js");
+const Engine = require("../src/visualizer/execution-engine.js");
 
 const cases = [
   { operation: "traverse", values: "4, 8, 12" },

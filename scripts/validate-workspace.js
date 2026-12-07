@@ -3,11 +3,13 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const html = fs.readFileSync("index.html", "utf8");
-const css = fs.readFileSync("workspace.css", "utf8");
-const layoutCss = fs.readFileSync("bento-grid.css", "utf8");
-const glassCss = fs.readFileSync("glass-theme.css", "utf8");
-const js = fs.readFileSync("workspace.js", "utf8");
-const visualizerLoader = fs.readFileSync("visualizer.js", "utf8");
+const baseCss = fs.readFileSync("styles/base.css", "utf8");
+const css = fs.readFileSync("src/workspace/workspace.css", "utf8");
+const layoutCss = fs.readFileSync("styles/bento-grid.css", "utf8");
+const glassCss = fs.readFileSync("styles/glass-theme.css", "utf8");
+const js = fs.readFileSync("src/workspace/workspace.js", "utf8");
+const visualizerLoader = fs.readFileSync("src/visualizer/visualizer.js", "utf8");
+const bookRenderer = fs.readFileSync("src/learning/book-renderer.js", "utf8");
 const destinations = ["overview", "curriculum", "visualizer", "experiments", "templates", "challenges", "progress", "settings"];
 for (const destination of destinations) {
   assert.ok(html.includes('data-workspace-target="' + destination + '"'), "missing navigation item: " + destination);
@@ -29,6 +31,8 @@ assert.ok(js.includes("hashchange"), "route changes must respond to browser hash
 assert.ok(js.includes("pushState"), "workspace navigation must add browser history entries");
 assert.ok(js.includes("popstate"), "browser back/forward must restore workspace destinations");
 assert.ok(js.includes("Escape"), "mobile drawer must close on Escape");
+assert.ok(js.includes("main.inert=true") && js.includes("main.inert=false"), "mobile drawer must make the page behind it inert");
+assert.ok(js.includes('if(event.key!=="Tab")return;') && js.includes("sidebar.contains(document.activeElement)"), "mobile drawer must contain keyboard focus");
 assert.ok(js.includes("closeDrawer()"), "destination selection must close mobile drawer");
 assert.ok(html.includes('aria-label="Overview" title="Overview"'), "collapsed navigation needs accessible tooltips");
 assert.ok(js.includes("confirm:function"), "shared accessible confirmation dialog primitive missing");
@@ -51,10 +55,13 @@ assert.ok(css.includes("@media(max-width:900px)"), "mobile drawer breakpoint mis
 assert.ok(css.includes(":focus-visible"), "visible keyboard focus styles missing");
 assert.ok(css.includes("prefers-reduced-motion:reduce"), "reduced motion baseline missing");
 assert.ok(html.includes('class="skip-link" href="#workspacePages"'), "keyboard users need a skip-to-main-content link");
+assert.ok(html.indexOf('href="./styles/base.css"') < html.indexOf('href="./src/visualizer/visualizer.css"'), "base stylesheet must load before domain overrides");
+assert.ok(baseCss.includes(":root{") && baseCss.includes(".topic-list-root") && baseCss.includes("@media(max-width:420px)"), "extracted base stylesheet must retain design tokens, curriculum styles, and mobile rules");
 assert.ok(html.includes('id="workspacePageTitle" tabindex="-1"'), "workspace page heading must be a programmatic focus target");
 assert.ok(js.includes("title.focus({preventScroll:true})"), "navigation should move focus to the new page heading");
 assert.ok(js.includes('menu.setAttribute("aria-label","Close navigation menu")'), "mobile menu label must reflect its expanded state");
 assert.ok(js.includes("closeDrawer(true)"), "Escape should close the drawer and restore focus to its trigger");
+assert.ok(js.includes('overlay.addEventListener("click",function(){closeDrawer(true);})'), "backdrop close should restore focus to its trigger");
 
 // Phase 2 lesson navigation and reading hierarchy.
 assert.equal((html.match(/id="prevSection"/g) || []).length, 1, "previous lesson control must be unique");
@@ -62,10 +69,10 @@ assert.equal((html.match(/id="nextSection"/g) || []).length, 1, "next lesson con
 assert.ok(html.includes('class="lesson-sequence-track"') && html.includes('role="progressbar"'), "curriculum position needs an accessible progress indicator");
 assert.ok(html.includes('id="lessonSequenceProgress"'), "curriculum position progress fill is missing");
 assert.ok(html.includes('id="lessonSequenceLabel"'), "curriculum position label is missing");
-assert.ok(html.includes("function getSectionPosition("), "lesson position calculation is missing");
-assert.ok(html.includes("function adjacentSectionId("), "adjacent lesson lookup is missing");
-assert.ok(html.includes("previousButton.disabled = !previous"), "previous navigation must disable at the start of the curriculum");
-assert.ok(html.includes("nextButton.disabled = !next"), "next navigation must disable at the end of the curriculum");
+assert.ok(bookRenderer.includes("function getSectionPosition("), "lesson position calculation is missing");
+assert.ok(bookRenderer.includes("function adjacentSectionId("), "adjacent lesson lookup is missing");
+assert.ok(bookRenderer.includes("previousButton.disabled = !previous"), "previous navigation must disable at the start of the curriculum");
+assert.ok(bookRenderer.includes("nextButton.disabled = !next"), "next navigation must disable at the end of the curriculum");
 assert.ok(css.includes("lesson-navigation-actions"), "lesson navigation layout styles are missing");
 assert.ok(css.includes("lesson-sequence-track"), "curriculum position styles are missing");
 console.log("Workspace shell checks passed: navigation, accessibility, responsive behavior, and Phase 2 lesson sequence.");

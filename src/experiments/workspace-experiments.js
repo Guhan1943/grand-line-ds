@@ -26,6 +26,7 @@
   let templateStorageHealthy = true;
   let saveTimer = null;
   let saveState = "saved";
+  let pendingSave = false;
 
   function node(tag, className, text) {
     const item = document.createElement(tag);

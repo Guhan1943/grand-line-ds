@@ -1,7 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict");
-const Store = require("../experiment-store.js");
-const Portable = require("../portable-data.js");
+const Store = require("../src/experiments/experiment-store.js");
+const Portable = require("../src/workspace/portable-data.js");
 const now = 1700000000000;
 function progress() {
   return {
