@@ -176,3 +176,30 @@
   #page-challenges .learning-card,
   #page-progress .learning-panel{transition:none!important}
 }
+
+
+/* Wide lesson canvas: reclaim the unused visualizer column when a lesson has no visualization. */
+@media (min-width: 821px) {
+  #page-overview .workspace-content-shell:has(> #visualizerPanel #dsaVisualizer:empty) {
+    grid-template-areas:
+      "hero hero hero hero hero hero hero hero stats stats stats stats"
+      "lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson lesson"
+      "footer footer footer footer footer footer footer footer footer footer footer footer";
+  }
+
+  #page-overview .workspace-content-shell:has(> #visualizerPanel #dsaVisualizer:empty) > #visualizerPanel {
+    display: none;
+  }
+
+  #page-overview .workspace-content-shell:has(> #visualizerPanel #dsaVisualizer:empty) > #lessonPanel {
+    grid-column: 1 / -1;
+  }
+
+  #page-overview .workspace-content-shell:has(> #visualizerPanel #dsaVisualizer:empty) > #lessonPanel .lesson-body {
+    max-width: min(100%, 96ch);
+  }
+
+  #page-overview .workspace-content-shell:has(> #visualizerPanel #dsaVisualizer:empty) > #lessonPanel .lesson-sequence {
+    max-width: min(100%, 96ch);
+  }
+}
