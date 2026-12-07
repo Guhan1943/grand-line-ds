@@ -18,6 +18,7 @@ let toastTimer=null;
 let visualizerPanel=null;
 let visualizerRoot=null;
 let overviewShell=null;
+let overviewFooter=null;
 let visualizerPage=null;
 let visualizerObserver=null;
 function safeRead(key){try{return localStorage.getItem(key);}catch(error){return null;}}
@@ -64,7 +65,7 @@ function refreshVisualizerPanel(){
 function placeVisualizer(page){
   if(!visualizerPanel)return;
   if(page==="visualizer"&&visualizerPage){visualizerPage.append(visualizerPanel);}
-  else if(overviewShell){overviewShell.append(visualizerPanel);}
+  else if(overviewShell){overviewShell.insertBefore(visualizerPanel,overviewFooter);}
   refreshVisualizerPanel();
 }
 function showPage(name,updateHash,moveFocus){
@@ -122,6 +123,7 @@ function init(){
   visualizerPanel=document.getElementById("visualizerPanel");
   visualizerRoot=document.getElementById("dsaVisualizer");
   overviewShell=document.querySelector("#page-overview .workspace-content-shell");
+  overviewFooter=document.querySelector("#page-overview .workspace-content-shell > footer");
   visualizerPage=document.querySelector('[data-workspace-page="visualizer"]');
   if(visualizerRoot){
     visualizerObserver=new MutationObserver(refreshVisualizerPanel);
