@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "components": [
+    {"name":"Primary action","kind":"button","refersTo":"button-primary","description":"The main next action on a learning page.","html":"<button class=\"ds-button\">Continue learning <span aria-hidden=\"true\">→</span></button>","css":".ds-button{background:#77e0c2;color:#071119;border:1px solid #77e0c2;border-radius:9px;padding:10px 16px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease}.ds-button:hover{background:#93ead2;border-color:#93ead2}.ds-button:focus-visible{outline:2px solid #e7c783;outline-offset:3px}"},
+    {"name":"Secondary action","kind":"button","refersTo":"button-secondary","description":"A supporting action with quiet emphasis.","html":"<button class=\"ds-button-secondary\">Browse curriculum</button>","css":".ds-button-secondary{background:#0b1b25;color:#edf7f8;border:1px solid rgba(190,226,238,.2);border-radius:9px;padding:10px 16px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;transition:border-color .16s ease}.ds-button-secondary:hover{border-color:#77e0c2}.ds-button-secondary:focus-visible{outline:2px solid #e7c783;outline-offset:3px}"},
+    {"name":"Learning panel","kind":"card","refersTo":"card","description":"A bordered, low-noise content surface.","html":"<section class=\"ds-panel\"><h2>Pick up where you left off</h2><p>Continue your current lesson.</p></section>","css":".ds-panel{background:rgba(15,32,43,.9);color:#edf7f8;border:1px solid rgba(190,226,238,.16);border-radius:12px;padding:22px;font:400 15px/1.55 system-ui,sans-serif}.ds-panel h2{font-size:18px;line-height:1.3;margin:0 0 8px}.ds-panel p{color:#9db4bc;margin:0}"},
+    {"name":"Status chip","kind":"chip","refersTo":"chip","description":"A concise status label with text and subtle color.","html":"<span class=\"ds-chip\">In progress</span>","css":".ds-chip{display:inline-flex;align-items:center;background:#0b1b25;color:#9db4bc;border:1px solid rgba(190,226,238,.2);border-radius:999px;padding:5px 10px;font:600 12px/1.3 system-ui,sans-serif}"}
+  ],
+  "extensions": {
+    "breakpoints": [{"name":"tablet","value":"760px"},{"name":"wide","value":"1050px"}],
+    "themes": {"dark":{"background":"#071119","text":"#edf7f8","accent":"#77e0c2"},"light":{"background":"#f3f6f7","text":"#17252e","accent":"#277b68"}}
+  },
+  "narrative": {
+    "northStar":"The Algorithm Navigator",
+    "overview":"Grand Line DSA is a calm, focused workspace for learners studying data structures and algorithms in Java. The interface should make the next useful action easy to find, keep lesson content readable, and make algorithm state visible through purposeful visualization. The voice is clear and encouraging, with concise technical language.\n\nThe visual language follows the current sea-slate theme: dark blue-green surfaces, quiet borders, teal for active learning and gold for wayfinding. A light theme remains available and must preserve the same hierarchy. Use the established theme variables instead of introducing page-specific colors.",
+    "keyCharacteristics":["Learning-first hierarchy with a clear next action.","Teal and gold accents used sparingly for status and direction.","Calm, layered surfaces with readable borders."],
+    "rules":[],
+    "dos":["Do make the current lesson and next useful action immediately visible.","Do derive counts, status, and activity from saved curriculum and learner data.","Do preserve dark and light theme behavior and visible keyboard focus.","Do keep Java code and algorithm data in monospace contexts only."],
+    "donts":["Don't invent progress, timestamps, or curriculum coverage.","Don't turn every section into a same-sized icon card.","Don't add decorative gradients, glass, or shadows to ordinary content surfaces.","Don't use color as the only way to communicate learning status."]
+  }
+}

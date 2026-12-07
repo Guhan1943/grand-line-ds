@@ -29,7 +29,7 @@ function loadProfile(){
   }catch(error){profile=Services.normalizeProfile({});profileHealthy=false;}
 }
 function saveProfile(next){
-  try{profile=Services.normalizeProfile(Object.assign({},profile,next,{updatedAt:Date.now()}));localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));profileHealthy=true;renderProfile();renderSettings();return true;}
+  try{profile=Services.normalizeProfile(Object.assign({},profile,next,{updatedAt:Date.now()}));localStorage.setItem(Services.PROFILE_KEY,JSON.stringify(profile));profileHealthy=true;renderProfile();renderSettings();document.dispatchEvent(new CustomEvent("grand-line:profile-updated"));return true;}
   catch(error){profileHealthy=false;renderProfile();renderSettings();toast("Profile could not be saved. Your current settings remain available until this page closes.");return false;}
 }
 function initials(name){const parts=String(name||"Learner").trim().split(/\s+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[parts.length-1][0]:parts[0].slice(0,2)).toLocaleUpperCase();}
@@ -114,7 +114,7 @@ function renderProfile(){
 }
 function buildSearchIndex(){
   const items=[],push=item=>items.push(item);
-  const nav=[["overview","Overview"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
+  const nav=[["dashboard","Dashboard"],["overview","Overview"],["curriculum","Curriculum"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
   nav.forEach(([id,title])=>push({id:"nav:"+id,category:"navigation",title,description:"Open the "+title+" workspace page.",keywords:[id],action:"navigate",target:id}));
   const modules=window.GrandLineLearning&&window.GrandLineLearning.getCurriculum?window.GrandLineLearning.getCurriculum():[];
   modules.forEach(module=>module.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Module "+module.number+" · "+module.title,keywords:[module.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));

@@ -89,6 +89,7 @@
         io.setItem(KEY, JSON.stringify(state));
         io.setItem(BOOK_KEY, JSON.stringify({ current: state.current, statuses: state.sections }));
         healthy = true;
+        if (typeof document !== "undefined") document.dispatchEvent(new CustomEvent("grand-line:learning-progress-updated"));
         return true;
       } catch (error) { healthy = false; return false; }
     }
