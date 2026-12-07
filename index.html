@@ -1,4 +1,50 @@
-<!doctype html>
+ion value="in-progress">In progress</option>
+      <option value="studied">Studied</option>
+      <option value="mastered">Mastered</option>
+    </select>
+  </div>
+    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
+    <option value="all">All domains</option>
+  </select>
+  <div id="topicList" class="topic-list-root"></div>
+
+  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
+</section></div>
+    </section>
+    <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
+      <!-- Existing visualizer DOM is moved here by src/workspace/workspace.js; one instance is retained. -->
+    </section>
+    <section class="workspace-page" id="page-experiments" data-workspace-page="experiments" aria-label="Experiments" hidden>
+      <div class="experiment-workspace" id="experimentsWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-templates" data-workspace-page="templates" aria-label="Templates" hidden>
+      <div class="experiment-workspace" id="templatesWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
+      <div id="challengesWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
+      <div id="progressWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
+      <div class="settings-page-heading"><div><div class="eyebrow">Account</div><h2>Workspace settings</h2><p>Changes save automatically. Restoring defaults does not delete learning data.</p></div><button type="button" class="workspace-action" id="settingsRestoreDefaults">Restore defaults</button></div>
+      <div id="settingsWorkspace"></div>
+    </section>
+  </main>
+  <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
+  <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
+  <div class="sr-only" id="visualizerAnnouncementRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
+  <div class="global-search-shell">
+    <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
+    <label class="global-search-input-wrap"><span class="sr-only">Search all workspace content</span><input id="globalSearchInput" type="search" placeholder="Search lessons, challenges, experiments, templates…" autocomplete="off"></label>
+    <div class="global-search-toolbar"><label>Category <select id="globalSearchCategory"><option value="all">All</option><option value="navigation">Navigation</option><option value="lessons">Lessons</option><option value="operations">Operations</option><option value="challenges">Challenges</option><option value="experiments">Experiments</option><option value="templates">Templates</option></select></label><label>Sort <select id="globalSearchSort"><option value="relevance">Relevance</option><option value="recent">Recently used</option><option value="alphabetical">Alphabetical</option><option value="difficulty">Difficulty</option><option value="recently-created">Recently created</option><option value="recently-modified">Recently modified</option></select></label><span id="globalSearchCount" aria-live="polite">0 results</span><button type="button" class="workspace-action" id="globalSearchExpand">Expand search</button></div>
+    <div class="global-search-body"><div id="globalSearchResults" class="global-search-results" role="listbox" aria-label="Search results"></div><aside id="globalSearchPreview" class="global-search-preview" aria-label="Result preview"><div class="search-preview-empty">Select a result to preview its details and available action.</div></aside></div>
+    <p class="settings-footnote">Shortcut: Ctrl+K on Windows/Linux or Cmd+K on macOS · Esc closes search</p>
+  </div>
+</dialog>
+<dialog class="workspace-dialog notification-center-dialog" id="notificationCenterDialog" aria-labelledby="notificationCenterTitle">
+  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Workspace activity</div><h2 id="notificationCenterTitle">Notifications</h2></div><button type="button" class="workspace-action" onclick="do<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -14,12 +60,13 @@
 <link rel="stylesheet" href="./src/lesson-visualizations/lesson-visualizations.css?v=20261207-2">
 <link rel="stylesheet" href="./styles/glass-theme.css?v=20261207-2">
 <link rel="stylesheet" href="./styles/bento-grid.css?v=20261207-4">
+<link rel="stylesheet" href="./src/learning/dashboard.css?v=20261207-1">
 </head>
 <body>
 <a class="skip-link" href="#workspacePages">Skip to main content</a>
 <div class="app-shell" id="appShell">
 <aside class="workspace-sidebar" id="workspaceSidebar" aria-label="Workspace navigation">
-  <a class="workspace-brand" href="#overview" aria-label="Grand Line DSA overview">
+  <a class="workspace-brand" href="#dashboard" aria-label="Grand Line DSA dashboard">
     <span class="workspace-brand-mark" aria-hidden="true">航</span>
     <span class="workspace-brand-copy"><strong>Grand Line DSA</strong><span>Java learning workspace</span></span>
   </a>
@@ -27,6 +74,7 @@
     <div class="workspace-nav-group">
       <div class="workspace-nav-label">Workspace</div>
       <button class="workspace-nav-link" type="button" aria-label="Overview" title="Overview" data-workspace-target="overview"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Overview</span></button>
+      <button class="workspace-nav-link" type="button" aria-label="Dashboard" title="Dashboard" data-workspace-target="dashboard"><span class="workspace-nav-icon" aria-hidden="true">◎</span><span class="workspace-nav-text">Dashboard</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Curriculum" title="Curriculum" data-workspace-target="curriculum"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Curriculum</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Visualizer" title="Visualizer" data-workspace-target="visualizer"><span class="workspace-nav-icon" aria-hidden="true">▦</span><span class="workspace-nav-text">Visualizer</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Experiments" title="Experiments" data-workspace-target="experiments"><span class="workspace-nav-icon" aria-hidden="true">◫</span><span class="workspace-nav-text">Experiments</span></button>
@@ -61,6 +109,41 @@
     </div>
   </header>
   <main class="workspace-pages" id="workspacePages" tabindex="-1">
+    <section class="workspace-page dashboard-page" id="page-dashboard" data-workspace-page="dashboard" aria-label="Dashboard" hidden>
+      <div class="dashboard-shell">
+        <section class="dashboard-welcome" aria-labelledby="dashboardWelcomeTitle">
+          <div><h2 id="dashboardWelcomeTitle">Welcome back, <span id="dashboardLearnerName">Learner</span>.</h2><p id="dashboardNextSummary">Your learning path is ready when you are.</p></div>
+          <button class="workspace-action workspace-action-primary" id="dashboardContinue" type="button">Continue learning <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="dashboard-resume" aria-labelledby="dashboardResumeTitle">
+          <div class="dashboard-section-heading"><div><h2 id="dashboardResumeTitle">Pick up where you left off</h2><p id="dashboardResumeMeta">Current lesson</p></div><span id="dashboardResumeStatus" class="dashboard-status">Not started</span></div>
+          <h3 id="dashboardResumeLesson">Loading current lesson…</h3><p id="dashboardResumeChapter"></p>
+          <div class="dashboard-actions"><button class="workspace-action workspace-action-primary" id="dashboardOpenLesson" type="button">Open lesson</button><button class="workspace-action" data-dashboard-route="curriculum" type="button">Browse curriculum</button></div>
+        </section>
+        <section class="dashboard-progress" aria-labelledby="dashboardProgressTitle">
+          <div class="dashboard-section-heading"><div><h2 id="dashboardProgressTitle">Your progress</h2><p>Lesson statuses saved in this browser</p></div><button class="dashboard-text-link" data-dashboard-route="progress" type="button">View details <span aria-hidden="true">→</span></button></div>
+          <div class="dashboard-progress-metrics"><div><strong id="dashboardStudied">0</strong><span>Lessons studied</span></div><div><strong id="dashboardMastered">0</strong><span>Lessons mastered</span></div><div><strong id="dashboardChallenges">0</strong><span>Challenges completed</span></div></div>
+          <div class="dashboard-progress-track" role="progressbar" id="dashboardProgressBar" aria-label="Lessons studied or mastered" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0"><span id="dashboardProgressFill"></span></div>
+          <p class="dashboard-progress-caption" id="dashboardProgressCaption">No lessons marked studied yet.</p>
+        </section>
+        <section class="dashboard-roadmap" aria-labelledby="dashboardRoadmapTitle">
+          <div class="dashboard-section-heading"><div><h2 id="dashboardRoadmapTitle">Explore the roadmap</h2><p>Choose a learning domain to see its lessons.</p></div><button class="dashboard-text-link" data-dashboard-route="curriculum" type="button">All topics <span aria-hidden="true">→</span></button></div>
+          <div id="dashboardDomains" class="dashboard-domain-list"></div>
+        </section>
+        <section class="dashboard-recommendation" aria-labelledby="dashboardRecommendationTitle">
+          <div class="dashboard-section-heading"><div><h2 id="dashboardRecommendationTitle">A useful next step</h2><p>Based on your current learning position</p></div></div>
+          <h3 id="dashboardRecommendationLesson">Continue your current lesson</h3><p id="dashboardRecommendationReason">Move through the curriculum at your own pace.</p>
+          <button class="workspace-action" id="dashboardRecommendationAction" type="button">Open recommended lesson <span aria-hidden="true">→</span></button>
+        </section>
+        <section class="dashboard-activity" aria-labelledby="dashboardActivityTitle">
+          <div class="dashboard-section-heading"><div><h2 id="dashboardActivityTitle">Recent activity</h2><p>Recorded learning activity from this browser</p></div></div>
+          <div id="dashboardActivityList" class="dashboard-activity-list"></div>
+        </section>
+        <section class="dashboard-tools" aria-labelledby="dashboardToolsTitle">
+          <h2 id="dashboardToolsTitle">Quick tools</h2><div class="dashboard-tool-links"><button type="button" data-dashboard-route="visualizer">Open visualizer</button><button type="button" data-dashboard-route="challenges">Practice challenges</button><button type="button" data-dashboard-route="experiments">Try an experiment</button></div>
+        </section>
+      </div>
+    </section>
     <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Overview">
       <div class="shell workspace-content-shell">
 <section class="intro">
@@ -144,53 +227,7 @@
     <select id="statusFilter" aria-label="Filter lessons by learning status">
       <option value="all">All lesson statuses</option>
       <option value="not-started">Not started</option>
-      <option value="in-progress">In progress</option>
-      <option value="studied">Studied</option>
-      <option value="mastered">Mastered</option>
-    </select>
-  </div>
-    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
-    <option value="all">All domains</option>
-  </select>
-  <div id="topicList" class="topic-list-root"></div>
-
-  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
-</section></div>
-    </section>
-    <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
-      <!-- Existing visualizer DOM is moved here by src/workspace/workspace.js; one instance is retained. -->
-    </section>
-    <section class="workspace-page" id="page-experiments" data-workspace-page="experiments" aria-label="Experiments" hidden>
-      <div class="experiment-workspace" id="experimentsWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-templates" data-workspace-page="templates" aria-label="Templates" hidden>
-      <div class="experiment-workspace" id="templatesWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
-      <div id="challengesWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
-      <div id="progressWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
-      <div class="settings-page-heading"><div><div class="eyebrow">Account</div><h2>Workspace settings</h2><p>Changes save automatically. Restoring defaults does not delete learning data.</p></div><button type="button" class="workspace-action" id="settingsRestoreDefaults">Restore defaults</button></div>
-      <div id="settingsWorkspace"></div>
-    </section>
-  </main>
-  <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
-  <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
-  <div class="sr-only" id="visualizerAnnouncementRegion" role="status" aria-live="polite" aria-atomic="true"></div>
-  <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
-  <div class="global-search-shell">
-    <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
-    <label class="global-search-input-wrap"><span class="sr-only">Search all workspace content</span><input id="globalSearchInput" type="search" placeholder="Search lessons, challenges, experiments, templates…" autocomplete="off"></label>
-    <div class="global-search-toolbar"><label>Category <select id="globalSearchCategory"><option value="all">All</option><option value="navigation">Navigation</option><option value="lessons">Lessons</option><option value="operations">Operations</option><option value="challenges">Challenges</option><option value="experiments">Experiments</option><option value="templates">Templates</option></select></label><label>Sort <select id="globalSearchSort"><option value="relevance">Relevance</option><option value="recent">Recently used</option><option value="alphabetical">Alphabetical</option><option value="difficulty">Difficulty</option><option value="recently-created">Recently created</option><option value="recently-modified">Recently modified</option></select></label><span id="globalSearchCount" aria-live="polite">0 results</span><button type="button" class="workspace-action" id="globalSearchExpand">Expand search</button></div>
-    <div class="global-search-body"><div id="globalSearchResults" class="global-search-results" role="listbox" aria-label="Search results"></div><aside id="globalSearchPreview" class="global-search-preview" aria-label="Result preview"><div class="search-preview-empty">Select a result to preview its details and available action.</div></aside></div>
-    <p class="settings-footnote">Shortcut: Ctrl+K on Windows/Linux or Cmd+K on macOS · Esc closes search</p>
-  </div>
-</dialog>
-<dialog class="workspace-dialog notification-center-dialog" id="notificationCenterDialog" aria-labelledby="notificationCenterTitle">
-  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Workspace activity</div><h2 id="notificationCenterTitle">Notifications</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('notificationCenterDialog').close()">Close</button></div><div id="notificationCenterContent"></div><button type="button" class="workspace-action" id="notificationPreferencesShortcut">Notification preferences</button></div>
+      <optcument.getElementById('notificationCenterDialog').close()">Close</button></div><div id="notificationCenterContent"></div><button type="button" class="workspace-action" id="notificationPreferencesShortcut">Notification preferences</button></div>
 </dialog>
 <dialog class="workspace-dialog profile-menu-dialog" id="profileMenuDialog" aria-labelledby="profileMenuTitle">
   <div class="dialog-content-shell"><div class="dialog-heading"><h2 id="profileMenuTitle">Local learner profile</h2><button type="button" class="workspace-action" onclick="document.getElementById('profileMenuDialog').close()">Close</button></div><div id="profileMenuContent"></div></div>
@@ -225,5 +262,6 @@
 <script src="./src/workspace/portable-data.js"></script>
 <script src="./src/workspace/workspace-app.js"></script>
 <script src="./src/lesson-visualizations/lesson-visualizations.js?v=20261207-2"></script>
+<script src="./src/learning/dashboard.js?v=20261207-1"></script>
 </body>
 </html>

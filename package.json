@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "vercel dev",
-    "test:workspace": "node scripts/validate-workspace.js",
+    "test:workspace": "node scripts/validate-workspace.js && node scripts/test-dashboard-contract.js",
     "test:engine": "node scripts/test-execution-engine.js",
     "test:visualizer": "node scripts/test-visualizer-contract.js",
     "test:experiments": "node scripts/test-experiment-store.js && node scripts/test-experiment-integration.js",
