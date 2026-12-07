@@ -33,6 +33,8 @@ jobs:
         run: npm run test:experiments
       - name: Validate challenge generation, learning progress, and integration
         run: npm run test:challenges
+      - name: Validate challenge presentation states and responsive styles
+        run: npm run test:challenge-presentation
       - name: Check visualizer, experiment, and learning JavaScript syntax
         run: node --check visualizer.js && node --check java-reference.js && node --check array-visualizer.js && node --check execution-engine.js && node --check execution-history.js && node --check experiment-store.js && node --check workspace-experiments.js && node --check challenge-engine.js && node --check learning-progress.js && node --check workspace-learning.js && node --check workspace-app.js && node --check workspace-services.js
       - name: Validate search, notifications, profile, and settings
