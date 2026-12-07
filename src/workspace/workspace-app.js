@@ -114,7 +114,7 @@ function renderProfile(){
 }
 function buildSearchIndex(){
   const items=[],push=item=>items.push(item);
-  const nav=[["dashboard","Dashboard"],["overview","Overview"],["curriculum","Curriculum"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
+  const nav=[["dashboard","Dashboard"],["lesson","Learning"],["curriculum","Curriculum"],["visualizer","Visualizer"],["experiments","Experiments"],["templates","Templates"],["challenges","Challenges"],["progress","Progress"],["settings","Settings"]];
   nav.forEach(([id,title])=>push({id:"nav:"+id,category:"navigation",title,description:"Open the "+title+" workspace page.",keywords:[id],action:"navigate",target:id}));
   const modules=window.GrandLineLearning&&window.GrandLineLearning.getCurriculum?window.GrandLineLearning.getCurriculum():[];
   modules.forEach(module=>module.sections.forEach(section=>push({id:"lesson:"+section[0],category:"lessons",title:section[0]+" "+section[1],description:"Module "+module.number+" · "+module.title,keywords:[module.title,section[1],section[0]],action:"lesson",sectionId:section[0]})));

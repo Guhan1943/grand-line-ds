@@ -1,50 +1,4 @@
-ion value="in-progress">In progress</option>
-      <option value="studied">Studied</option>
-      <option value="mastered">Mastered</option>
-    </select>
-  </div>
-    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
-    <option value="all">All domains</option>
-  </select>
-  <div id="topicList" class="topic-list-root"></div>
-
-  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
-</section></div>
-    </section>
-    <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
-      <!-- Existing visualizer DOM is moved here by src/workspace/workspace.js; one instance is retained. -->
-    </section>
-    <section class="workspace-page" id="page-experiments" data-workspace-page="experiments" aria-label="Experiments" hidden>
-      <div class="experiment-workspace" id="experimentsWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-templates" data-workspace-page="templates" aria-label="Templates" hidden>
-      <div class="experiment-workspace" id="templatesWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
-      <div id="challengesWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
-      <div id="progressWorkspace"></div>
-    </section>
-    <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
-      <div class="settings-page-heading"><div><div class="eyebrow">Account</div><h2>Workspace settings</h2><p>Changes save automatically. Restoring defaults does not delete learning data.</p></div><button type="button" class="workspace-action" id="settingsRestoreDefaults">Restore defaults</button></div>
-      <div id="settingsWorkspace"></div>
-    </section>
-  </main>
-  <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
-  <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
-  <div class="sr-only" id="visualizerAnnouncementRegion" role="status" aria-live="polite" aria-atomic="true"></div>
-  <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
-  <div class="global-search-shell">
-    <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
-    <label class="global-search-input-wrap"><span class="sr-only">Search all workspace content</span><input id="globalSearchInput" type="search" placeholder="Search lessons, challenges, experiments, templates…" autocomplete="off"></label>
-    <div class="global-search-toolbar"><label>Category <select id="globalSearchCategory"><option value="all">All</option><option value="navigation">Navigation</option><option value="lessons">Lessons</option><option value="operations">Operations</option><option value="challenges">Challenges</option><option value="experiments">Experiments</option><option value="templates">Templates</option></select></label><label>Sort <select id="globalSearchSort"><option value="relevance">Relevance</option><option value="recent">Recently used</option><option value="alphabetical">Alphabetical</option><option value="difficulty">Difficulty</option><option value="recently-created">Recently created</option><option value="recently-modified">Recently modified</option></select></label><span id="globalSearchCount" aria-live="polite">0 results</span><button type="button" class="workspace-action" id="globalSearchExpand">Expand search</button></div>
-    <div class="global-search-body"><div id="globalSearchResults" class="global-search-results" role="listbox" aria-label="Search results"></div><aside id="globalSearchPreview" class="global-search-preview" aria-label="Result preview"><div class="search-preview-empty">Select a result to preview its details and available action.</div></aside></div>
-    <p class="settings-footnote">Shortcut: Ctrl+K on Windows/Linux or Cmd+K on macOS · Esc closes search</p>
-  </div>
-</dialog>
-<dialog class="workspace-dialog notification-center-dialog" id="notificationCenterDialog" aria-labelledby="notificationCenterTitle">
-  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Workspace activity</div><h2 id="notificationCenterTitle">Notifications</h2></div><button type="button" class="workspace-action" onclick="do<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -73,7 +27,7 @@ ion value="in-progress">In progress</option>
   <nav class="workspace-nav" aria-label="Primary navigation">
     <div class="workspace-nav-group">
       <div class="workspace-nav-label">Workspace</div>
-      <button class="workspace-nav-link" type="button" aria-label="Overview" title="Overview" data-workspace-target="overview"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Overview</span></button>
+      <button class="workspace-nav-link" type="button" aria-label="Learning" title="Learning" data-workspace-target="lesson"><span class="workspace-nav-icon" aria-hidden="true">⌂</span><span class="workspace-nav-text">Learning</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Dashboard" title="Dashboard" data-workspace-target="dashboard"><span class="workspace-nav-icon" aria-hidden="true">◎</span><span class="workspace-nav-text">Dashboard</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Curriculum" title="Curriculum" data-workspace-target="curriculum"><span class="workspace-nav-icon" aria-hidden="true">▤</span><span class="workspace-nav-text">Curriculum</span></button>
       <button class="workspace-nav-link" type="button" aria-label="Visualizer" title="Visualizer" data-workspace-target="visualizer"><span class="workspace-nav-icon" aria-hidden="true">▦</span><span class="workspace-nav-text">Visualizer</span></button>
@@ -144,7 +98,7 @@ ion value="in-progress">In progress</option>
         </section>
       </div>
     </section>
-    <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Overview">
+    <section class="workspace-page" id="page-overview" data-workspace-page="overview" aria-label="Learning">
       <div class="shell workspace-content-shell">
 <section class="intro">
   <div class="eyebrow">Your learning path</div>
@@ -227,7 +181,53 @@ ion value="in-progress">In progress</option>
     <select id="statusFilter" aria-label="Filter lessons by learning status">
       <option value="all">All lesson statuses</option>
       <option value="not-started">Not started</option>
-      <optcument.getElementById('notificationCenterDialog').close()">Close</button></div><div id="notificationCenterContent"></div><button type="button" class="workspace-action" id="notificationPreferencesShortcut">Notification preferences</button></div>
+      <option value="in-progress">In progress</option>
+      <option value="studied">Studied</option>
+      <option value="mastered">Mastered</option>
+    </select>
+  </div>
+    <select id="topicDomainFilter" class="topic-domain-select" aria-label="Filter topics by domain">
+    <option value="all">All domains</option>
+  </select>
+  <div id="topicList" class="topic-list-root"></div>
+
+  <div class="status-note"><strong>Mastery standard:</strong> mark a lesson as mastered only after you can explain the idea, trace the example, implement the Java solution independently, test edge cases, and derive its time and space complexity. The status is your self-assessment; it is not an automatic code grader.</div>
+</section></div>
+    </section>
+    <section class="workspace-page" id="page-visualizer" data-workspace-page="visualizer" aria-label="Visualizer" hidden>
+      <!-- Existing visualizer DOM is moved here by src/workspace/workspace.js; one instance is retained. -->
+    </section>
+    <section class="workspace-page" id="page-experiments" data-workspace-page="experiments" aria-label="Experiments" hidden>
+      <div class="experiment-workspace" id="experimentsWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-templates" data-workspace-page="templates" aria-label="Templates" hidden>
+      <div class="experiment-workspace" id="templatesWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-challenges" data-workspace-page="challenges" aria-label="Challenges" hidden>
+      <div id="challengesWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-progress" data-workspace-page="progress" aria-label="Progress" hidden>
+      <div id="progressWorkspace"></div>
+    </section>
+    <section class="workspace-page" id="page-settings" data-workspace-page="settings" aria-label="Settings" hidden>
+      <div class="settings-page-heading"><div><div class="eyebrow">Account</div><h2>Workspace settings</h2><p>Changes save automatically. Restoring defaults does not delete learning data.</p></div><button type="button" class="workspace-action" id="settingsRestoreDefaults">Restore defaults</button></div>
+      <div id="settingsWorkspace"></div>
+    </section>
+  </main>
+  <div class="workspace-overlay" id="workspaceOverlay" aria-hidden="true"></div>
+  <div class="workspace-toast-region" id="workspaceToastRegion" aria-live="polite" aria-atomic="false"></div>
+  <div class="sr-only" id="visualizerAnnouncementRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog class="workspace-dialog global-search-dialog" id="globalSearchDialog" aria-labelledby="globalSearchTitle">
+  <div class="global-search-shell">
+    <div class="global-search-heading"><div><div class="eyebrow">Search workspace</div><h2 id="globalSearchTitle">Find lessons, operations, and work</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('globalSearchDialog').close()">Close</button></div>
+    <label class="global-search-input-wrap"><span class="sr-only">Search all workspace content</span><input id="globalSearchInput" type="search" placeholder="Search lessons, challenges, experiments, templates…" autocomplete="off"></label>
+    <div class="global-search-toolbar"><label>Category <select id="globalSearchCategory"><option value="all">All</option><option value="navigation">Navigation</option><option value="lessons">Lessons</option><option value="operations">Operations</option><option value="challenges">Challenges</option><option value="experiments">Experiments</option><option value="templates">Templates</option></select></label><label>Sort <select id="globalSearchSort"><option value="relevance">Relevance</option><option value="recent">Recently used</option><option value="alphabetical">Alphabetical</option><option value="difficulty">Difficulty</option><option value="recently-created">Recently created</option><option value="recently-modified">Recently modified</option></select></label><span id="globalSearchCount" aria-live="polite">0 results</span><button type="button" class="workspace-action" id="globalSearchExpand">Expand search</button></div>
+    <div class="global-search-body"><div id="globalSearchResults" class="global-search-results" role="listbox" aria-label="Search results"></div><aside id="globalSearchPreview" class="global-search-preview" aria-label="Result preview"><div class="search-preview-empty">Select a result to preview its details and available action.</div></aside></div>
+    <p class="settings-footnote">Shortcut: Ctrl+K on Windows/Linux or Cmd+K on macOS · Esc closes search</p>
+  </div>
+</dialog>
+<dialog class="workspace-dialog notification-center-dialog" id="notificationCenterDialog" aria-labelledby="notificationCenterTitle">
+  <div class="dialog-content-shell"><div class="dialog-heading"><div><div class="eyebrow">Workspace activity</div><h2 id="notificationCenterTitle">Notifications</h2></div><button type="button" class="workspace-action" onclick="document.getElementById('notificationCenterDialog').close()">Close</button></div><div id="notificationCenterContent"></div><button type="button" class="workspace-action" id="notificationPreferencesShortcut">Notification preferences</button></div>
 </dialog>
 <dialog class="workspace-dialog profile-menu-dialog" id="profileMenuDialog" aria-labelledby="profileMenuTitle">
   <div class="dialog-content-shell"><div class="dialog-heading"><h2 id="profileMenuTitle">Local learner profile</h2><button type="button" class="workspace-action" onclick="document.getElementById('profileMenuDialog').close()">Close</button></div><div id="profileMenuContent"></div></div>

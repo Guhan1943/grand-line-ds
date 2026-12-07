@@ -12,9 +12,10 @@ assert.ok(html.includes('data-workspace-target="dashboard"'), "dashboard route m
 assert.ok(html.includes('data-workspace-page="dashboard"'), "dashboard route needs a page shell");
 assert.ok(html.includes('src="./src/learning/dashboard.js'), "dashboard behavior script must load");
 assert.ok(routing.includes('dashboard:"Dashboard"'), "dashboard route label missing");
-assert.ok(routing.includes('(initial?"overview":"dashboard")'), "empty hash should open dashboard while explicit legacy hashes stay intact");
-assert.ok(routing.includes('labels[initial]?initial'), "known deep links must remain routable");
-assert.ok(app.includes('["dashboard","Dashboard"]'), "global search must index the dashboard");
+assert.ok(routing.includes('requested==="overview"?"dashboard":requested'), "legacy #overview URLs should open the dashboard");
+assert.ok(routing.includes('showPage(labels[initial]?initial:"dashboard",!labels[initial])'), "empty and invalid routes should open the dashboard");
+assert.ok(html.includes('data-workspace-page="overview"') && html.includes('data-workspace-target="lesson"'), "the prior lesson workspace must remain available on its own route");
+assert.ok(app.includes('["dashboard","Dashboard"]') && app.includes('["lesson","Learning"]'), "global search must index dashboard and lesson workspace");
 for (const id of ["dashboardContinue", "dashboardOpenLesson", "dashboardRecommendationAction", "dashboardDomains", "dashboardActivityList", "dashboardProgressBar"]) {
   assert.ok(html.includes(`id="${id}"`), `dashboard hook missing: ${id}`);
 }

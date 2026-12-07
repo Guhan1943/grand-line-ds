@@ -10,10 +10,11 @@ const glassCss = fs.readFileSync("styles/glass-theme.css", "utf8");
 const js = fs.readFileSync("src/workspace/workspace.js", "utf8");
 const visualizerLoader = fs.readFileSync("src/visualizer/visualizer.js", "utf8");
 const bookRenderer = fs.readFileSync("src/learning/book-renderer.js", "utf8");
-const destinations = ["overview", "curriculum", "visualizer", "experiments", "templates", "challenges", "progress", "settings"];
+const destinations = ["dashboard", "lesson", "curriculum", "visualizer", "experiments", "templates", "challenges", "progress", "settings"];
 for (const destination of destinations) {
   assert.ok(html.includes('data-workspace-target="' + destination + '"'), "missing navigation item: " + destination);
-  assert.ok(html.includes('data-workspace-page="' + destination + '"'), "missing page shell: " + destination);
+  const contentPage = destination === "lesson" ? "overview" : destination;
+  assert.ok(html.includes('data-workspace-page="' + contentPage + '"'), "missing page shell: " + contentPage);
 }
 assert.equal((html.match(/id="visualizerPanel"/g) || []).length, 1, "visualizer must have exactly one mounted panel");
 assert.equal((html.match(/id="roadmapPanel"/g) || []).length, 1, "curriculum roadmap must remain unique");
@@ -34,7 +35,7 @@ assert.ok(js.includes("Escape"), "mobile drawer must close on Escape");
 assert.ok(js.includes("main.inert=true") && js.includes("main.inert=false"), "mobile drawer must make the page behind it inert");
 assert.ok(js.includes('if(event.key!=="Tab")return;') && js.includes("sidebar.contains(document.activeElement)"), "mobile drawer must contain keyboard focus");
 assert.ok(js.includes("closeDrawer()"), "destination selection must close mobile drawer");
-assert.ok(html.includes('aria-label="Overview" title="Overview"'), "collapsed navigation needs accessible tooltips");
+assert.ok(html.includes('aria-label="Dashboard" title="Dashboard"'), "collapsed navigation needs accessible dashboard tooltips");
 assert.ok(js.includes("confirm:function"), "shared accessible confirmation dialog primitive missing");
 assert.ok(js.includes("visualizerPage.append(visualizerPanel)"), "the original visualizer panel must move into the Visualizer page");
 assert.ok(js.includes("overviewShell.insertBefore(visualizerPanel,overviewFooter)"), "the original visualizer panel must return to Overview");
