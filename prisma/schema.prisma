@@ -69,6 +69,7 @@ model Lesson {
   order         Int
   contentPath   String
   topics        LessonTopic[]
+  lastViewedBy  UserProgress[]    @relation("LastViewedLesson")
   quizQuestions QuizQuestion[]
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
@@ -88,21 +89,24 @@ model LessonTopic {
 }
 
 model UserProgress {
-  id           String         @id @default(cuid())
-  userId       String
-  topicId      String
-  status       ProgressStatus @default(IN_PROGRESS)
-  startedAt    DateTime       @default(now())
-  completedAt  DateTime?
-  lastViewedAt DateTime       @default(now())
-  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  topic        Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict)
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id                 String         @id @default(cuid())
+  userId             String
+  topicId            String
+  lastViewedLessonId String?
+  status             ProgressStatus @default(IN_PROGRESS)
+  startedAt          DateTime       @default(now())
+  completedAt        DateTime?
+  lastViewedAt       DateTime       @default(now())
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic              Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  lastViewedLesson   Lesson?        @relation("LastViewedLesson", fields: [lastViewedLessonId], references: [id], onDelete: SetNull)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   @@unique([userId, topicId])
   @@index([userId, status])
   @@index([userId, lastViewedAt])
+  @@index([lastViewedLessonId])
 }
 
 model UserNote {

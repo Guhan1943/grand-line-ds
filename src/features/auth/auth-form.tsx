@@ -9,7 +9,7 @@ import { loginSchema, registerSchema, type LoginInput, type RegisterInput } from
 
 type Mode = "login" | "register";
 
-export function AuthForm({ mode }: { mode: Mode }) {
+export function AuthForm({ mode, callbackUrl }: { mode: Mode; callbackUrl?: string }) {
   const [serverError, setServerError] = useState("");
   const [pending, setPending] = useState(false);
   const isRegister = mode === "register";
@@ -21,8 +21,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
     setServerError("");
     try {
       const result: AuthActionResult = isRegister
-        ? await registerAction(data)
-        : await loginAction(data);
+        ? await registerAction({ ...data, callbackUrl })
+        : await loginAction({ ...data, callbackUrl });
       if (result.error) setServerError(result.error);
     } finally {
       setPending(false);

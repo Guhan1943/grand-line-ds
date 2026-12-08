@@ -1,0 +1,78 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { submitQuizAction, type QuizActionResult } from "@/features/quizzes/actions";
+import type { QuizOption } from "@/features/quizzes/domain";
+
+type QuizQuestion = { id: string; prompt: string; options: QuizOption[] };
+
+export function QuizRunner({ quizId, questions }: { quizId: string; questions: QuizQuestion[] }) {
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [result, setResult] = useState<Extract<QuizActionResult, { ok: true }> | null>(null);
+  const [message, setMessage] = useState("");
+  const [isPending, startTransition] = useTransition();
+  const answerById = new Map(result?.answers.map((answer) => [answer.questionId, answer]));
+
+  function submit() {
+    if (Object.keys(answers).length !== questions.length) {
+      setMessage("Choose one answer for every question first.");
+      return;
+    }
+    setMessage("");
+    startTransition(async () => {
+      const response = await submitQuizAction({
+        quizId,
+        answers: questions.map((question) => ({ questionId: question.id, selectedAnswer: answers[question.id] })),
+      });
+      if (!response.ok) setMessage(response.message);
+      else setResult(response);
+    });
+  }
+
+  return (
+    <div className="quiz-runner">
+      {result && (
+        <section aria-live="polite" className="quiz-result">
+          <p className="page-context">Attempt saved</p>
+          <h2>{result.score} of {result.totalQuestions} correct</h2>
+          <p>{Math.round((result.score / result.totalQuestions) * 100)}% · Your answers and score are saved to your account.</p>
+        </section>
+      )}
+      <ol className="quiz-question-list">
+        {questions.map((question, index) => {
+          const reviewed = answerById.get(question.id);
+          return (
+            <li className="quiz-question" key={question.id}>
+              <fieldset disabled={Boolean(result) || isPending}>
+                <legend><span>Question {index + 1}</span>{question.prompt}</legend>
+                <div className="quiz-options">
+                  {question.options.map((option) => {
+                    const isCorrect = reviewed?.correctAnswer === option.id;
+                    const isSelectedIncorrect = reviewed?.selectedAnswer === option.id && !reviewed.isCorrect;
+                    return (
+                      <label className={`quiz-option${isCorrect ? " is-correct" : ""}${isSelectedIncorrect ? " is-incorrect" : ""}`} key={option.id}>
+                        <input
+                          checked={answers[question.id] === option.id}
+                          name={question.id}
+                          onChange={() => setAnswers((current) => ({ ...current, [question.id]: option.id }))}
+                          type="radio"
+                          value={option.id}
+                        />
+                        <span>{option.text}</span>
+                        {reviewed && isCorrect && <strong>Correct</strong>}
+                        {reviewed && isSelectedIncorrect && <strong>Your answer</strong>}
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+              {reviewed?.explanation && <p className="quiz-explanation">{reviewed.explanation}</p>}
+            </li>
+          );
+        })}
+      </ol>
+      {!result && <button className="button-primary quiz-submit" disabled={isPending || questions.length === 0} onClick={submit} type="button">{isPending ? "Checking answers…" : "Submit answers"}</button>}
+      {message && <p aria-live="polite" className="auth-alert">{message}</p>}
+    </div>
+  );
+}

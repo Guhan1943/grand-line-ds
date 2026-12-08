@@ -1,10 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { curriculumManifest, getLessonsForTopic } from "@/lib/curriculum";
+import { getCurrentUserId } from "@/lib/current-user";
+import { getTopicProgressStatuses } from "@/features/progress/service";
 
 export const metadata = { title: "Curriculum · Grand Line DSA" };
 
-export default function CurriculumPage() {
+export default async function CurriculumPage() {
+  const userId = await getCurrentUserId();
+  const progress = userId ? await getTopicProgressStatuses(userId) : {};
   return (
     <div className="page-stack">
       <header className="page-heading">
@@ -40,7 +44,10 @@ export default function CurriculumPage() {
                       <Link className="topic-row" href={`/topics/${topic.id}`}>
                         <span>
                           <strong>{topic.title}</strong>
-                          <small>{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}</small>
+                          <span className="topic-row-meta">
+                            <small>{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}</small>
+                            {progress[topic.id] && <small className="topic-progress-status">{progress[topic.id] === "STUDIED" || progress[topic.id] === "MASTERED" ? "Studied" : "In progress"}</small>}
+                          </span>
                         </span>
                         <ArrowRight aria-hidden="true" size={17} />
                       </Link>
