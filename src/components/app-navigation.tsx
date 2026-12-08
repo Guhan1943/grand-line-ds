@@ -1,12 +1,13 @@
 "use client";
 
-import { BookOpenText, LayoutDashboard } from "lucide-react";
+import { BookOpenText, LayoutDashboard, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/curriculum", label: "Curriculum", Icon: BookOpenText },
+  { href: "/login", label: "Sign in", Icon: LogIn },
 ];
 
 export function AppNavigation() {

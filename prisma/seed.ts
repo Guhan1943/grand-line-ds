@@ -1,8 +1,11 @@
 import { Prisma } from "../src/generated/prisma/client";
-import { prisma } from "../src/lib/prisma";
+import { getPrisma } from "../src/lib/prisma";
 import manifest from "../content/dsa/manifest.json";
 
+let prisma: ReturnType<typeof getPrisma> | undefined;
+
 async function main() {
+  prisma = getPrisma();
   const now = new Date();
 
   const phaseValues = manifest.domains.map((phase, order) =>
@@ -75,4 +78,4 @@ main()
     console.error(error);
     process.exitCode = 1;
   })
-  .finally(async () => prisma.$disconnect());
+  .finally(async () => prisma?.$disconnect());

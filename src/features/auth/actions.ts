@@ -1,0 +1,46 @@
+"use server";
+
+import { AuthError } from "next-auth";
+import { signIn } from "@/auth";
+import { registerSchema, loginSchema } from "@/features/auth/schemas";
+import { registerUser } from "@/features/auth/service";
+
+export type AuthActionResult = { error?: string };
+
+export async function loginAction(input: unknown): Promise<AuthActionResult> {
+  const parsed = loginSchema.safeParse(input);
+  if (!parsed.success) return { error: "Check your email and password, then try again." };
+  if (!process.env.DATABASE_URL) return { error: "Sign in is unavailable until the application database is configured." };
+  try {
+    await signIn("credentials", { ...parsed.data, redirectTo: "/dashboard" });
+  } catch (error) {
+    if (error instanceof AuthError) return { error: "Email or password was incorrect." };
+    if (error instanceof Error && error.message.includes("DATABASE_URL")) {
+      return { error: "Sign in is unavailable until the application database is configured." };
+    }
+    throw error;
+  }
+  return {};
+}
+
+export async function registerAction(input: unknown): Promise<AuthActionResult> {
+  const parsed = registerSchema.safeParse(input);
+  if (!parsed.success) return { error: "Check your details and choose a valid password." };
+  if (!process.env.DATABASE_URL) return { error: "Account creation is unavailable until the application database is configured." };
+  try {
+    await registerUser(parsed.data);
+    await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: "/dashboard" });
+  } catch (error) {
+    if (error instanceof AuthError) return { error: "Your account could not be signed in. Try logging in." };
+    if (error instanceof Error && error.message.includes("DATABASE_URL")) {
+      return { error: "Account creation is unavailable until the application database is configured." };
+    }
+    if (isUniqueEmailError(error)) return { error: "We couldn’t create this account. If you already registered, try signing in." };
+    throw error;
+  }
+  return {};
+}
+
+function isUniqueEmailError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
