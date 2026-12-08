@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { curriculumManifest, getLesson, getLessonNeighbors, getLessonsForTopic } from "@/lib/curriculum";
 import { lessonContentModules } from "@/lib/lesson-content.generated";
 import { LessonTableOfContents } from "@/features/curriculum/lesson-toc";
+import { RecordLessonView } from "@/features/progress/record-lesson-view";
 
 type LessonPageProps = { params: Promise<{ lessonId: string }> };
 
@@ -29,6 +30,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
 
   return (
     <div className="lesson-layout">
+      <RecordLessonView lessonId={lesson.id} />
       <aside aria-label="Lesson navigation" className="lesson-sidebar">
         {topic && topicLessons.length > 1 ? (
           <details className="lesson-topic-nav">

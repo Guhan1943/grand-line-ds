@@ -4,6 +4,7 @@ import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { registerSchema, loginSchema } from "@/features/auth/schemas";
 import { registerUser } from "@/features/auth/service";
+import { safeReturnTo } from "@/lib/safe-return-to";
 
 export type AuthActionResult = { error?: string };
 
@@ -12,7 +13,7 @@ export async function loginAction(input: unknown): Promise<AuthActionResult> {
   if (!parsed.success) return { error: "Check your email and password, then try again." };
   if (!process.env.DATABASE_URL) return { error: "Sign in is unavailable until the application database is configured." };
   try {
-    await signIn("credentials", { ...parsed.data, redirectTo: "/dashboard" });
+    await signIn("credentials", { ...parsed.data, redirectTo: getRequestedReturnTo(input) });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Email or password was incorrect." };
     if (error instanceof Error && error.message.includes("DATABASE_URL")) {
@@ -29,7 +30,7 @@ export async function registerAction(input: unknown): Promise<AuthActionResult> 
   if (!process.env.DATABASE_URL) return { error: "Account creation is unavailable until the application database is configured." };
   try {
     await registerUser(parsed.data);
-    await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: "/dashboard" });
+    await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: getRequestedReturnTo(input) });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Your account could not be signed in. Try logging in." };
     if (error instanceof Error && error.message.includes("DATABASE_URL")) {
@@ -43,4 +44,9 @@ export async function registerAction(input: unknown): Promise<AuthActionResult> 
 
 function isUniqueEmailError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
+
+function getRequestedReturnTo(input: unknown) {
+  if (typeof input !== "object" || input === null || !("callbackUrl" in input)) return "/dashboard";
+  return safeReturnTo(input.callbackUrl);
 }

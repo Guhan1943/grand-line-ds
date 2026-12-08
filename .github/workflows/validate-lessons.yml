@@ -14,7 +14,17 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate Prisma Client
+        run: npm run db:generate
+      - name: Validate Prisma schema
+        run: npm run db:validate
+      - name: Lint Next.js application
+        run: npm run lint
+      - name: Typecheck Next.js application
+        run: npm run typecheck
       - name: Validate curriculum and lesson data
         run: node scripts/validate-lessons.js
       - name: Validate workspace shell structure and behavior hooks
@@ -47,6 +57,12 @@ jobs:
         run: node --check src/workspace/portable-data.js
       - name: Validate Phase 6 trace integrity and accessibility contracts
         run: npm run test:phase6
+      - name: Validate student progress business logic
+        run: npm run test:student-features
+      - name: Validate quiz grading and submission validation
+        run: npm run test:quiz-domain
+      - name: Build the Next.js application
+        run: npm run build
       - name: Set up Java
         uses: actions/setup-java@v4
         with:

@@ -1,6 +1,7 @@
 import { Prisma } from "../src/generated/prisma/client";
 import { getPrisma } from "../src/lib/prisma";
 import manifest from "../content/dsa/manifest.json";
+import { starterQuizzes } from "../src/features/quizzes/content";
 
 let prisma: ReturnType<typeof getPrisma> | undefined;
 
@@ -70,7 +71,24 @@ async function main() {
     `);
   }, { maxWait: 10_000, timeout: 60_000 });
 
-  console.info(`Seeded ${manifest.domains.length} phases, ${manifest.topics.length} topics, ${manifest.chapters.length} chapters and ${manifest.lessons.length} lessons.`);
+  for (const quiz of starterQuizzes) {
+    await prisma.$transaction(async (tx) => {
+      await tx.quiz.upsert({
+        where: { id: quiz.id },
+        create: { id: quiz.id, topicId: quiz.topicId, title: quiz.title, description: quiz.description },
+        update: { topicId: quiz.topicId, title: quiz.title, description: quiz.description },
+      });
+      for (const [index, question] of quiz.questions.entries()) {
+        await tx.quizQuestion.upsert({
+          where: { id: question.id },
+          create: { id: question.id, quizId: quiz.id, prompt: question.prompt, options: question.options, correctAnswer: question.correctAnswer, explanation: question.explanation, order: index },
+          update: { quizId: quiz.id, prompt: question.prompt, options: question.options, correctAnswer: question.correctAnswer, explanation: question.explanation, order: index },
+        });
+      }
+    });
+  }
+
+  console.info(`Seeded ${manifest.domains.length} phases, ${manifest.topics.length} topics, ${manifest.chapters.length} chapters, ${manifest.lessons.length} lessons and ${starterQuizzes.length} knowledge checks.`);
 }
 
 main()
