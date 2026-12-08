@@ -62,10 +62,11 @@
     "test:phase6": "node scripts/test-phase6-acceptance.js",
     "test:student-features": "node --import tsx scripts/test-student-features.ts",
     "test:quiz-domain": "node --import tsx scripts/test-quiz-domain.ts",
+    "test:auth-session": "node scripts/test-auth-session.js",
     "test:java-reference": "node scripts/test-java-reference.js",
     "test:visualizer-presentation": "node scripts/test-visualizer-presentation.js",
     "test:challenge-presentation": "node scripts/test-challenge-presentation.js",
     "test:lesson-visualizations": "node scripts/test-lesson-visualizations.js",
-    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:lesson-visualizations && npm run test:visualizer-presentation && npm run test:java-reference && npm run test:experiments && npm run test:challenges && npm run test:challenge-presentation && npm run test:workspace-app && npm run test:portable && npm run test:phase6 && npm run test:student-features && npm run test:quiz-domain && node scripts/compile-java-examples.js"
+    "test": "node scripts/validate-lessons.js && npm run test:workspace && npm run test:engine && npm run test:visualizer && npm run test:lesson-visualizations && npm run test:visualizer-presentation && npm run test:java-reference && npm run test:experiments && npm run test:challenges && npm run test:challenge-presentation && npm run test:workspace-app && npm run test:portable && npm run test:phase6 && npm run test:student-features && npm run test:quiz-domain && npm run test:auth-session && node scripts/compile-java-examples.js"
   }
 }
