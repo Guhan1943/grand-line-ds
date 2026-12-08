@@ -70,6 +70,9 @@ async function main() {
         });
       }
     }
+  }, {
+    maxWait: 10_000,
+    timeout: 120_000,
   });
 
   console.info(`Seeded ${manifest.chapters.length} chapters and ${manifest.lessons.length} lessons.`);
