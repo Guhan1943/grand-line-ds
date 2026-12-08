@@ -3,79 +3,71 @@ import { prisma } from "../src/lib/prisma";
 import manifest from "../content/dsa/manifest.json";
 
 async function main() {
-  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    for (const [order, phase] of manifest.domains.entries()) {
-      await tx.phase.upsert({
-        where: { id: phase.id },
-        create: { ...phase, order },
-        update: { ...phase, order },
-      });
-    }
+  const now = new Date();
 
-    const nextTopicOrder = new Map<string, number>();
-    for (const topic of manifest.topics) {
-      const order = nextTopicOrder.get(topic.domainId) ?? 0;
-      nextTopicOrder.set(topic.domainId, order + 1);
-      await tx.topic.upsert({
-        where: { id: topic.id },
-        create: {
-          id: topic.id,
-          phaseId: topic.domainId,
-          slug: topic.id,
-          title: topic.title,
-          contentPath: topic.contentPath,
-          order,
-        },
-        update: {
-          phaseId: topic.domainId,
-          slug: topic.id,
-          title: topic.title,
-          contentPath: topic.contentPath,
-          order,
-        },
-      });
-    }
-
-    for (const chapter of manifest.chapters) {
-      await tx.curriculumChapter.upsert({
-        where: { number: chapter.number },
-        create: { number: chapter.number, title: chapter.title },
-        update: { title: chapter.title },
-      });
-    }
-
-    for (const lesson of manifest.lessons) {
-      await tx.lesson.upsert({
-        where: { id: lesson.id },
-        create: {
-          id: lesson.id,
-          chapterNumber: lesson.chapterNumber,
-          title: lesson.title,
-          order: lesson.order,
-          contentPath: lesson.contentPath,
-        },
-        update: {
-          chapterNumber: lesson.chapterNumber,
-          title: lesson.title,
-          order: lesson.order,
-          contentPath: lesson.contentPath,
-        },
-      });
-
-      for (const topicId of lesson.topicIds) {
-        await tx.lessonTopic.upsert({
-          where: { lessonId_topicId: { lessonId: lesson.id, topicId } },
-          create: { lessonId: lesson.id, topicId },
-          update: {},
-        });
-      }
-    }
-  }, {
-    maxWait: 10_000,
-    timeout: 120_000,
+  const phaseValues = manifest.domains.map((phase, order) =>
+    Prisma.sql`(${phase.id}, ${phase.title}, ${phase.description}, ${order})`,
+  );
+  const topicOrderByDomain = new Map<string, number>();
+  const topicValues = manifest.topics.map((topic) => {
+    const order = topicOrderByDomain.get(topic.domainId) ?? 0;
+    topicOrderByDomain.set(topic.domainId, order + 1);
+    return Prisma.sql`(${topic.id}, ${topic.domainId}, ${topic.id}, ${topic.title}, ${topic.contentPath}, ${order})`;
   });
+  const chapterValues = manifest.chapters.map((chapter) => Prisma.sql`(${chapter.number}, ${chapter.title})`);
+  const lessonValues = manifest.lessons.map((lesson) =>
+    Prisma.sql`(${lesson.id}, ${lesson.chapterNumber}, ${lesson.title}, ${lesson.order}, ${lesson.contentPath}, ${now}, ${now})`,
+  );
+  const lessonTopicValues = manifest.lessons.flatMap((lesson) =>
+    lesson.topicIds.map((topicId) => Prisma.sql`(${lesson.id}, ${topicId})`),
+  );
 
-  console.info(`Seeded ${manifest.chapters.length} chapters and ${manifest.lessons.length} lessons.`);
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO "Phase" ("id", "title", "description", "order")
+      VALUES ${Prisma.join(phaseValues)}
+      ON CONFLICT ("id") DO UPDATE SET
+        "title" = EXCLUDED."title",
+        "description" = EXCLUDED."description",
+        "order" = EXCLUDED."order"
+    `);
+
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO "Topic" ("id", "phaseId", "slug", "title", "contentPath", "order")
+      VALUES ${Prisma.join(topicValues)}
+      ON CONFLICT ("id") DO UPDATE SET
+        "phaseId" = EXCLUDED."phaseId",
+        "slug" = EXCLUDED."slug",
+        "title" = EXCLUDED."title",
+        "contentPath" = EXCLUDED."contentPath",
+        "order" = EXCLUDED."order"
+    `);
+
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO "CurriculumChapter" ("number", "title")
+      VALUES ${Prisma.join(chapterValues)}
+      ON CONFLICT ("number") DO UPDATE SET "title" = EXCLUDED."title"
+    `);
+
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO "Lesson" ("id", "chapterNumber", "title", "order", "contentPath", "createdAt", "updatedAt")
+      VALUES ${Prisma.join(lessonValues)}
+      ON CONFLICT ("id") DO UPDATE SET
+        "chapterNumber" = EXCLUDED."chapterNumber",
+        "title" = EXCLUDED."title",
+        "order" = EXCLUDED."order",
+        "contentPath" = EXCLUDED."contentPath",
+        "updatedAt" = EXCLUDED."updatedAt"
+    `);
+
+    await tx.$executeRaw(Prisma.sql`
+      INSERT INTO "LessonTopic" ("lessonId", "topicId")
+      VALUES ${Prisma.join(lessonTopicValues)}
+      ON CONFLICT ("lessonId", "topicId") DO NOTHING
+    `);
+  }, { maxWait: 10_000, timeout: 60_000 });
+
+  console.info(`Seeded ${manifest.domains.length} phases, ${manifest.topics.length} topics, ${manifest.chapters.length} chapters and ${manifest.lessons.length} lessons.`);
 }
 
 main()
