@@ -16,7 +16,7 @@ const migrationPrisma = new PrismaClient({ adapter: new PrismaNeon({ connectionS
 
 async function main() {
   const [connection, phases, topics, chapters, lessons, lessonTopics] = await Promise.all([
-    prisma.$queryRaw<Array<{ db_name: string; db_role: string }>>`SELECT current_database() AS db_name, current_user AS db_role`,
+    prisma.$queryRaw<Array<{ db_name: string; db_role: string }>>`SELECT current_database()::text AS db_name, current_user::text AS db_role`,
     prisma.phase.count(),
     prisma.topic.count(),
     prisma.curriculumChapter.count(),
