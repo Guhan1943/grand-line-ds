@@ -19,7 +19,17 @@ The app is a static browser workspace. `index.html` defines the pages and loads 
 
 The production experience remains the existing static workspace in `index.html` while the Next.js application is built incrementally. The App Router foundation currently lives in `src/app/`; it is not yet a replacement for the production learning flows. Keep the two entry points intact until the curriculum and learner workflows have migrated and passed parity checks.
 
-The new application uses Next.js App Router, strict TypeScript, Tailwind CSS, shadcn/ui-compatible components, and Lucide icons. Future database and authentication environment names are listed in `.env.example`; Phase 2 does not read or require them.
+The new application uses Next.js App Router, strict TypeScript, Tailwind CSS, shadcn/ui-compatible components, and Lucide icons. Phase 3 adds MDX lesson files, a curriculum manifest, and the Prisma/PostgreSQL schema. `DATABASE_URL` is the pooled runtime connection; `DIRECT_URL` is optional and intended for Prisma CLI operations. No database credentials are committed.
+
+The lesson exporter preserves the legacy curriculum IDs and lesson HTML, Java examples, and traces:
+
+```bash
+npm run content:export
+npm run db:generate
+npm run db:validate
+```
+
+`npm run db:seed` upserts curriculum content and taxonomy. It requires a configured database. No migration has been generated or applied during this phase; review the schema before creating one.
 
 ## Run locally
 

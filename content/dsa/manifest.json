@@ -1,0 +1,2887 @@
+{
+  "formatVersion": 1,
+  "source": "legacy curriculum and topic taxonomy",
+  "domains": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "description": "Core programming, data-structure, and algorithm-analysis foundations."
+    },
+    {
+      "id": "data-structures",
+      "title": "Data Structures",
+      "description": "Structures used to organise, access, and update data."
+    },
+    {
+      "id": "algorithms",
+      "title": "Algorithms",
+      "description": "Concrete algorithms for searching, sorting, selection, graphs, and strings."
+    },
+    {
+      "id": "design-paradigms",
+      "title": "Algorithm Design Paradigms",
+      "description": "Reusable strategies for constructing algorithms."
+    },
+    {
+      "id": "complexity-theory",
+      "title": "Complexity Theory",
+      "description": "Decision problems, complexity classes, and reductions."
+    },
+    {
+      "id": "programming-techniques",
+      "title": "Programming Techniques",
+      "description": "Bitwise and general programming techniques."
+    }
+  ],
+  "topics": [
+    {
+      "id": "programming-basics",
+      "title": "Programming Basics",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.1.mdx"
+    },
+    {
+      "id": "data-structure-fundamentals",
+      "title": "Data Structure Fundamentals and ADTs",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.3.mdx"
+    },
+    {
+      "id": "algorithm-fundamentals",
+      "title": "Algorithm Fundamentals",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.5.mdx"
+    },
+    {
+      "id": "algorithm-analysis",
+      "title": "Algorithm Analysis and Asymptotic Notation",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.6.mdx"
+    },
+    {
+      "id": "recurrence-analysis",
+      "title": "Recurrence Analysis",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.22.mdx"
+    },
+    {
+      "id": "amortized-analysis",
+      "title": "Amortized Analysis",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.27.mdx"
+    },
+    {
+      "id": "recursion",
+      "title": "Recursion",
+      "domainId": "foundations",
+      "contentPath": "content/dsa/chapters/01/1.24.mdx"
+    },
+    {
+      "id": "arrays",
+      "title": "Arrays and Dynamic Arrays",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/03/3.3.mdx"
+    },
+    {
+      "id": "linked-lists",
+      "title": "Linked Lists",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/03/3.1.mdx"
+    },
+    {
+      "id": "stacks",
+      "title": "Stacks",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/04/4.1.mdx"
+    },
+    {
+      "id": "queues",
+      "title": "Queues",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/05/5.1.mdx"
+    },
+    {
+      "id": "trees",
+      "title": "Trees and Tree Traversals",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/06/6.1.mdx"
+    },
+    {
+      "id": "binary-search-trees",
+      "title": "Binary Search Trees and Balanced Trees",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/06/6.11.mdx"
+    },
+    {
+      "id": "heaps-priority-queues",
+      "title": "Heaps and Priority Queues",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/07/7.1.mdx"
+    },
+    {
+      "id": "disjoint-sets",
+      "title": "Disjoint Sets",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/08/8.1.mdx"
+    },
+    {
+      "id": "graphs",
+      "title": "Graph Representations and Algorithms",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/09/9.1.mdx"
+    },
+    {
+      "id": "symbol-tables",
+      "title": "Symbol Tables",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/11/11.9.mdx"
+    },
+    {
+      "id": "hash-tables",
+      "title": "Hash Tables and Bloom Filters",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/11/11.9.mdx"
+    },
+    {
+      "id": "string-data-structures",
+      "title": "String Data Structures",
+      "domainId": "data-structures",
+      "contentPath": "content/dsa/chapters/15/15.1.mdx"
+    },
+    {
+      "id": "searching",
+      "title": "Searching Algorithms",
+      "domainId": "algorithms",
+      "contentPath": "content/dsa/chapters/03/3.11.mdx"
+    },
+    {
+      "id": "sorting",
+      "title": "Sorting Algorithms",
+      "domainId": "algorithms",
+      "contentPath": "content/dsa/chapters/07/7.7.mdx"
+    },
+    {
+      "id": "selection-algorithms",
+      "title": "Selection Algorithms",
+      "domainId": "algorithms",
+      "contentPath": "content/dsa/chapters/12/12.1.mdx"
+    },
+    {
+      "id": "graph-algorithms",
+      "title": "Graph Algorithms",
+      "domainId": "algorithms",
+      "contentPath": "content/dsa/chapters/08/8.4.mdx"
+    },
+    {
+      "id": "string-matching",
+      "title": "String Matching Algorithms",
+      "domainId": "algorithms",
+      "contentPath": "content/dsa/chapters/11/11.10.mdx"
+    },
+    {
+      "id": "backtracking",
+      "title": "Backtracking",
+      "domainId": "design-paradigms",
+      "contentPath": "content/dsa/chapters/02/2.1.mdx"
+    },
+    {
+      "id": "greedy",
+      "title": "Greedy Algorithms",
+      "domainId": "design-paradigms",
+      "contentPath": "content/dsa/chapters/16/16.4.mdx"
+    },
+    {
+      "id": "divide-and-conquer",
+      "title": "Divide and Conquer",
+      "domainId": "design-paradigms",
+      "contentPath": "content/dsa/chapters/01/1.22.mdx"
+    },
+    {
+      "id": "dynamic-programming",
+      "title": "Dynamic Programming",
+      "domainId": "design-paradigms",
+      "contentPath": "content/dsa/chapters/16/16.4.mdx"
+    },
+    {
+      "id": "algorithm-design",
+      "title": "Algorithm Design Techniques",
+      "domainId": "design-paradigms",
+      "contentPath": "content/dsa/chapters/15/15.3.mdx"
+    },
+    {
+      "id": "complexity-classes",
+      "title": "Complexity Classes and Reductions",
+      "domainId": "complexity-theory",
+      "contentPath": "content/dsa/chapters/20/20.1.mdx"
+    },
+    {
+      "id": "bitwise-programming",
+      "title": "Bitwise Programming",
+      "domainId": "programming-techniques",
+      "contentPath": "content/dsa/chapters/06/6.10.mdx"
+    },
+    {
+      "id": "general-programming",
+      "title": "General Programming Questions",
+      "domainId": "programming-techniques",
+      "contentPath": "content/dsa/chapters/21/21.1.mdx"
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Introduction",
+      "lessonCount": 28
+    },
+    {
+      "number": 2,
+      "title": "Recursion and Backtracking",
+      "lessonCount": 12
+    },
+    {
+      "number": 3,
+      "title": "Linked Lists",
+      "lessonCount": 12
+    },
+    {
+      "number": 4,
+      "title": "Stacks",
+      "lessonCount": 7
+    },
+    {
+      "number": 5,
+      "title": "Queues",
+      "lessonCount": 7
+    },
+    {
+      "number": 6,
+      "title": "Trees",
+      "lessonCount": 14
+    },
+    {
+      "number": 7,
+      "title": "Priority Queues and Heaps",
+      "lessonCount": 8
+    },
+    {
+      "number": 8,
+      "title": "Disjoint Sets ADT",
+      "lessonCount": 11
+    },
+    {
+      "number": 9,
+      "title": "Graph Algorithms",
+      "lessonCount": 9
+    },
+    {
+      "number": 10,
+      "title": "Sorting",
+      "lessonCount": 20
+    },
+    {
+      "number": 11,
+      "title": "Searching",
+      "lessonCount": 11
+    },
+    {
+      "number": 12,
+      "title": "Selection Algorithms [Medians]",
+      "lessonCount": 6
+    },
+    {
+      "number": 13,
+      "title": "Symbol Tables",
+      "lessonCount": 4
+    },
+    {
+      "number": 14,
+      "title": "Hashing",
+      "lessonCount": 18
+    },
+    {
+      "number": 15,
+      "title": "String Algorithms",
+      "lessonCount": 15
+    },
+    {
+      "number": 16,
+      "title": "Algorithms Design Techniques",
+      "lessonCount": 5
+    },
+    {
+      "number": 17,
+      "title": "Greedy Algorithms",
+      "lessonCount": 8
+    },
+    {
+      "number": 18,
+      "title": "Divide and Conquer Algorithms",
+      "lessonCount": 10
+    },
+    {
+      "number": 19,
+      "title": "Dynamic Programming",
+      "lessonCount": 9
+    },
+    {
+      "number": 20,
+      "title": "Complexity Classes",
+      "lessonCount": 8
+    },
+    {
+      "number": 21,
+      "title": "Miscellaneous Concepts",
+      "lessonCount": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "1.1",
+      "title": "Variables",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/01/1.1.mdx",
+      "topicIds": [
+        "programming-basics"
+      ]
+    },
+    {
+      "id": "1.2",
+      "title": "Data Types",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/01/1.2.mdx",
+      "topicIds": [
+        "programming-basics"
+      ]
+    },
+    {
+      "id": "1.3",
+      "title": "Data Structures",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/01/1.3.mdx",
+      "topicIds": [
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "1.4",
+      "title": "Abstract Data Types (ADTs)",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/01/1.4.mdx",
+      "topicIds": [
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "1.5",
+      "title": "What is an Algorithm?",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/01/1.5.mdx",
+      "topicIds": [
+        "algorithm-fundamentals"
+      ]
+    },
+    {
+      "id": "1.6",
+      "title": "Why the Analysis of Algorithms?",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/01/1.6.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.7",
+      "title": "Goal of the Analysis of Algorithms",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/01/1.7.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.8",
+      "title": "What is Running Time Analysis?",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/01/1.8.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.9",
+      "title": "How to Compare Algorithms",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/01/1.9.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.10",
+      "title": "What is Rate of Growth?",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/01/1.10.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.11",
+      "title": "Commonly Used Rates of Growth",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/01/1.11.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.12",
+      "title": "Types of Analysis",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/01/1.12.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.13",
+      "title": "Asymptotic Notation",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 13,
+      "contentPath": "content/dsa/chapters/01/1.13.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.14",
+      "title": "Big-O Notation [Upper Bounding Function]",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 14,
+      "contentPath": "content/dsa/chapters/01/1.14.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.15",
+      "title": "Omega (Ω) Notation [Lower Bounding Function]",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 15,
+      "contentPath": "content/dsa/chapters/01/1.15.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.16",
+      "title": "Theta (Θ) Notation [Order Function]",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 16,
+      "contentPath": "content/dsa/chapters/01/1.16.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.17",
+      "title": "Important Notes",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 17,
+      "contentPath": "content/dsa/chapters/01/1.17.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.18",
+      "title": "Why is it called Asymptotic Analysis?",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 18,
+      "contentPath": "content/dsa/chapters/01/1.18.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.19",
+      "title": "Guidelines for Asymptotic Analysis",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 19,
+      "contentPath": "content/dsa/chapters/01/1.19.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.20",
+      "title": "Simplifying Properties of Asymptotic Notations",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 20,
+      "contentPath": "content/dsa/chapters/01/1.20.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.21",
+      "title": "Commonly Used Logarithms and Summations",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 21,
+      "contentPath": "content/dsa/chapters/01/1.21.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.22",
+      "title": "Master Theorem for Divide and Conquer Recurrences",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 22,
+      "contentPath": "content/dsa/chapters/01/1.22.mdx",
+      "topicIds": [
+        "recurrence-analysis",
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "1.23",
+      "title": "Divide and Conquer Master Theorem: Problems & Solutions",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 23,
+      "contentPath": "content/dsa/chapters/01/1.23.mdx",
+      "topicIds": [
+        "recurrence-analysis",
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "1.24",
+      "title": "Master Theorem for Subtract and Conquer Recurrences",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 24,
+      "contentPath": "content/dsa/chapters/01/1.24.mdx",
+      "topicIds": [
+        "recurrence-analysis",
+        "recursion"
+      ]
+    },
+    {
+      "id": "1.25",
+      "title": "Variant of Subtraction and Conquer Master Theorem",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 25,
+      "contentPath": "content/dsa/chapters/01/1.25.mdx",
+      "topicIds": [
+        "recurrence-analysis",
+        "recursion"
+      ]
+    },
+    {
+      "id": "1.26",
+      "title": "Method of Guessing and Confirming",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 26,
+      "contentPath": "content/dsa/chapters/01/1.26.mdx",
+      "topicIds": [
+        "recurrence-analysis"
+      ]
+    },
+    {
+      "id": "1.27",
+      "title": "Amortized Analysis",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 27,
+      "contentPath": "content/dsa/chapters/01/1.27.mdx",
+      "topicIds": [
+        "amortized-analysis",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.28",
+      "title": "Algorithms Analysis: Problems & Solutions",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 28,
+      "contentPath": "content/dsa/chapters/01/1.28.mdx",
+      "topicIds": [
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "2.1",
+      "title": "Introduction",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/02/2.1.mdx",
+      "topicIds": [
+        "recursion",
+        "backtracking"
+      ]
+    },
+    {
+      "id": "2.2",
+      "title": "What is Recursion?",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/02/2.2.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.3",
+      "title": "Why Recursion?",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/02/2.3.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.4",
+      "title": "Format of a Recursive Function",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/02/2.4.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.5",
+      "title": "Recursion and Memory (Visualization)",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/02/2.5.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.6",
+      "title": "Recursion versus Iteration",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/02/2.6.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.7",
+      "title": "Notes on Recursion",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/02/2.7.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.8",
+      "title": "Example Algorithms of Recursion",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/02/2.8.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.9",
+      "title": "Recursion: Problems & Solutions",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/02/2.9.mdx",
+      "topicIds": [
+        "recursion"
+      ]
+    },
+    {
+      "id": "2.10",
+      "title": "What is Backtracking?",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/02/2.10.mdx",
+      "topicIds": [
+        "backtracking"
+      ]
+    },
+    {
+      "id": "2.11",
+      "title": "Example Algorithms of Backtracking",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/02/2.11.mdx",
+      "topicIds": [
+        "backtracking"
+      ]
+    },
+    {
+      "id": "2.12",
+      "title": "Backtracking: Problems & Solutions",
+      "chapterNumber": 2,
+      "chapterTitle": "Recursion and Backtracking",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/02/2.12.mdx",
+      "topicIds": [
+        "backtracking"
+      ]
+    },
+    {
+      "id": "3.1",
+      "title": "What is a Linked List?",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/03/3.1.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.2",
+      "title": "Linked Lists ADT",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/03/3.2.mdx",
+      "topicIds": [
+        "linked-lists",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "3.3",
+      "title": "Why Linked Lists?",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/03/3.3.mdx",
+      "topicIds": [
+        "linked-lists",
+        "arrays"
+      ]
+    },
+    {
+      "id": "3.4",
+      "title": "Arrays Overview",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/03/3.4.mdx",
+      "topicIds": [
+        "arrays"
+      ]
+    },
+    {
+      "id": "3.5",
+      "title": "Comparison of Linked Lists with Arrays & Dynamic Arrays",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/03/3.5.mdx",
+      "topicIds": [
+        "linked-lists",
+        "arrays"
+      ]
+    },
+    {
+      "id": "3.6",
+      "title": "Singly Linked Lists",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/03/3.6.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.7",
+      "title": "Doubly Linked Lists",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/03/3.7.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.8",
+      "title": "Circular Linked Lists",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/03/3.8.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.9",
+      "title": "A Memory-efficient Doubly Linked List",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/03/3.9.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.10",
+      "title": "Unrolled Linked Lists",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/03/3.10.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "3.11",
+      "title": "Skip Lists",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/03/3.11.mdx",
+      "topicIds": [
+        "linked-lists",
+        "searching"
+      ]
+    },
+    {
+      "id": "3.12",
+      "title": "Linked Lists: Problems & Solutions",
+      "chapterNumber": 3,
+      "chapterTitle": "Linked Lists",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/03/3.12.mdx",
+      "topicIds": [
+        "linked-lists"
+      ]
+    },
+    {
+      "id": "4.1",
+      "title": "What is a Stack?",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/04/4.1.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "4.2",
+      "title": "How Stacks are Used",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/04/4.2.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "4.3",
+      "title": "Stack ADT",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/04/4.3.mdx",
+      "topicIds": [
+        "stacks",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "4.4",
+      "title": "Applications",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/04/4.4.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "4.5",
+      "title": "Implementation",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/04/4.5.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "4.6",
+      "title": "Comparison of Implementations",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/04/4.6.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "4.7",
+      "title": "Stacks: Problems & Solutions",
+      "chapterNumber": 4,
+      "chapterTitle": "Stacks",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/04/4.7.mdx",
+      "topicIds": [
+        "stacks"
+      ]
+    },
+    {
+      "id": "5.1",
+      "title": "What is a Queue?",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/05/5.1.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "5.2",
+      "title": "How are Queues Used?",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/05/5.2.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "5.3",
+      "title": "Queue ADT",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/05/5.3.mdx",
+      "topicIds": [
+        "queues",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "5.4",
+      "title": "Exceptions",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/05/5.4.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "5.5",
+      "title": "Applications",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/05/5.5.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "5.6",
+      "title": "Implementation",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/05/5.6.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "5.7",
+      "title": "Queues: Problems & Solutions",
+      "chapterNumber": 5,
+      "chapterTitle": "Queues",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/05/5.7.mdx",
+      "topicIds": [
+        "queues"
+      ]
+    },
+    {
+      "id": "6.1",
+      "title": "What is a Tree?",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/06/6.1.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.2",
+      "title": "Glossary",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/06/6.2.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.3",
+      "title": "Binary Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/06/6.3.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.4",
+      "title": "Types of Binary Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/06/6.4.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.5",
+      "title": "Properties of Binary Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/06/6.5.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.6",
+      "title": "Binary Tree Traversals",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/06/6.6.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.7",
+      "title": "Generic Trees (N-ary Trees)",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/06/6.7.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "6.8",
+      "title": "Threaded Binary Tree Traversals (Stack or Queue-less Traversals)",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/06/6.8.mdx",
+      "topicIds": [
+        "trees",
+        "stacks",
+        "queues"
+      ]
+    },
+    {
+      "id": "6.9",
+      "title": "Expression Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/06/6.9.mdx",
+      "topicIds": [
+        "trees",
+        "stacks"
+      ]
+    },
+    {
+      "id": "6.10",
+      "title": "XOR Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/06/6.10.mdx",
+      "topicIds": [
+        "trees",
+        "bitwise-programming"
+      ]
+    },
+    {
+      "id": "6.11",
+      "title": "Binary Search Trees (BSTs)",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/06/6.11.mdx",
+      "topicIds": [
+        "trees",
+        "binary-search-trees",
+        "searching"
+      ]
+    },
+    {
+      "id": "6.12",
+      "title": "Balanced Binary Search Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/06/6.12.mdx",
+      "topicIds": [
+        "trees",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "6.13",
+      "title": "AVL (Adelson-Velskii and Landis) Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 13,
+      "contentPath": "content/dsa/chapters/06/6.13.mdx",
+      "topicIds": [
+        "trees",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "6.14",
+      "title": "Other Variations on Trees",
+      "chapterNumber": 6,
+      "chapterTitle": "Trees",
+      "order": 14,
+      "contentPath": "content/dsa/chapters/06/6.14.mdx",
+      "topicIds": [
+        "trees"
+      ]
+    },
+    {
+      "id": "7.1",
+      "title": "What is a Priority Queue?",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/07/7.1.mdx",
+      "topicIds": [
+        "heaps-priority-queues"
+      ]
+    },
+    {
+      "id": "7.2",
+      "title": "Priority Queue ADT",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/07/7.2.mdx",
+      "topicIds": [
+        "heaps-priority-queues",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "7.3",
+      "title": "Priority Queue Applications",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/07/7.3.mdx",
+      "topicIds": [
+        "heaps-priority-queues"
+      ]
+    },
+    {
+      "id": "7.4",
+      "title": "Priority Queue Implementations",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/07/7.4.mdx",
+      "topicIds": [
+        "heaps-priority-queues"
+      ]
+    },
+    {
+      "id": "7.5",
+      "title": "Heaps and Binary Heaps",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/07/7.5.mdx",
+      "topicIds": [
+        "heaps-priority-queues",
+        "trees"
+      ]
+    },
+    {
+      "id": "7.6",
+      "title": "Binary Heaps",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/07/7.6.mdx",
+      "topicIds": [
+        "heaps-priority-queues",
+        "trees"
+      ]
+    },
+    {
+      "id": "7.7",
+      "title": "Heapsort",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/07/7.7.mdx",
+      "topicIds": [
+        "heaps-priority-queues",
+        "sorting"
+      ]
+    },
+    {
+      "id": "7.8",
+      "title": "Priority Queues [Heaps]: Problems & Solutions",
+      "chapterNumber": 7,
+      "chapterTitle": "Priority Queues and Heaps",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/07/7.8.mdx",
+      "topicIds": [
+        "heaps-priority-queues"
+      ]
+    },
+    {
+      "id": "8.1",
+      "title": "Introduction",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/08/8.1.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.2",
+      "title": "Equivalence Relations and Equivalence Classes",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/08/8.2.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.3",
+      "title": "Disjoint Sets ADT",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/08/8.3.mdx",
+      "topicIds": [
+        "disjoint-sets",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "8.4",
+      "title": "Applications",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/08/8.4.mdx",
+      "topicIds": [
+        "disjoint-sets",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "8.5",
+      "title": "Tradeoffs in Implementing Disjoint Sets ADT",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/08/8.5.mdx",
+      "topicIds": [
+        "disjoint-sets",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "8.6",
+      "title": "Fast FIND Implementation (Quick FIND)",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/08/8.6.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.7",
+      "title": "Fast UNION Implementation (Quick UNION)",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/08/8.7.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.8",
+      "title": "Fast UNION Implementation (Slow FIND)",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/08/8.8.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.9",
+      "title": "Fast UNION Implementations (Quick FIND)",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/08/8.9.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.10",
+      "title": "Summary",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/08/8.10.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "8.11",
+      "title": "Disjoint Sets: Problems & Solutions",
+      "chapterNumber": 8,
+      "chapterTitle": "Disjoint Sets ADT",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/08/8.11.mdx",
+      "topicIds": [
+        "disjoint-sets"
+      ]
+    },
+    {
+      "id": "9.1",
+      "title": "Introduction",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/09/9.1.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "9.2",
+      "title": "Glossary",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/09/9.2.mdx",
+      "topicIds": [
+        "graphs"
+      ]
+    },
+    {
+      "id": "9.3",
+      "title": "Applications of Graphs",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/09/9.3.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "9.4",
+      "title": "Graph Representation",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/09/9.4.mdx",
+      "topicIds": [
+        "graphs"
+      ]
+    },
+    {
+      "id": "9.5",
+      "title": "Graph Traversals",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/09/9.5.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "9.6",
+      "title": "Topological Sort",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/09/9.6.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms",
+        "sorting"
+      ]
+    },
+    {
+      "id": "9.7",
+      "title": "Shortest Path Algorithms",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/09/9.7.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "9.8",
+      "title": "Minimal Spanning Tree",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/09/9.8.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "9.9",
+      "title": "Graph Algorithms: Problems & Solutions",
+      "chapterNumber": 9,
+      "chapterTitle": "Graph Algorithms",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/09/9.9.mdx",
+      "topicIds": [
+        "graphs",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "10.1",
+      "title": "What is Sorting?",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/10/10.1.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.2",
+      "title": "Why is Sorting Necessary?",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/10/10.2.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.3",
+      "title": "Classification of Sorting Algorithms",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/10/10.3.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.4",
+      "title": "Other Classifications",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/10/10.4.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.5",
+      "title": "Bubble Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/10/10.5.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.6",
+      "title": "Selection Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/10/10.6.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.7",
+      "title": "Insertion Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/10/10.7.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.8",
+      "title": "Shell Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/10/10.8.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.9",
+      "title": "Merge Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/10/10.9.mdx",
+      "topicIds": [
+        "sorting",
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "10.10",
+      "title": "Heap Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/10/10.10.mdx",
+      "topicIds": [
+        "sorting",
+        "heaps-priority-queues"
+      ]
+    },
+    {
+      "id": "10.11",
+      "title": "Quick Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/10/10.11.mdx",
+      "topicIds": [
+        "sorting",
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "10.12",
+      "title": "Tree Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/10/10.12.mdx",
+      "topicIds": [
+        "sorting",
+        "trees"
+      ]
+    },
+    {
+      "id": "10.13",
+      "title": "Comparison of Sorting Algorithms",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 13,
+      "contentPath": "content/dsa/chapters/10/10.13.mdx",
+      "topicIds": [
+        "sorting",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "10.14",
+      "title": "Linear Sorting Algorithms",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 14,
+      "contentPath": "content/dsa/chapters/10/10.14.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.15",
+      "title": "Counting Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 15,
+      "contentPath": "content/dsa/chapters/10/10.15.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.16",
+      "title": "Bucket Sort (or Bin Sort)",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 16,
+      "contentPath": "content/dsa/chapters/10/10.16.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.17",
+      "title": "Radix Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 17,
+      "contentPath": "content/dsa/chapters/10/10.17.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.18",
+      "title": "Topological Sort",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 18,
+      "contentPath": "content/dsa/chapters/10/10.18.mdx",
+      "topicIds": [
+        "sorting",
+        "graph-algorithms"
+      ]
+    },
+    {
+      "id": "10.19",
+      "title": "External Sorting",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 19,
+      "contentPath": "content/dsa/chapters/10/10.19.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "10.20",
+      "title": "Sorting: Problems & Solutions",
+      "chapterNumber": 10,
+      "chapterTitle": "Sorting",
+      "order": 20,
+      "contentPath": "content/dsa/chapters/10/10.20.mdx",
+      "topicIds": [
+        "sorting"
+      ]
+    },
+    {
+      "id": "11.1",
+      "title": "What is Searching?",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/11/11.1.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.2",
+      "title": "Why do we need Searching?",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/11/11.2.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.3",
+      "title": "Types of Searching",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/11/11.3.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.4",
+      "title": "Unordered Linear Search",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/11/11.4.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.5",
+      "title": "Sorted/Ordered Linear Search",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/11/11.5.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.6",
+      "title": "Binary Search",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/11/11.6.mdx",
+      "topicIds": [
+        "searching",
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "11.7",
+      "title": "Interpolation Search",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/11/11.7.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "11.8",
+      "title": "Comparing Basic Searching Algorithms",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/11/11.8.mdx",
+      "topicIds": [
+        "searching",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "11.9",
+      "title": "Symbol Tables and Hashing",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/11/11.9.mdx",
+      "topicIds": [
+        "searching",
+        "symbol-tables",
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "11.10",
+      "title": "String Searching Algorithms",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/11/11.10.mdx",
+      "topicIds": [
+        "searching",
+        "string-matching"
+      ]
+    },
+    {
+      "id": "11.11",
+      "title": "Searching: Problems & Solutions",
+      "chapterNumber": 11,
+      "chapterTitle": "Searching",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/11/11.11.mdx",
+      "topicIds": [
+        "searching"
+      ]
+    },
+    {
+      "id": "12.1",
+      "title": "What are Selection Algorithms?",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/12/12.1.mdx",
+      "topicIds": [
+        "selection-algorithms"
+      ]
+    },
+    {
+      "id": "12.2",
+      "title": "Selection by Sorting",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/12/12.2.mdx",
+      "topicIds": [
+        "selection-algorithms",
+        "sorting"
+      ]
+    },
+    {
+      "id": "12.3",
+      "title": "Partition-based Selection Algorithm",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/12/12.3.mdx",
+      "topicIds": [
+        "selection-algorithms",
+        "sorting"
+      ]
+    },
+    {
+      "id": "12.4",
+      "title": "Linear Selection Algorithm - Median of Medians Algorithm",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/12/12.4.mdx",
+      "topicIds": [
+        "selection-algorithms"
+      ]
+    },
+    {
+      "id": "12.5",
+      "title": "Finding the K Smallest Elements in Sorted Order",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/12/12.5.mdx",
+      "topicIds": [
+        "selection-algorithms",
+        "sorting"
+      ]
+    },
+    {
+      "id": "12.6",
+      "title": "Selection Algorithms: Problems & Solutions",
+      "chapterNumber": 12,
+      "chapterTitle": "Selection Algorithms [Medians]",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/12/12.6.mdx",
+      "topicIds": [
+        "selection-algorithms"
+      ]
+    },
+    {
+      "id": "13.1",
+      "title": "Introduction",
+      "chapterNumber": 13,
+      "chapterTitle": "Symbol Tables",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/13/13.1.mdx",
+      "topicIds": [
+        "symbol-tables"
+      ]
+    },
+    {
+      "id": "13.2",
+      "title": "What are Symbol Tables?",
+      "chapterNumber": 13,
+      "chapterTitle": "Symbol Tables",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/13/13.2.mdx",
+      "topicIds": [
+        "symbol-tables"
+      ]
+    },
+    {
+      "id": "13.3",
+      "title": "Symbol Table Implementations",
+      "chapterNumber": 13,
+      "chapterTitle": "Symbol Tables",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/13/13.3.mdx",
+      "topicIds": [
+        "symbol-tables",
+        "hash-tables",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "13.4",
+      "title": "Comparison Table of Symbol Table Implementations",
+      "chapterNumber": 13,
+      "chapterTitle": "Symbol Tables",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/13/13.4.mdx",
+      "topicIds": [
+        "symbol-tables",
+        "hash-tables",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "14.1",
+      "title": "What is Hashing?",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/14/14.1.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.2",
+      "title": "Why Hashing?",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/14/14.2.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.3",
+      "title": "HashTable ADT",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/14/14.3.mdx",
+      "topicIds": [
+        "hash-tables",
+        "symbol-tables",
+        "data-structure-fundamentals"
+      ]
+    },
+    {
+      "id": "14.4",
+      "title": "Understanding Hashing",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/14/14.4.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.5",
+      "title": "Components of Hashing",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/14/14.5.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.6",
+      "title": "Hash Table",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/14/14.6.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.7",
+      "title": "Hash Function",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/14/14.7.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.8",
+      "title": "Load Factor",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/14/14.8.mdx",
+      "topicIds": [
+        "hash-tables",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "14.9",
+      "title": "Collisions",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/14/14.9.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.10",
+      "title": "Collision Resolution Techniques",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/14/14.10.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.11",
+      "title": "Separate Chaining",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/14/14.11.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.12",
+      "title": "Open Addressing",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/14/14.12.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.13",
+      "title": "Comparison of Collision Resolution Techniques",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 13,
+      "contentPath": "content/dsa/chapters/14/14.13.mdx",
+      "topicIds": [
+        "hash-tables",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "14.14",
+      "title": "How Hashing Gets O(1) Complexity?",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 14,
+      "contentPath": "content/dsa/chapters/14/14.14.mdx",
+      "topicIds": [
+        "hash-tables",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "14.15",
+      "title": "Hashing Techniques",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 15,
+      "contentPath": "content/dsa/chapters/14/14.15.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.16",
+      "title": "Problems for which Hash Tables are not Suitable",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 16,
+      "contentPath": "content/dsa/chapters/14/14.16.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.17",
+      "title": "Bloom Filters",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 17,
+      "contentPath": "content/dsa/chapters/14/14.17.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "14.18",
+      "title": "Hashing: Problems & Solutions",
+      "chapterNumber": 14,
+      "chapterTitle": "Hashing",
+      "order": 18,
+      "contentPath": "content/dsa/chapters/14/14.18.mdx",
+      "topicIds": [
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "15.1",
+      "title": "Introduction",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/15/15.1.mdx",
+      "topicIds": [
+        "string-matching",
+        "string-data-structures"
+      ]
+    },
+    {
+      "id": "15.2",
+      "title": "String Matching Algorithms",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/15/15.2.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "15.3",
+      "title": "Brute Force Method",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/15/15.3.mdx",
+      "topicIds": [
+        "string-matching",
+        "algorithm-design"
+      ]
+    },
+    {
+      "id": "15.4",
+      "title": "Rabin-Karp String Matching Algorithm",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/15/15.4.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "15.5",
+      "title": "String Matching with Finite Automata",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/15/15.5.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "15.6",
+      "title": "KMP Algorithm",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/15/15.6.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "15.7",
+      "title": "Boyer-Moore Algorithm",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/15/15.7.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "15.8",
+      "title": "Data Structures for Storing Strings",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/15/15.8.mdx",
+      "topicIds": [
+        "string-data-structures"
+      ]
+    },
+    {
+      "id": "15.9",
+      "title": "Hash Tables for Strings",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/15/15.9.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "hash-tables"
+      ]
+    },
+    {
+      "id": "15.10",
+      "title": "Binary Search Trees for Strings",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/15/15.10.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "15.11",
+      "title": "Tries",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 11,
+      "contentPath": "content/dsa/chapters/15/15.11.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "trees"
+      ]
+    },
+    {
+      "id": "15.12",
+      "title": "Ternary Search Trees",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 12,
+      "contentPath": "content/dsa/chapters/15/15.12.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "trees"
+      ]
+    },
+    {
+      "id": "15.13",
+      "title": "Comparing BSTs, Tries and TSTs",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 13,
+      "contentPath": "content/dsa/chapters/15/15.13.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "trees",
+        "binary-search-trees"
+      ]
+    },
+    {
+      "id": "15.14",
+      "title": "Suffix Trees",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 14,
+      "contentPath": "content/dsa/chapters/15/15.14.mdx",
+      "topicIds": [
+        "string-data-structures",
+        "trees"
+      ]
+    },
+    {
+      "id": "15.15",
+      "title": "String Algorithms: Problems & Solutions",
+      "chapterNumber": 15,
+      "chapterTitle": "String Algorithms",
+      "order": 15,
+      "contentPath": "content/dsa/chapters/15/15.15.mdx",
+      "topicIds": [
+        "string-matching"
+      ]
+    },
+    {
+      "id": "16.1",
+      "title": "Introduction",
+      "chapterNumber": 16,
+      "chapterTitle": "Algorithms Design Techniques",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/16/16.1.mdx",
+      "topicIds": [
+        "algorithm-design"
+      ]
+    },
+    {
+      "id": "16.2",
+      "title": "Classification",
+      "chapterNumber": 16,
+      "chapterTitle": "Algorithms Design Techniques",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/16/16.2.mdx",
+      "topicIds": [
+        "algorithm-design"
+      ]
+    },
+    {
+      "id": "16.3",
+      "title": "Classification by Implementation Method",
+      "chapterNumber": 16,
+      "chapterTitle": "Algorithms Design Techniques",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/16/16.3.mdx",
+      "topicIds": [
+        "algorithm-design"
+      ]
+    },
+    {
+      "id": "16.4",
+      "title": "Classification by Design Method",
+      "chapterNumber": 16,
+      "chapterTitle": "Algorithms Design Techniques",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/16/16.4.mdx",
+      "topicIds": [
+        "algorithm-design",
+        "backtracking",
+        "greedy",
+        "divide-and-conquer",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "16.5",
+      "title": "Other Classifications",
+      "chapterNumber": 16,
+      "chapterTitle": "Algorithms Design Techniques",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/16/16.5.mdx",
+      "topicIds": [
+        "algorithm-design"
+      ]
+    },
+    {
+      "id": "17.1",
+      "title": "Introduction",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/17/17.1.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.2",
+      "title": "Greedy Strategy",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/17/17.2.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.3",
+      "title": "Elements of Greedy Algorithms",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/17/17.3.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.4",
+      "title": "Does Greedy Always Work?",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/17/17.4.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.5",
+      "title": "Advantages and Disadvantages of Greedy Method",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/17/17.5.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.6",
+      "title": "Greedy Applications",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/17/17.6.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.7",
+      "title": "Understanding Greedy Technique",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/17/17.7.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "17.8",
+      "title": "Greedy Algorithms: Problems & Solutions",
+      "chapterNumber": 17,
+      "chapterTitle": "Greedy Algorithms",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/17/17.8.mdx",
+      "topicIds": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "18.1",
+      "title": "Introduction",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/18/18.1.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.2",
+      "title": "What is the Divide and Conquer Strategy?",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/18/18.2.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.3",
+      "title": "Does Divide and Conquer Always Work?",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/18/18.3.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.4",
+      "title": "Divide and Conquer Visualization",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/18/18.4.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.5",
+      "title": "Understanding Divide and Conquer",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/18/18.5.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.6",
+      "title": "Advantages of Divide and Conquer",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/18/18.6.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.7",
+      "title": "Disadvantages of Divide and Conquer",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/18/18.7.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.8",
+      "title": "Master Theorem",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/18/18.8.mdx",
+      "topicIds": [
+        "divide-and-conquer",
+        "recurrence-analysis"
+      ]
+    },
+    {
+      "id": "18.9",
+      "title": "Divide and Conquer Applications",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/18/18.9.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "18.10",
+      "title": "Divide and Conquer: Problems & Solutions",
+      "chapterNumber": 18,
+      "chapterTitle": "Divide and Conquer Algorithms",
+      "order": 10,
+      "contentPath": "content/dsa/chapters/18/18.10.mdx",
+      "topicIds": [
+        "divide-and-conquer"
+      ]
+    },
+    {
+      "id": "19.1",
+      "title": "Introduction",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/19/19.1.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.2",
+      "title": "What is Dynamic Programming Strategy?",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/19/19.2.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.3",
+      "title": "Properties of Dynamic Programming Strategy",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/19/19.3.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.4",
+      "title": "Can Dynamic Programming Solve All Problems?",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/19/19.4.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.5",
+      "title": "Dynamic Programming Approaches",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/19/19.5.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.6",
+      "title": "Examples of Dynamic Programming Algorithms",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/19/19.6.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.7",
+      "title": "Understanding Dynamic Programming",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/19/19.7.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.8",
+      "title": "Longest Common Subsequence",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/19/19.8.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "19.9",
+      "title": "Dynamic Programming: Problems & Solutions",
+      "chapterNumber": 19,
+      "chapterTitle": "Dynamic Programming",
+      "order": 9,
+      "contentPath": "content/dsa/chapters/19/19.9.mdx",
+      "topicIds": [
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "20.1",
+      "title": "Introduction",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/20/20.1.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.2",
+      "title": "Polynomial/Exponential Time",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/20/20.2.mdx",
+      "topicIds": [
+        "complexity-classes",
+        "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "20.3",
+      "title": "What is a Decision Problem?",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/20/20.3.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.4",
+      "title": "Decision Procedure",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/20/20.4.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.5",
+      "title": "What is a Complexity Class?",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/20/20.5.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.6",
+      "title": "Types of Complexity Classes",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/20/20.6.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.7",
+      "title": "Reductions",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/20/20.7.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "20.8",
+      "title": "Complexity Classes: Problems & Solutions",
+      "chapterNumber": 20,
+      "chapterTitle": "Complexity Classes",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/20/20.8.mdx",
+      "topicIds": [
+        "complexity-classes"
+      ]
+    },
+    {
+      "id": "21.1",
+      "title": "Introduction",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 1,
+      "contentPath": "content/dsa/chapters/21/21.1.mdx",
+      "topicIds": [
+        "general-programming"
+      ]
+    },
+    {
+      "id": "21.2",
+      "title": "Hacks on Bit-wise Programming",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 2,
+      "contentPath": "content/dsa/chapters/21/21.2.mdx",
+      "topicIds": [
+        "bitwise-programming"
+      ]
+    },
+    {
+      "id": "21.3",
+      "title": "Other Programming Questions",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 3,
+      "contentPath": "content/dsa/chapters/21/21.3.mdx",
+      "topicIds": [
+        "general-programming"
+      ]
+    }
+  ]
+}
