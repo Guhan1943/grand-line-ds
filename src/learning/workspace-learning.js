@@ -249,7 +249,7 @@
       lessonContext = null;
       const banner = $("#lessonContextBanner");
       if (banner) banner.remove();
-      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage ? context.sourcePage : "overview");
+      if (window.GrandLineWorkspace) window.GrandLineWorkspace.navigate(context && context.sourcePage && context.sourcePage !== "overview" ? context.sourcePage : "lesson");
       if (context && context.lessonId && window.GrandLineLearning) window.GrandLineLearning.selectSection(context.lessonId, false);
       window.setTimeout(function () {
         if (context && Number.isFinite(context.scrollY)) window.scrollTo(0, context.scrollY);

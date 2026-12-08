@@ -9,7 +9,7 @@
   function statusLabel(status) { return ({ "not-started": "Not started", "in-progress": "In progress", studied: "Studied", mastered: "Mastered" })[status] || "Not started"; }
   function route(page) { window.GrandLineWorkspace?.navigate(page); }
   function openLesson(id) {
-    route("overview");
+    route("learning");
     window.setTimeout(() => learning()?.selectSection(id, true), 0);
   }
   function formatWhen(value) {

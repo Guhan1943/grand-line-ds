@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProgressStatus {
+  IN_PROGRESS
+  STUDIED
+  MASTERED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String         @unique
+  emailVerified DateTime?
+  image         String?
+  passwordHash  String?
+  progress      UserProgress[]
+  notes         UserNote[]
+  bookmarks     Bookmark[]
+  quizAttempts  QuizAttempt[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Phase {
+  id          String  @id
+  title       String
+  description String  @db.Text
+  topics      Topic[]
+  order       Int
+}
+
+model Topic {
+  id                String         @id
+  phaseId           String
+  phase             Phase          @relation(fields: [phaseId], references: [id], onDelete: Restrict)
+  slug              String         @unique
+  title             String
+  description       String?        @db.Text
+  estimatedDuration Int?
+  contentPath       String?
+  lessons           LessonTopic[]
+  progress          UserProgress[]
+  notes             UserNote[]
+  bookmarks         Bookmark[]
+  quizzes           Quiz[]
+  order             Int            @default(0)
+
+  @@index([phaseId, order])
+}
+
+model CurriculumChapter {
+  number  Int      @id
+  title   String
+  lessons Lesson[]
+}
+
+model Lesson {
+  id            String            @id
+  chapterNumber Int
+  chapter       CurriculumChapter @relation(fields: [chapterNumber], references: [number], onDelete: Restrict)
+  title         String
+  order         Int
+  contentPath   String
+  topics        LessonTopic[]
+  quizQuestions QuizQuestion[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@unique([chapterNumber, order])
+  @@index([chapterNumber])
+}
+
+model LessonTopic {
+  lessonId String
+  topicId  String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  topic    Topic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+
+  @@id([lessonId, topicId])
+  @@index([topicId, lessonId])
+}
+
+model UserProgress {
+  id           String         @id @default(cuid())
+  userId       String
+  topicId      String
+  status       ProgressStatus @default(IN_PROGRESS)
+  startedAt    DateTime       @default(now())
+  completedAt  DateTime?
+  lastViewedAt DateTime       @default(now())
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic        Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([userId, topicId])
+  @@index([userId, status])
+  @@index([userId, lastViewedAt])
+}
+
+model UserNote {
+  id        String   @id @default(cuid())
+  userId    String
+  topicId   String
+  content   String   @db.Text
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, topicId])
+  @@index([userId, updatedAt])
+}
+
+model Bookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  topicId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, topicId])
+  @@index([userId, createdAt])
+}
+
+model Quiz {
+  id          String         @id @default(cuid())
+  topicId     String
+  topic       Topic          @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  title       String
+  description String?        @db.Text
+  questions   QuizQuestion[]
+  attempts    QuizAttempt[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([topicId])
+}
+
+model QuizQuestion {
+  id            String       @id @default(cuid())
+  quizId        String
+  lessonId      String?
+  prompt        String       @db.Text
+  options       Json
+  correctAnswer String
+  explanation   String?      @db.Text
+  order         Int
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  lesson        Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  answers       QuizAnswer[]
+
+  @@unique([quizId, order])
+  @@index([lessonId])
+}
+
+model QuizAttempt {
+  id             String       @id @default(cuid())
+  userId         String
+  quizId         String
+  score          Int?
+  totalQuestions Int
+  startedAt      DateTime     @default(now())
+  completedAt    DateTime?
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quiz           Quiz         @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  answers        QuizAnswer[]
+
+  @@index([userId, startedAt])
+  @@index([quizId, startedAt])
+}
+
+model QuizAnswer {
+  id             String       @id @default(cuid())
+  attemptId      String
+  questionId     String
+  selectedAnswer String       @db.Text
+  isCorrect      Boolean
+  attempt        QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptId, questionId])
+  @@index([questionId])
+}
