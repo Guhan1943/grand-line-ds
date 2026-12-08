@@ -61,6 +61,8 @@ jobs:
         run: npm run test:student-features
       - name: Validate quiz grading and submission validation
         run: npm run test:quiz-domain
+      - name: Validate Auth.js session IDs and redirect loop guard
+        run: npm run test:auth-session
       - name: Build the Next.js application
         run: npm run build
       - name: Set up Java
