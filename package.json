@@ -37,6 +37,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:legacy": "vercel dev",
+    "prebuild": "npm run db:generate",
     "build": "next build --webpack",
     "start": "next start",
     "content:export": "node scripts/export-legacy-content.mjs",

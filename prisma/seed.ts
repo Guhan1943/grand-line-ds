@@ -1,8 +1,9 @@
+import { Prisma } from "../src/generated/prisma/client";
 import { prisma } from "../src/lib/prisma";
 import manifest from "../content/dsa/manifest.json";
 
 async function main() {
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
     for (const [order, phase] of manifest.domains.entries()) {
       await tx.phase.upsert({
         where: { id: phase.id },
