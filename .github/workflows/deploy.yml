@@ -11,11 +11,12 @@ permissions:
 
 concurrency:
   group: grand-line-dsa-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy production
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -36,11 +37,11 @@ jobs:
         run: vercel --version
 
       - name: Link Vercel project
-        run: vercel link --yes --project grand-line-dsa --scope jd-e3be --token "$VERCEL_TOKEN"
+        run: vercel link --yes --project grand-line-dsa --scope jd-e3be
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy to production
-        run: vercel deploy --prod --yes --token "$VERCEL_TOKEN"
+        run: vercel deploy --prod --yes
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

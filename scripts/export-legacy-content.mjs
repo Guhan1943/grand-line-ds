@@ -105,20 +105,4 @@ const manifest = {
   lessons: lessonList.map(({ html, trace, javaCode, ...metadata }) => metadata),
 };
 await writeFile(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-
-const moduleEntries = lessonList.map((lesson, index) => ({
-  id: lesson.id,
-  name: `LessonContent${index + 1}`,
-  importPath: `../../${lesson.contentPath.replaceAll("\\", "/")}`,
-}));
-const moduleSource = [
-  'import type { ComponentType } from "react";',
-  ...moduleEntries.map(({ name, importPath }) => `import ${name} from ${JSON.stringify(importPath)};`),
-  "",
-  "export const lessonContentModules: Record<string, ComponentType> = {",
-  ...moduleEntries.map(({ id, name }) => `  ${JSON.stringify(id)}: ${name},`),
-  "};",
-  "",
-].join("\n");
-await writeFile(path.join(root, "src/lib/lesson-content.generated.ts"), moduleSource);
 console.log(`Exported ${lessonList.length} lessons, ${chapters.length} chapters, ${topics.length} topics and ${domains.length} domains.`);

@@ -29,7 +29,7 @@ npm run db:generate
 npm run db:validate
 ```
 
-`npm run db:seed` upserts curriculum content and taxonomy. It requires a configured database. No migration has been generated or applied during this phase; review the schema before creating one.
+`npm run db:seed` upserts curriculum content and taxonomy. It requires a configured database. Review the schema before creating migrations; production builds validate the Neon target, apply pending migrations through `DIRECT_URL`, seed the curriculum through `DATABASE_URL`, and verify the resulting records before deployment can finish. This setup runs only for Vercel Production builds, never local or Preview builds. Migration and seed failures fail the deployment.
 
 ## Run locally
 

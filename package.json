@@ -37,7 +37,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:legacy": "vercel dev",
-    "prebuild": "npm run db:generate",
+    "prebuild": "npm run db:generate && node scripts/prepare-neon-production.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "content:export": "node scripts/export-legacy-content.mjs",
@@ -58,6 +58,7 @@
     "test:java-reference": "node scripts/test-java-reference.js",
     "test:visualizer-presentation": "node scripts/test-visualizer-presentation.js",
     "test:challenge-presentation": "node scripts/test-challenge-presentation.js",
-    "test:lesson-visualizations": "node scripts/test-lesson-visualizations.js"
+    "test:lesson-visualizations": "node scripts/test-lesson-visualizations.js",
+    "db:verify": "node --import tsx scripts/verify-neon.ts"
   }
 }

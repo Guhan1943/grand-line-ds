@@ -13,23 +13,24 @@ function LegacyHtml({
     <>
       <div dangerouslySetInnerHTML={{ __html: html }} />
       {javaCode ? (
-        <details data-lesson-java-example>
-          <summary>Java example</summary>
+        <section aria-label="Java example" data-lesson-java-example>
+          <h2>Java example</h2>
           <pre><code>{javaCode}</code></pre>
-        </details>
+        </section>
       ) : null}
       {traceHtml ? (
-        <details data-lesson-trace>
-          <summary>Worked trace</summary>
+        <section aria-label="Worked trace" data-lesson-trace>
+          <h2>Worked trace</h2>
           <div dangerouslySetInnerHTML={{ __html: traceHtml }} />
-        </details>
+        </section>
       ) : null}
     </>
   );
 }
 
-export function useMDXComponents(): MDXComponents {
+export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     LegacyHtml,
+    ...components,
   };
 }
