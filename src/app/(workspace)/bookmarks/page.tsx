@@ -13,7 +13,6 @@ export default async function BookmarksPage() {
   return (
     <div className="page-stack">
       <header className="page-heading">
-        <p className="page-context">Your study library</p>
         <h1>Bookmarks</h1>
         <p>Topics you saved for a closer look.</p>
       </header>
@@ -25,7 +24,7 @@ export default async function BookmarksPage() {
               <span className="lesson-row-copy"><strong>{topic.title}</strong><small>Saved {new Date(topic.createdAt).toLocaleDateString()}</small></span>
               <ArrowRight aria-hidden="true" size={17} />
             </Link>
-            <TopicLearningControls initialBookmarked initialStatus={null} signedIn topicId={topic.id} />
+            <TopicLearningControls initialBookmarked signedIn topicId={topic.id} variant="bookmark" />
           </div>
         </li>)}
       </ol> : <section className="empty-state">

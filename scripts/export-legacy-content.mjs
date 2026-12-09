@@ -11,6 +11,9 @@ for (const file of [
   "content/topic-taxonomy.js",
   "content/chapter-1-lessons.js",
   "content/remaining-book-lessons.js",
+  "content/practice-walkthroughs.js",
+  "content/problem-set-catalog.js",
+  "content/problem-set-java-examples.js",
 ]) {
   vm.runInContext(await readFile(path.join(root, file), "utf8"), context, { filename: file });
 }
@@ -40,7 +43,9 @@ for (let i = objectStart; i < renderer.length; i += 1) {
   }
 }
 if (objectEnd < 0) throw new Error("Could not parse the Chapter 2 lesson map.");
-const chapterTwo = vm.runInContext(`(${renderer.slice(objectStart, objectEnd)})`, context);
+const chapterTwoEnd = renderer.indexOf("Object.assign(lessons,", objectEnd);
+if (chapterTwoEnd < 0) throw new Error("Could not find the end of Chapter 2 lesson initialization.");
+const chapterTwo = vm.runInContext(`${renderer.slice(start, chapterTwoEnd)}\nlessons`, context);
 
 const chapters = window.GRAND_LINE_CURRICULUM;
 const records = {
@@ -61,11 +66,13 @@ for (const chapter of chapters) {
     if (!record?.html) throw new Error(`Missing lesson HTML for ${id}`);
     const topicIds = getTopicIds(id, chapter.number);
     const contentPath = `chapters/${String(chapter.number).padStart(2, "0")}/${id}.mdx`;
+    const problemHtml = window.GRAND_LINE_PROBLEM_SETS[id] ?? null;
+    const problemJava = window.GRAND_LINE_PROBLEM_CODE[id] ?? null;
     const filePath = path.join(outDir, contentPath);
     await mkdir(path.dirname(filePath), { recursive: true });
     await writeFile(
       filePath,
-      `<LegacyHtml html={${JSON.stringify(record.html)}} traceHtml={${JSON.stringify(record.trace ?? null)}} javaCode={${JSON.stringify(record.code ?? null)}} />\n`,
+      `<LegacyHtml html={${JSON.stringify(record.html)}} traceHtml={${JSON.stringify(record.trace ?? null)}} javaCode={${JSON.stringify(record.code ?? null)}}${problemHtml ? ` problemHtml={${JSON.stringify(problemHtml)}}` : ""}${problemJava ? ` problemJavaCode={${JSON.stringify(problemJava)}}` : ""} />\n`,
     );
     lessonList.push({
       id,
@@ -83,18 +90,37 @@ for (const chapter of chapters) {
 }
 
 const knownTopicIds = new Set(topics.map(({ id }) => id));
-const topicContentPaths = new Map();
 for (const lesson of lessonList) {
+  if (!lesson.topicIds.length) throw new Error(`Lesson ${lesson.id} has no topic`);
   for (const id of lesson.topicIds) {
     if (!knownTopicIds.has(id)) throw new Error(`Unknown topic ${id} on lesson ${lesson.id}`);
-    if (!topicContentPaths.has(id)) topicContentPaths.set(id, lesson.contentPath);
   }
 }
 
-const topicList = topics.map((topic) => ({
-  ...topic,
-  contentPath: topicContentPaths.get(topic.id) ?? null,
-}));
+const lessonsById = new Map(lessonList.map((lesson) => [lesson.id, lesson]));
+const coreLessonTopics = new Map();
+const coreLessons = window.GRAND_LINE_CORE_LESSONS;
+for (const topicId of Object.keys(coreLessons)) {
+  if (!knownTopicIds.has(topicId)) throw new Error(`Unknown core path topic ${topicId}`);
+}
+const topicList = topics.map((topic) => {
+  const coreLessonIds = coreLessons[topic.id];
+  if (!coreLessonIds?.length) throw new Error(`Missing core path for ${topic.id}`);
+  for (const lessonId of coreLessonIds) {
+    if (!lessonsById.get(lessonId)?.topicIds.includes(topic.id)) {
+      throw new Error(`Lesson ${lessonId} is not tagged for its core topic ${topic.id}`);
+    }
+    if (coreLessonTopics.has(lessonId)) {
+      throw new Error(`Lesson ${lessonId} is core in both ${coreLessonTopics.get(lessonId)} and ${topic.id}`);
+    }
+    coreLessonTopics.set(lessonId, topic.id);
+  }
+  const relatedLessonIds = lessonList
+    .filter((lesson) => lesson.topicIds.includes(topic.id) && !coreLessonIds.includes(lesson.id))
+    .map((lesson) => lesson.id);
+  const entry = lessonsById.get(coreLessonIds[0]);
+  return { ...topic, entryLessonId: entry.id, contentPath: entry.contentPath, coreLessonIds, relatedLessonIds };
+});
 
 const manifest = {
   formatVersion: 1,
@@ -105,6 +131,12 @@ const manifest = {
   lessons: lessonList.map(({ html, trace, javaCode, ...metadata }) => metadata),
 };
 await writeFile(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+
+const javaSources = Object.fromEntries(lessonList.flatMap(({ id, javaCode }) => {
+  const practice = window.GRAND_LINE_PROBLEM_CODE[id];
+  return javaCode || practice ? [[id, { lesson: javaCode ?? null, practice: practice ?? null }]] : [];
+}));
+await writeFile(path.join(outDir, "java-sources.generated.json"), `${JSON.stringify(javaSources, null, 2)}\n`);
 
 const moduleEntries = lessonList.map((lesson, index) => ({
   id: lesson.id,

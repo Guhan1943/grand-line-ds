@@ -1,6 +1,6 @@
 import "server-only";
 import { ProgressStatus } from "@/generated/prisma/client";
-import { getLesson, getTopic, curriculumManifest } from "@/lib/curriculum";
+import { getLesson, getLessonTopicId, getTopic, curriculumManifest } from "@/lib/curriculum";
 import { getPrisma } from "@/lib/prisma";
 import { findLatestResumableProgress, nextTopicProgressStatus, summarizeTopicProgress } from "@/features/progress/domain";
 
@@ -8,15 +8,23 @@ export async function getTopicLearningState(userId: string, topicId: string) {
   const [progress, bookmark, note] = await Promise.all([
     getPrisma().userProgress.findUnique({ where: { userId_topicId: { userId, topicId } } }),
     getPrisma().bookmark.findUnique({ where: { userId_topicId: { userId, topicId } }, select: { createdAt: true } }),
-    getPrisma().userNote.findUnique({ where: { userId_topicId: { userId, topicId } }, select: { content: true, updatedAt: true } }),
+    getTopicNote(userId, topicId),
   ]);
 
   return {
     status: progress?.status ?? null,
     isBookmarked: Boolean(bookmark),
-    note: note?.content ?? "",
-    noteUpdatedAt: note?.updatedAt?.toISOString() ?? null,
+    note: note.content,
+    noteUpdatedAt: note.updatedAt?.toISOString() ?? null,
   };
+}
+
+export async function getTopicNote(userId: string, topicId: string) {
+  const note = await getPrisma().userNote.findUnique({
+    where: { userId_topicId: { userId, topicId } },
+    select: { content: true, updatedAt: true },
+  });
+  return { content: note?.content ?? "", updatedAt: note?.updatedAt ?? null };
 }
 
 export async function getTopicProgressStatuses(userId: string) {
@@ -24,10 +32,17 @@ export async function getTopicProgressStatuses(userId: string) {
   return Object.fromEntries(rows.map((row) => [row.topicId, row.status]));
 }
 
-export async function recordLessonView(userId: string, lessonId: string) {
-  const lesson = getLesson(lessonId);
-  const topicId = lesson?.topicIds[0];
-  if (!lesson || !topicId || !getTopic(topicId)) return false;
+export async function getTopicProgressStatus(userId: string, topicId: string) {
+  const progress = await getPrisma().userProgress.findUnique({
+    where: { userId_topicId: { userId, topicId } },
+    select: { status: true },
+  });
+  return { status: progress?.status ?? null };
+}
+
+export async function recordLessonView(userId: string, lessonId: string, requestedTopicId?: string) {
+  const topicId = requestedTopicId ?? getLessonTopicId(lessonId);
+  if (!topicId || !getTopic(topicId)?.coreLessonIds.includes(lessonId)) return false;
 
   await getPrisma().userProgress.upsert({
     where: { userId_topicId: { userId, topicId } },
@@ -54,8 +69,8 @@ export async function setTopicStudied(userId: string, topicId: string, studied: 
   const status = nextTopicProgressStatus(current?.status ?? null, studied);
   await getPrisma().userProgress.upsert({
     where: { userId_topicId: { userId, topicId } },
-    create: { userId, topicId, status, completedAt: studied ? now : null, lastViewedAt: now },
-    update: { status, completedAt: studied ? now : null, lastViewedAt: now },
+    create: { userId, topicId, status, completedAt: studied ? now : null },
+    update: { status, completedAt: studied ? now : null },
   });
   return true;
 }
@@ -71,7 +86,12 @@ export async function getDashboardLearningData(userId: string) {
     getPrisma().userNote.count({ where: { userId } }),
   ]);
   const latest = findLatestResumableProgress(progressRows, (lessonId) => Boolean(getLesson(lessonId)));
-  const resumeLesson = latest?.lastViewedLessonId ? getLesson(latest.lastViewedLessonId) : undefined;
+  const resumeTopic = latest ? getTopic(latest.topicId) : undefined;
+  const previousLessonId = latest?.lastViewedLessonId;
+  const resumeLessonId = previousLessonId && resumeTopic?.coreLessonIds.includes(previousLessonId)
+    ? previousLessonId
+    : resumeTopic?.coreLessonIds[0];
+  const resumeLesson = resumeLessonId ? getLesson(resumeLessonId) : undefined;
   const counts = summarizeTopicProgress(progressRows.map((row) => row.status));
 
   return {
@@ -79,8 +99,8 @@ export async function getDashboardLearningData(userId: string) {
     ...counts,
     bookmarkCount,
     noteCount,
-    resume: resumeLesson ? { id: resumeLesson.id, title: resumeLesson.title, topicId: latest?.topicId ?? resumeLesson.topicIds[0] } : null,
-    recentTopics: progressRows.slice(0, 5).map((row) => ({
+    resume: resumeLesson && resumeTopic ? { id: resumeLesson.id, title: resumeLesson.title, topicId: resumeTopic.id } : null,
+    recentTopics: progressRows.filter((row) => row.lastViewedLessonId).slice(0, 5).map((row) => ({
       topicId: row.topicId,
       title: getTopic(row.topicId)?.title ?? row.topicId,
       status: row.status,

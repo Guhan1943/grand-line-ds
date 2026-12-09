@@ -7,14 +7,18 @@ import { getPrisma } from "@/lib/prisma";
 import { lessonIdSchema, noteSchema, topicCompletionSchema, topicIdSchema, type StudentActionResult } from "@/features/progress/schemas";
 import { recordLessonView, setTopicStudied } from "@/features/progress/service";
 
-export async function recordLessonViewAction(input: unknown): Promise<StudentActionResult> {
+export async function recordLessonViewAction(input: unknown, topicInput?: unknown): Promise<StudentActionResult> {
   const parsed = lessonIdSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "This lesson could not be saved." };
   const userId = await getCurrentUserId();
   if (!userId) return { ok: false, message: "Sign in to save your learning progress." };
 
-  const saved = await recordLessonView(userId, parsed.data);
+  const topic = topicIdSchema.optional().safeParse(topicInput);
+  if (!topic.success) return { ok: false, message: "This topic is not available." };
+
+  const saved = await recordLessonView(userId, parsed.data, topic.data);
   if (!saved) return { ok: false, message: "This lesson is not part of the curriculum." };
+  revalidatePath("/");
   revalidatePath("/dashboard");
   return { ok: true };
 }
@@ -79,6 +83,7 @@ export async function saveTopicNoteAction(input: unknown): Promise<StudentAction
   revalidatePath("/notes");
   revalidatePath("/dashboard");
   revalidatePath(`/topics/${parsed.data.topicId}`);
+  revalidatePath("/learn/[lessonId]", "page");
   return { ok: true };
 }
 

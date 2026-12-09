@@ -3,14 +3,14 @@
 import { useEffect, useTransition } from "react";
 import { recordLessonViewAction } from "@/features/progress/actions";
 
-export function RecordLessonView({ lessonId }: { lessonId: string }) {
+export function RecordLessonView({ lessonId, topicId }: { lessonId: string; topicId?: string }) {
   const [, startTransition] = useTransition();
 
   useEffect(() => {
     startTransition(async () => {
-      await recordLessonViewAction(lessonId).catch(() => undefined);
+      await recordLessonViewAction(lessonId, topicId).catch(() => undefined);
     });
-  }, [lessonId, startTransition]);
+  }, [lessonId, startTransition, topicId]);
 
   return null;
 }

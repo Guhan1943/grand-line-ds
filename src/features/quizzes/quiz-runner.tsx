@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { submitQuizAction, type QuizActionResult } from "@/features/quizzes/actions";
 import type { QuizOption } from "@/features/quizzes/domain";
 
@@ -11,6 +12,12 @@ export function QuizRunner({ quizId, questions }: { quizId: string; questions: Q
   const [result, setResult] = useState<Extract<QuizActionResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState("");
   const [isPending, startTransition] = useTransition();
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const questionList = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (result) resultHeading.current?.focus();
+  }, [result]);
   const answerById = new Map(result?.answers.map((answer) => [answer.questionId, answer]));
 
   function submit() {
@@ -29,16 +36,22 @@ export function QuizRunner({ quizId, questions }: { quizId: string; questions: Q
     });
   }
 
+  function retry() {
+    setAnswers({});
+    setResult(null);
+    questionList.current?.focus();
+  }
+
   return (
     <div className="quiz-runner">
       {result && (
-        <section aria-live="polite" className="quiz-result">
-          <p className="page-context">Attempt saved</p>
-          <h2>{result.score} of {result.totalQuestions} correct</h2>
-          <p>{Math.round((result.score / result.totalQuestions) * 100)}% · Your answers and score are saved to your account.</p>
+        <section aria-labelledby="quiz-result-heading" className="quiz-result">
+          <h2 id="quiz-result-heading" ref={resultHeading} tabIndex={-1}>{result.score} of {result.totalQuestions} correct</h2>
+          <p>{Math.round((result.score / result.totalQuestions) * 100)}% · Attempt saved</p>
+          <button className="button-secondary quiz-retry" onClick={retry} type="button">Try again</button>
         </section>
       )}
-      <ol className="quiz-question-list">
+      <ol aria-label="Quiz questions" className="quiz-question-list" id="quiz-questions" ref={questionList} tabIndex={-1}>
         {questions.map((question, index) => {
           const reviewed = answerById.get(question.id);
           return (
@@ -67,6 +80,9 @@ export function QuizRunner({ quizId, questions }: { quizId: string; questions: Q
                 </div>
               </fieldset>
               {reviewed?.explanation && <p className="quiz-explanation">{reviewed.explanation}</p>}
+              {reviewed && !reviewed.isCorrect && reviewed.reviewLesson && (
+                <Link className="text-link quiz-lesson-link" href={reviewed.reviewLesson.href}>Review {reviewed.reviewLesson.title}</Link>
+              )}
             </li>
           );
         })}

@@ -1,7 +1,7 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { signIn } from "@/auth";
+import { signIn, signOut } from "@/auth";
 import { registerSchema, loginSchema } from "@/features/auth/schemas";
 import { registerUser } from "@/features/auth/service";
 import { safeReturnTo } from "@/lib/safe-return-to";
@@ -15,7 +15,9 @@ export async function loginAction(input: unknown): Promise<AuthActionResult> {
   try {
     await signIn("credentials", { ...parsed.data, redirectTo: getRequestedReturnTo(input) });
   } catch (error) {
-    if (error instanceof AuthError) return { error: "Email or password was incorrect." };
+    if (error instanceof AuthError) {
+      return { error: error.type === "CredentialsSignin" ? "Email or password was incorrect." : "Sign in is temporarily unavailable. Try again." };
+    }
     if (error instanceof Error && error.message.includes("DATABASE_URL")) {
       return { error: "Sign in is unavailable until the application database is configured." };
     }
@@ -40,6 +42,10 @@ export async function registerAction(input: unknown): Promise<AuthActionResult> 
     throw error;
   }
   return {};
+}
+
+export async function signOutAction() {
+  await signOut({ redirectTo: "/" });
 }
 
 function isUniqueEmailError(error: unknown): boolean {

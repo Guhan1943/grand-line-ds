@@ -48,6 +48,17 @@
     });
   });
 
+  (global.GRAND_LINE_TOPICS || []).forEach(function (topic) {
+    if (!topic.entryLessonId) return;
+    var entry = bySectionId[topic.entryLessonId];
+    var items = byTopicId[topic.id];
+    if (!entry || items.indexOf(entry) < 0 || items[0] === entry) return;
+    byTopicId[topic.id] = [entry].concat(
+      items.filter(function (item) { return item !== entry && item.chapterNumber === entry.chapterNumber; }),
+      items.filter(function (item) { return item.chapterNumber !== entry.chapterNumber; })
+    );
+  });
+
   global.GRAND_LINE_CONCEPT_REGISTRY = concepts;
   global.GRAND_LINE_CONCEPTS_BY_ID = byId;
   global.GRAND_LINE_CONCEPTS_BY_SECTION = bySectionId;

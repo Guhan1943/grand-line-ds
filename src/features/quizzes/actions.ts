@@ -11,7 +11,7 @@ export type QuizActionResult =
       ok: true;
       score: number;
       totalQuestions: number;
-      answers: { questionId: string; selectedAnswer: string; correctAnswer: string; isCorrect: boolean; explanation: string | null }[];
+      answers: NonNullable<Awaited<ReturnType<typeof submitQuizAttempt>>>["answers"];
     };
 
 export async function submitQuizAction(input: unknown): Promise<QuizActionResult> {
