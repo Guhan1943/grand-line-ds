@@ -48,11 +48,31 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
       - name: Deploy the app
+        id: deployment
         run: |
           deploy_args=(--yes --env "JAVA_LAB_SANDBOX_IMAGE=java-lab:$GITHUB_SHA")
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             deploy_args+=(--prod)
+          else
+            smoke_secret="$(openssl rand -hex 32)"
+            echo "::add-mask::$smoke_secret"
+            echo "JAVA_LAB_SMOKE_SECRET=$smoke_secret" >> "$GITHUB_ENV"
+            deploy_args+=(--env "AUTH_SECRET=$smoke_secret" --env "AUTH_TRUST_HOST=true")
           fi
-          vercel deploy "${deploy_args[@]}"
+          deployment_url="$(vercel deploy "${deploy_args[@]}")"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+      - name: Verify Run and trace in Chromium
+        if: github.ref != 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          JAVA_LAB_SMOKE_URL: ${{ steps.deployment.outputs.url }}
+        run: |
+          npm ci
+          npm install --prefix "$RUNNER_TEMP/java-lab-tools" playwright@1.58.2
+          "$RUNNER_TEMP/java-lab-tools/node_modules/.bin/playwright" install chromium
+          vercel curl /visualizer --deployment "$JAVA_LAB_SMOKE_URL" -- --silent --show-error --fail \
+            --header "x-vercel-set-bypass-cookie: true" --cookie-jar "$RUNNER_TEMP/java-lab-preview-cookies" --output /dev/null
+          node scripts/smoke-vercel-java-lab.mjs
