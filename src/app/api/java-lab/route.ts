@@ -1,6 +1,8 @@
-import { javaRunnerEnabled, JavaLabError, runJava } from "@/features/java-lab/runner";
+import { javaRunnerEnabled, javaSandboxImage, JavaLabError, runJava } from "@/features/java-lab/runner";
+import { getCurrentUserId } from "@/lib/current-user";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const MAX_SOURCE_BYTES = 24_000;
 
@@ -15,6 +17,9 @@ export async function POST(request: Request) {
     return Response.json({ message: "Send Java source as plain text." }, { status: 415 });
   }
   try {
+    if (javaSandboxImage() && !(await getCurrentUserId())) {
+      return Response.json({ message: "Sign in to run and trace Java code." }, { status: 401 });
+    }
     const reader = request.body?.getReader();
     const bytes = new Uint8Array(MAX_SOURCE_BYTES);
     let length = 0;

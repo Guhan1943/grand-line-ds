@@ -57,7 +57,9 @@ docker build -t grand-line-java-lab:local tools/java-lab
 
 Open `/visualizer` in the Next.js dev app or run the example embedded in any lesson. The lab runs a single Java source file with a `public static void main(String[] args)` entry point and records up to 160 executed steps. Each snapshot shows values immediately before the highlighted line. Runs use a short-lived Docker container with networking disabled and resource limits.
 
-To exercise the runner against the local app on port 3001, run `node --import tsx scripts/test-java-lab.mts http://localhost:3001`. Run `node --import tsx scripts/test-lesson-java-labs.mts http://localhost:3001` to compile and trace every lesson example. Append lesson IDs to test individual examples. Non-development servers require `JAVA_LAB_ENABLED=1` and the built image on the Docker service they use.
+To exercise the runner against the local app on port 3001, run `node --import tsx scripts/test-java-lab.mts http://localhost:3001`. Run `node --import tsx scripts/test-lesson-java-labs.mts http://localhost:3001` to compile and trace every lesson example. Append lesson IDs to test individual examples. Self-hosted production servers using Docker require `JAVA_LAB_ENABLED=1` and the local image.
+
+On Vercel, the deploy workflow publishes the Java 21 image to the project's container registry and passes its tag as `JAVA_LAB_SANDBOX_IMAGE`. The Node.js route uses the project's Vercel OIDC credentials to start a fresh Sandbox per signed-in run. Each sandbox has outbound networking disabled and is discarded after the run. To deploy a preview with the runner, dispatch the Vercel workflow for your branch. Set `JAVA_LAB_ENABLED=0` and redeploy to disable hosted executions.
 
 ## Validation
 
