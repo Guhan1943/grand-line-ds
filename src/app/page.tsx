@@ -1,19 +1,29 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
-import { curriculumManifest } from "@/lib/curriculum";
+import { curriculumManifest, getLessonHref } from "@/lib/curriculum";
+import { getDashboardLearningData } from "@/features/progress/service";
+import { getCurrentUserId } from "@/lib/current-user";
+import { readOptionalLearningData } from "@/lib/prisma";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const userId = await getCurrentUserId();
+  const learning = userId ? await readOptionalLearningData(() => getDashboardLearningData(userId)) : null;
+  const resume = learning?.resume;
+  const firstLesson = curriculumManifest.lessons[0];
+  const lessonHref = getLessonHref(resume?.id ?? firstLesson.id, resume?.topicId);
+  const firstTopic = curriculumManifest.topics[0];
   return (
     <AppShell>
       <div className="page-stack home-page">
         <section className="home-intro">
-          <p className="page-context">Structured DSA self-study in Java</p>
           <h1>Learn the idea.<br />Trace the algorithm.<br /><span>Build the skill.</span></h1>
           <p className="home-lede">A guided path through data structures and algorithms, with clear explanations, Java examples, and worked traces.</p>
           <div className="inline-actions">
-            <Link className="button-primary" href="/curriculum">Explore the curriculum<ArrowRight aria-hidden="true" size={16} /></Link>
-            <Link className="button-secondary" href="/dashboard">Open dashboard</Link>
+            <Link className="button-primary" href={lessonHref}>
+              {resume ? `Resume lesson: ${resume.title}` : "Start first lesson"}<ArrowRight aria-hidden="true" size={16} />
+            </Link>
+            <Link className="button-secondary" href="/curriculum">Explore the curriculum</Link>
           </div>
         </section>
 
@@ -22,8 +32,8 @@ export default function HomePage() {
             <h2 id="start-heading">Start with the foundations</h2>
             <p>Build the vocabulary and analysis tools that make later topics easier to reason about.</p>
           </div>
-          <Link className="home-start-link" href="/topics/programming-basics">
-            <span><small>First topic</small><strong>Programming Basics</strong></span>
+          <Link className="home-start-link" href={`/topics/${firstTopic.id}`}>
+            <span><small>First topic</small><strong>{firstTopic.title}</strong></span>
             <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </section>

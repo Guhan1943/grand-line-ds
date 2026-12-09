@@ -13,15 +13,15 @@ Grand Line DSA is a Java-focused Data Structures and Algorithms learning workspa
 
 ## Project map
 
-The app is a static browser workspace. `index.html` defines the pages and loads classic scripts in a required order; domain logic and content are grouped under `src/`, `content/`, and `styles/`. See [the source map](docs/source-map.md) for module ownership, runtime dependencies, and contracts to preserve when organizing files. The [project review and organization plan](PROJECT_REVIEW_AND_ORGANIZATION_PLAN.md) tracks the reviewed menus, known UX follow-ups, and safe migration sequence.
+The legacy browser workspace lives in `index.html` and loads classic scripts in a required order. Domain logic and content are grouped under `src/`, `content/`, and `styles/`. See [the source map](docs/source-map.md) for module ownership, runtime dependencies, and contracts to preserve when organizing files. The [project review and organization plan](PROJECT_REVIEW_AND_ORGANIZATION_PLAN.md) tracks the reviewed menus, known UX follow-ups, and safe migration sequence.
 
 ## Migration status
 
-The production experience remains the existing static workspace in `index.html` while the Next.js application is built incrementally. The App Router foundation currently lives in `src/app/`; it is not yet a replacement for the production learning flows. Keep the two entry points intact until the curriculum and learner workflows have migrated and passed parity checks.
+The public learning experience uses the Next.js App Router in `src/app/`. `/curriculum` lists the domains and `/learn/[lessonId]` renders the exported MDX. The legacy static workspace remains available in `index.html`.
 
-The new application uses Next.js App Router, strict TypeScript, Tailwind CSS, shadcn/ui-compatible components, and Lucide icons. Phase 3 adds MDX lesson files, a curriculum manifest, and the Prisma/PostgreSQL schema. `DATABASE_URL` is the pooled runtime connection; `DIRECT_URL` is optional and intended for Prisma CLI operations. No database credentials are committed.
+The application uses Next.js App Router, strict TypeScript, Tailwind CSS, shadcn/ui-compatible components, and Lucide icons. Curriculum content is exported into MDX and a manifest; PostgreSQL stores learner data through Prisma. `DATABASE_URL` is the pooled runtime connection; `DIRECT_URL` is optional and intended for Prisma CLI operations. No database credentials are committed.
 
-The lesson exporter preserves the legacy curriculum IDs and lesson HTML, Java examples, and traces:
+The lesson exporter preserves legacy lesson IDs, HTML, Java, traces, practice catalogs, and topic entry points.
 
 ```bash
 npm run content:export
@@ -33,14 +33,31 @@ npm run db:validate
 
 ## Run locally
 
-Install dependencies and start the Next.js foundation:
+Install dependencies and set `DATABASE_URL` and `AUTH_SECRET` in a local `.env`. Use a PostgreSQL database you own on the development machine, for example `postgresql://USER:PASSWORD@127.0.0.1:5432/grand_line_dsa`. Generate a local auth secret with `openssl rand -base64 32`.
 
 ```bash
 npm install
+npm run db:generate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
+The migration command applies the checked-in migrations to the configured database. Set `DIRECT_URL` only if the migration connection differs from `DATABASE_URL`.
+
 The previous Vercel development command is retained as `npm run dev:legacy` during the transition.
+
+### Java lab
+
+With Docker running, build the local Java runner from the project root.
+
+```sh
+docker build -t grand-line-java-lab:local tools/java-lab
+```
+
+Open `/visualizer` in the Next.js dev app or run the example embedded in any lesson. The lab runs a single Java source file with a `public static void main(String[] args)` entry point and records up to 160 executed steps. Each snapshot shows values immediately before the highlighted line. Runs use a short-lived Docker container with networking disabled and resource limits.
+
+To exercise the runner against the local app on port 3001, run `node --import tsx scripts/test-java-lab.mts http://localhost:3001`. Run `node --import tsx scripts/test-lesson-java-labs.mts http://localhost:3001` to compile and trace every lesson example. Append lesson IDs to test individual examples. Non-development servers require `JAVA_LAB_ENABLED=1` and the built image on the Docker service they use.
 
 ## Validation
 
@@ -48,7 +65,11 @@ Run the project checks:
 
 ```bash
 npm test
+node --import tsx scripts/test-curriculum-audit.ts
+node scripts/smoke-curriculum.mjs http://localhost:3000
 ```
+
+Run the smoke script against a running app to check every lesson and topic route. The [curriculum audit](docs/curriculum-audit-implementation.md) records the source checks and lesson changes.
 
 ## Production
 

@@ -38,193 +38,649 @@
       "id": "programming-basics",
       "title": "Programming Basics",
       "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.1.mdx"
-    },
-    {
-      "id": "data-structure-fundamentals",
-      "title": "Data Structure Fundamentals and ADTs",
-      "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.3.mdx"
+      "entryLessonId": "1.1",
+      "contentPath": "content/dsa/chapters/01/1.1.mdx",
+      "coreLessonIds": [
+        "1.1",
+        "1.2"
+      ],
+      "relatedLessonIds": []
     },
     {
       "id": "algorithm-fundamentals",
       "title": "Algorithm Fundamentals",
       "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.5.mdx"
+      "entryLessonId": "1.5",
+      "contentPath": "content/dsa/chapters/01/1.5.mdx",
+      "coreLessonIds": [
+        "1.5"
+      ],
+      "relatedLessonIds": []
+    },
+    {
+      "id": "data-structure-fundamentals",
+      "title": "Data Structure Fundamentals and ADTs",
+      "domainId": "foundations",
+      "entryLessonId": "1.3",
+      "contentPath": "content/dsa/chapters/01/1.3.mdx",
+      "coreLessonIds": [
+        "1.3",
+        "1.4"
+      ],
+      "relatedLessonIds": [
+        "3.2",
+        "4.3",
+        "5.3",
+        "7.2",
+        "8.3",
+        "14.3"
+      ]
     },
     {
       "id": "algorithm-analysis",
       "title": "Algorithm Analysis and Asymptotic Notation",
       "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.6.mdx"
-    },
-    {
-      "id": "recurrence-analysis",
-      "title": "Recurrence Analysis",
-      "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.22.mdx"
-    },
-    {
-      "id": "amortized-analysis",
-      "title": "Amortized Analysis",
-      "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.27.mdx"
+      "entryLessonId": "1.6",
+      "contentPath": "content/dsa/chapters/01/1.6.mdx",
+      "coreLessonIds": [
+        "1.6",
+        "1.7",
+        "1.8",
+        "1.9",
+        "1.10",
+        "1.11",
+        "1.12",
+        "1.13",
+        "1.14",
+        "1.15",
+        "1.16",
+        "1.19",
+        "1.21"
+      ],
+      "relatedLessonIds": [
+        "1.17",
+        "1.18",
+        "1.20",
+        "1.27",
+        "1.28",
+        "8.5",
+        "10.13",
+        "11.8",
+        "14.8",
+        "14.13",
+        "14.14",
+        "20.2"
+      ]
     },
     {
       "id": "recursion",
       "title": "Recursion",
       "domainId": "foundations",
-      "contentPath": "content/dsa/chapters/01/1.24.mdx"
+      "entryLessonId": "2.2",
+      "contentPath": "content/dsa/chapters/02/2.2.mdx",
+      "coreLessonIds": [
+        "2.2",
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.6",
+        "2.7",
+        "2.8",
+        "2.9"
+      ],
+      "relatedLessonIds": [
+        "1.24",
+        "1.25",
+        "2.1"
+      ]
+    },
+    {
+      "id": "recurrence-analysis",
+      "title": "Recurrence Analysis",
+      "domainId": "foundations",
+      "entryLessonId": "1.26",
+      "contentPath": "content/dsa/chapters/01/1.26.mdx",
+      "coreLessonIds": [
+        "1.26",
+        "1.22"
+      ],
+      "relatedLessonIds": [
+        "1.23",
+        "1.24",
+        "1.25",
+        "18.8"
+      ]
+    },
+    {
+      "id": "amortized-analysis",
+      "title": "Amortized Analysis",
+      "domainId": "foundations",
+      "entryLessonId": "1.27",
+      "contentPath": "content/dsa/chapters/01/1.27.mdx",
+      "coreLessonIds": [
+        "1.27"
+      ],
+      "relatedLessonIds": []
     },
     {
       "id": "arrays",
       "title": "Arrays and Dynamic Arrays",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/03/3.3.mdx"
+      "entryLessonId": "3.4",
+      "contentPath": "content/dsa/chapters/03/3.4.mdx",
+      "coreLessonIds": [
+        "3.4"
+      ],
+      "relatedLessonIds": [
+        "1.27",
+        "3.3",
+        "3.5"
+      ]
     },
     {
       "id": "linked-lists",
       "title": "Linked Lists",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/03/3.1.mdx"
+      "entryLessonId": "3.1",
+      "contentPath": "content/dsa/chapters/03/3.1.mdx",
+      "coreLessonIds": [
+        "3.1",
+        "3.3",
+        "3.2",
+        "3.6",
+        "3.7",
+        "3.8",
+        "3.12"
+      ],
+      "relatedLessonIds": [
+        "3.5",
+        "3.9",
+        "3.10",
+        "3.11"
+      ]
     },
     {
       "id": "stacks",
       "title": "Stacks",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/04/4.1.mdx"
+      "entryLessonId": "4.1",
+      "contentPath": "content/dsa/chapters/04/4.1.mdx",
+      "coreLessonIds": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "4.5",
+        "4.6",
+        "4.7"
+      ],
+      "relatedLessonIds": [
+        "6.8",
+        "6.9"
+      ]
     },
     {
       "id": "queues",
       "title": "Queues",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/05/5.1.mdx"
+      "entryLessonId": "5.1",
+      "contentPath": "content/dsa/chapters/05/5.1.mdx",
+      "coreLessonIds": [
+        "5.1",
+        "5.2",
+        "5.3",
+        "5.4",
+        "5.5",
+        "5.6",
+        "5.7"
+      ],
+      "relatedLessonIds": [
+        "6.8"
+      ]
     },
     {
       "id": "trees",
       "title": "Trees and Tree Traversals",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/06/6.1.mdx"
+      "entryLessonId": "6.1",
+      "contentPath": "content/dsa/chapters/06/6.1.mdx",
+      "coreLessonIds": [
+        "6.1",
+        "6.2",
+        "6.3",
+        "6.4",
+        "6.5",
+        "6.6",
+        "6.7"
+      ],
+      "relatedLessonIds": [
+        "6.8",
+        "6.9",
+        "6.10",
+        "6.11",
+        "6.12",
+        "6.13",
+        "6.14",
+        "7.5",
+        "7.6",
+        "10.12",
+        "15.11",
+        "15.12",
+        "15.13",
+        "15.14"
+      ]
     },
     {
       "id": "binary-search-trees",
       "title": "Binary Search Trees and Balanced Trees",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/06/6.11.mdx"
+      "entryLessonId": "6.11",
+      "contentPath": "content/dsa/chapters/06/6.11.mdx",
+      "coreLessonIds": [
+        "6.11",
+        "6.12",
+        "6.13"
+      ],
+      "relatedLessonIds": [
+        "13.3",
+        "13.4",
+        "15.10",
+        "15.13"
+      ]
     },
     {
       "id": "heaps-priority-queues",
       "title": "Heaps and Priority Queues",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/07/7.1.mdx"
+      "entryLessonId": "7.1",
+      "contentPath": "content/dsa/chapters/07/7.1.mdx",
+      "coreLessonIds": [
+        "7.1",
+        "7.2",
+        "7.3",
+        "7.4",
+        "7.5",
+        "7.6",
+        "7.8"
+      ],
+      "relatedLessonIds": [
+        "7.7",
+        "10.10"
+      ]
     },
     {
       "id": "disjoint-sets",
       "title": "Disjoint Sets",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/08/8.1.mdx"
-    },
-    {
-      "id": "graphs",
-      "title": "Graph Representations and Algorithms",
-      "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/09/9.1.mdx"
+      "entryLessonId": "8.1",
+      "contentPath": "content/dsa/chapters/08/8.1.mdx",
+      "coreLessonIds": [
+        "8.1",
+        "8.2",
+        "8.3",
+        "8.4",
+        "8.6",
+        "8.7",
+        "8.9",
+        "8.10",
+        "8.11"
+      ],
+      "relatedLessonIds": [
+        "8.5",
+        "8.8"
+      ]
     },
     {
       "id": "symbol-tables",
       "title": "Symbol Tables",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/11/11.9.mdx"
+      "entryLessonId": "13.1",
+      "contentPath": "content/dsa/chapters/13/13.1.mdx",
+      "coreLessonIds": [
+        "13.1",
+        "13.2",
+        "13.3",
+        "13.4"
+      ],
+      "relatedLessonIds": [
+        "11.9",
+        "14.3"
+      ]
     },
     {
       "id": "hash-tables",
       "title": "Hash Tables and Bloom Filters",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/11/11.9.mdx"
+      "entryLessonId": "14.1",
+      "contentPath": "content/dsa/chapters/14/14.1.mdx",
+      "coreLessonIds": [
+        "14.1",
+        "14.2",
+        "14.3",
+        "14.6",
+        "14.7",
+        "14.8",
+        "14.9",
+        "14.10",
+        "14.11",
+        "14.12",
+        "14.13",
+        "14.14",
+        "14.16",
+        "14.18"
+      ],
+      "relatedLessonIds": [
+        "11.9",
+        "13.3",
+        "13.4",
+        "14.4",
+        "14.5",
+        "14.15",
+        "14.17",
+        "15.9"
+      ]
     },
     {
       "id": "string-data-structures",
       "title": "String Data Structures",
       "domainId": "data-structures",
-      "contentPath": "content/dsa/chapters/15/15.1.mdx"
+      "entryLessonId": "15.1",
+      "contentPath": "content/dsa/chapters/15/15.1.mdx",
+      "coreLessonIds": [
+        "15.1",
+        "15.8",
+        "15.9",
+        "15.11"
+      ],
+      "relatedLessonIds": [
+        "15.10",
+        "15.12",
+        "15.13",
+        "15.14"
+      ]
     },
     {
       "id": "searching",
       "title": "Searching Algorithms",
       "domainId": "algorithms",
-      "contentPath": "content/dsa/chapters/03/3.11.mdx"
+      "entryLessonId": "11.1",
+      "contentPath": "content/dsa/chapters/11/11.1.mdx",
+      "coreLessonIds": [
+        "11.1",
+        "11.2",
+        "11.3",
+        "11.4",
+        "11.5",
+        "11.6",
+        "11.8",
+        "11.11"
+      ],
+      "relatedLessonIds": [
+        "3.11",
+        "6.11",
+        "11.7",
+        "11.9",
+        "11.10"
+      ]
     },
     {
       "id": "sorting",
       "title": "Sorting Algorithms",
       "domainId": "algorithms",
-      "contentPath": "content/dsa/chapters/07/7.7.mdx"
+      "entryLessonId": "10.1",
+      "contentPath": "content/dsa/chapters/10/10.1.mdx",
+      "coreLessonIds": [
+        "10.1",
+        "10.2",
+        "10.3",
+        "10.4",
+        "10.5",
+        "10.6",
+        "10.7",
+        "10.9",
+        "10.10",
+        "10.11",
+        "10.13",
+        "10.14",
+        "10.15",
+        "10.16",
+        "10.17",
+        "10.20"
+      ],
+      "relatedLessonIds": [
+        "7.7",
+        "9.6",
+        "10.8",
+        "10.12",
+        "10.18",
+        "10.19",
+        "12.2",
+        "12.3",
+        "12.5"
+      ]
     },
     {
       "id": "selection-algorithms",
       "title": "Selection Algorithms",
       "domainId": "algorithms",
-      "contentPath": "content/dsa/chapters/12/12.1.mdx"
+      "entryLessonId": "12.1",
+      "contentPath": "content/dsa/chapters/12/12.1.mdx",
+      "coreLessonIds": [
+        "12.1",
+        "12.2",
+        "12.3",
+        "12.5",
+        "12.6"
+      ],
+      "relatedLessonIds": [
+        "12.4"
+      ]
+    },
+    {
+      "id": "graphs",
+      "title": "Graph Basics",
+      "domainId": "algorithms",
+      "entryLessonId": "9.1",
+      "contentPath": "content/dsa/chapters/09/9.1.mdx",
+      "coreLessonIds": [
+        "9.1",
+        "9.2",
+        "9.3",
+        "9.4"
+      ],
+      "relatedLessonIds": [
+        "9.5",
+        "9.6",
+        "9.7",
+        "9.8",
+        "9.9"
+      ]
     },
     {
       "id": "graph-algorithms",
       "title": "Graph Algorithms",
       "domainId": "algorithms",
-      "contentPath": "content/dsa/chapters/08/8.4.mdx"
+      "entryLessonId": "9.5",
+      "contentPath": "content/dsa/chapters/09/9.5.mdx",
+      "coreLessonIds": [
+        "9.5",
+        "9.6",
+        "9.7",
+        "9.8",
+        "9.9"
+      ],
+      "relatedLessonIds": [
+        "8.4",
+        "9.1",
+        "9.2",
+        "9.3",
+        "9.4",
+        "10.18"
+      ]
     },
     {
       "id": "string-matching",
       "title": "String Matching Algorithms",
       "domainId": "algorithms",
-      "contentPath": "content/dsa/chapters/11/11.10.mdx"
-    },
-    {
-      "id": "backtracking",
-      "title": "Backtracking",
-      "domainId": "design-paradigms",
-      "contentPath": "content/dsa/chapters/02/2.1.mdx"
-    },
-    {
-      "id": "greedy",
-      "title": "Greedy Algorithms",
-      "domainId": "design-paradigms",
-      "contentPath": "content/dsa/chapters/16/16.4.mdx"
-    },
-    {
-      "id": "divide-and-conquer",
-      "title": "Divide and Conquer",
-      "domainId": "design-paradigms",
-      "contentPath": "content/dsa/chapters/01/1.22.mdx"
-    },
-    {
-      "id": "dynamic-programming",
-      "title": "Dynamic Programming",
-      "domainId": "design-paradigms",
-      "contentPath": "content/dsa/chapters/16/16.4.mdx"
+      "entryLessonId": "15.2",
+      "contentPath": "content/dsa/chapters/15/15.2.mdx",
+      "coreLessonIds": [
+        "15.2",
+        "15.3",
+        "15.4",
+        "15.6"
+      ],
+      "relatedLessonIds": [
+        "11.10",
+        "15.1",
+        "15.5",
+        "15.7",
+        "15.15"
+      ]
     },
     {
       "id": "algorithm-design",
       "title": "Algorithm Design Techniques",
       "domainId": "design-paradigms",
-      "contentPath": "content/dsa/chapters/15/15.3.mdx"
+      "entryLessonId": "16.1",
+      "contentPath": "content/dsa/chapters/16/16.1.mdx",
+      "coreLessonIds": [
+        "16.1",
+        "16.2",
+        "16.3",
+        "16.4",
+        "16.5"
+      ],
+      "relatedLessonIds": [
+        "15.3"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "title": "Backtracking",
+      "domainId": "design-paradigms",
+      "entryLessonId": "2.10",
+      "contentPath": "content/dsa/chapters/02/2.10.mdx",
+      "coreLessonIds": [
+        "2.10",
+        "2.11",
+        "2.12"
+      ],
+      "relatedLessonIds": [
+        "2.1",
+        "16.4"
+      ]
+    },
+    {
+      "id": "greedy",
+      "title": "Greedy Algorithms",
+      "domainId": "design-paradigms",
+      "entryLessonId": "17.1",
+      "contentPath": "content/dsa/chapters/17/17.1.mdx",
+      "coreLessonIds": [
+        "17.1",
+        "17.2",
+        "17.3",
+        "17.4",
+        "17.5",
+        "17.6",
+        "17.7",
+        "17.8"
+      ],
+      "relatedLessonIds": [
+        "16.4"
+      ]
+    },
+    {
+      "id": "divide-and-conquer",
+      "title": "Divide and Conquer",
+      "domainId": "design-paradigms",
+      "entryLessonId": "18.1",
+      "contentPath": "content/dsa/chapters/18/18.1.mdx",
+      "coreLessonIds": [
+        "18.1",
+        "18.2",
+        "18.3",
+        "18.4",
+        "18.5",
+        "18.6",
+        "18.7",
+        "18.8",
+        "18.9",
+        "18.10"
+      ],
+      "relatedLessonIds": [
+        "1.22",
+        "1.23",
+        "10.9",
+        "10.11",
+        "11.6",
+        "16.4"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "title": "Dynamic Programming",
+      "domainId": "design-paradigms",
+      "entryLessonId": "19.1",
+      "contentPath": "content/dsa/chapters/19/19.1.mdx",
+      "coreLessonIds": [
+        "19.1",
+        "19.2",
+        "19.3",
+        "19.4",
+        "19.5",
+        "19.6",
+        "19.7",
+        "19.8",
+        "19.9"
+      ],
+      "relatedLessonIds": [
+        "16.4"
+      ]
     },
     {
       "id": "complexity-classes",
       "title": "Complexity Classes and Reductions",
       "domainId": "complexity-theory",
-      "contentPath": "content/dsa/chapters/20/20.1.mdx"
+      "entryLessonId": "20.1",
+      "contentPath": "content/dsa/chapters/20/20.1.mdx",
+      "coreLessonIds": [
+        "20.1",
+        "20.2",
+        "20.3",
+        "20.4",
+        "20.5",
+        "20.6",
+        "20.7",
+        "20.8"
+      ],
+      "relatedLessonIds": []
     },
     {
       "id": "bitwise-programming",
       "title": "Bitwise Programming",
       "domainId": "programming-techniques",
-      "contentPath": "content/dsa/chapters/06/6.10.mdx"
+      "entryLessonId": "21.2",
+      "contentPath": "content/dsa/chapters/21/21.2.mdx",
+      "coreLessonIds": [
+        "21.2"
+      ],
+      "relatedLessonIds": [
+        "6.10"
+      ]
     },
     {
       "id": "general-programming",
       "title": "General Programming Questions",
       "domainId": "programming-techniques",
-      "contentPath": "content/dsa/chapters/21/21.1.mdx"
+      "entryLessonId": "21.1",
+      "contentPath": "content/dsa/chapters/21/21.1.mdx",
+      "coreLessonIds": [
+        "21.1",
+        "21.3"
+      ],
+      "relatedLessonIds": []
     }
   ],
   "chapters": [
@@ -634,7 +1090,8 @@
       "contentPath": "content/dsa/chapters/01/1.27.mdx",
       "topicIds": [
         "amortized-analysis",
-        "algorithm-analysis"
+        "algorithm-analysis",
+        "arrays"
       ]
     },
     {
@@ -1471,7 +1928,8 @@
       "order": 2,
       "contentPath": "content/dsa/chapters/09/9.2.mdx",
       "topicIds": [
-        "graphs"
+        "graphs",
+        "graph-algorithms"
       ]
     },
     {
@@ -1494,7 +1952,8 @@
       "order": 4,
       "contentPath": "content/dsa/chapters/09/9.4.mdx",
       "topicIds": [
-        "graphs"
+        "graphs",
+        "graph-algorithms"
       ]
     },
     {

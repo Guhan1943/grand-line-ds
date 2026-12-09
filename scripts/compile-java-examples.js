@@ -15,10 +15,13 @@ for (const file of ["content/remaining-book-lessons.js", "content/problem-set-ja
 }
 
 const snippets = [];
-for (const [section, lesson] of Object.entries(context.window.GRAND_LINE_REMAINING_LESSONS || {})) {
-  if (typeof lesson.code === "string" && lesson.code.trim()) {
-    snippets.push({ label: `lesson-${section}`, code: lesson.code });
-  }
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "content/dsa/manifest.json"), "utf8"));
+for (const lesson of manifest.lessons) {
+  const mdx = fs.readFileSync(path.join(root, lesson.contentPath), "utf8");
+  const literal = mdx.match(/ javaCode=\{(null|"(?:[^"\\]|\\.)*")\}/)?.[1];
+  if (!literal) throw new Error(`Missing javaCode attribute for ${lesson.id}`);
+  const code = JSON.parse(literal);
+  if (code?.trim()) snippets.push({ label: `lesson-${lesson.id}`, code });
 }
 for (const [section, code] of Object.entries(context.window.GRAND_LINE_PROBLEM_CODE || {})) {
   if (typeof code === "string" && code.trim()) {
@@ -43,15 +46,22 @@ try {
       imports.push(line.trim());
       return "";
     });
-    const className = `Snippet${index}`;
+    const publicClass = body.trimStart().match(/^public\s+(?:final\s+)?class\s+(\w+)/)?.[1];
+    const className = publicClass ?? `Snippet${index}`;
+    const statements = {
+      "lesson-1.1": "",
+      "lesson-1.2": "",
+      "lesson-1.19": "int n = 3;",
+    };
+    const java = Object.hasOwn(statements, label)
+      ? `static void example() {\n${statements[label]}\n${body}\n}\nstatic void work() {}`
+      : body;
     const source = [
       "import java.util.*;",
       "import java.math.*;",
       "import java.io.*;",
       ...imports,
-      `class ${className} {`,
-      body,
-      "}",
+      ...(publicClass ? [java] : [`class ${className} {`, java, "}"]),
       "",
     ].join("\n");
     const sourcePath = path.join(tempRoot, `${className}.java`);

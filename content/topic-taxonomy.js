@@ -19,14 +19,14 @@
 
   var topics = [
     { id: "programming-basics", title: "Programming Basics", domainId: "foundations" },
-    { id: "data-structure-fundamentals", title: "Data Structure Fundamentals and ADTs", domainId: "foundations" },
     { id: "algorithm-fundamentals", title: "Algorithm Fundamentals", domainId: "foundations" },
+    { id: "data-structure-fundamentals", title: "Data Structure Fundamentals and ADTs", domainId: "foundations" },
     { id: "algorithm-analysis", title: "Algorithm Analysis and Asymptotic Notation", domainId: "foundations" },
+    { id: "recursion", title: "Recursion", domainId: "foundations", entryLessonId: "2.2" },
     { id: "recurrence-analysis", title: "Recurrence Analysis", domainId: "foundations" },
     { id: "amortized-analysis", title: "Amortized Analysis", domainId: "foundations" },
-    { id: "recursion", title: "Recursion", domainId: "foundations" },
 
-    { id: "arrays", title: "Arrays and Dynamic Arrays", domainId: "data-structures" },
+    { id: "arrays", title: "Arrays and Dynamic Arrays", domainId: "data-structures", entryLessonId: "3.4" },
     { id: "linked-lists", title: "Linked Lists", domainId: "data-structures" },
     { id: "stacks", title: "Stacks", domainId: "data-structures" },
     { id: "queues", title: "Queues", domainId: "data-structures" },
@@ -34,27 +34,63 @@
     { id: "binary-search-trees", title: "Binary Search Trees and Balanced Trees", domainId: "data-structures" },
     { id: "heaps-priority-queues", title: "Heaps and Priority Queues", domainId: "data-structures" },
     { id: "disjoint-sets", title: "Disjoint Sets", domainId: "data-structures" },
-    { id: "graphs", title: "Graph Representations and Algorithms", domainId: "data-structures" },
-    { id: "symbol-tables", title: "Symbol Tables", domainId: "data-structures" },
-    { id: "hash-tables", title: "Hash Tables and Bloom Filters", domainId: "data-structures" },
-    { id: "string-data-structures", title: "String Data Structures", domainId: "data-structures" },
+    { id: "symbol-tables", title: "Symbol Tables", domainId: "data-structures", entryLessonId: "13.1" },
+    { id: "hash-tables", title: "Hash Tables and Bloom Filters", domainId: "data-structures", entryLessonId: "14.1" },
+    { id: "string-data-structures", title: "String Data Structures", domainId: "data-structures", entryLessonId: "15.8" },
 
-    { id: "searching", title: "Searching Algorithms", domainId: "algorithms" },
-    { id: "sorting", title: "Sorting Algorithms", domainId: "algorithms" },
+    { id: "searching", title: "Searching Algorithms", domainId: "algorithms", entryLessonId: "11.1" },
+    { id: "sorting", title: "Sorting Algorithms", domainId: "algorithms", entryLessonId: "10.1" },
     { id: "selection-algorithms", title: "Selection Algorithms", domainId: "algorithms" },
-    { id: "graph-algorithms", title: "Graph Algorithms", domainId: "algorithms" },
-    { id: "string-matching", title: "String Matching Algorithms", domainId: "algorithms" },
+    { id: "graphs", title: "Graph Basics", domainId: "algorithms" },
+    { id: "graph-algorithms", title: "Graph Algorithms", domainId: "algorithms", entryLessonId: "9.1" },
+    { id: "string-matching", title: "String Matching Algorithms", domainId: "algorithms", entryLessonId: "15.2" },
 
-    { id: "backtracking", title: "Backtracking", domainId: "design-paradigms" },
-    { id: "greedy", title: "Greedy Algorithms", domainId: "design-paradigms" },
-    { id: "divide-and-conquer", title: "Divide and Conquer", domainId: "design-paradigms" },
-    { id: "dynamic-programming", title: "Dynamic Programming", domainId: "design-paradigms" },
-    { id: "algorithm-design", title: "Algorithm Design Techniques", domainId: "design-paradigms" },
+    { id: "algorithm-design", title: "Algorithm Design Techniques", domainId: "design-paradigms", entryLessonId: "16.1" },
+    { id: "backtracking", title: "Backtracking", domainId: "design-paradigms", entryLessonId: "2.10" },
+    { id: "greedy", title: "Greedy Algorithms", domainId: "design-paradigms", entryLessonId: "17.1" },
+    { id: "divide-and-conquer", title: "Divide and Conquer", domainId: "design-paradigms", entryLessonId: "18.1" },
+    { id: "dynamic-programming", title: "Dynamic Programming", domainId: "design-paradigms", entryLessonId: "19.1" },
 
     { id: "complexity-classes", title: "Complexity Classes and Reductions", domainId: "complexity-theory" },
-    { id: "bitwise-programming", title: "Bitwise Programming", domainId: "programming-techniques" },
+    { id: "bitwise-programming", title: "Bitwise Programming", domainId: "programming-techniques", entryLessonId: "21.2" },
     { id: "general-programming", title: "General Programming Questions", domainId: "programming-techniques" }
   ];
+
+  // The guided path is independent of the many-to-many discovery tags below.
+  var coreLessons = {
+    "programming-basics": ["1.1", "1.2"],
+    "algorithm-fundamentals": ["1.5"],
+    "data-structure-fundamentals": ["1.3", "1.4"],
+    "algorithm-analysis": ["1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.19", "1.21"],
+    "recursion": ["2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "2.9"],
+    "recurrence-analysis": ["1.26", "1.22"],
+    "amortized-analysis": ["1.27"],
+    "arrays": ["3.4"],
+    "linked-lists": ["3.1", "3.3", "3.2", "3.6", "3.7", "3.8", "3.12"],
+    "stacks": ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7"],
+    "queues": ["5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7"],
+    "trees": ["6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7"],
+    "binary-search-trees": ["6.11", "6.12", "6.13"],
+    "heaps-priority-queues": ["7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.8"],
+    "disjoint-sets": ["8.1", "8.2", "8.3", "8.4", "8.6", "8.7", "8.9", "8.10", "8.11"],
+    "symbol-tables": ["13.1", "13.2", "13.3", "13.4"],
+    "hash-tables": ["14.1", "14.2", "14.3", "14.6", "14.7", "14.8", "14.9", "14.10", "14.11", "14.12", "14.13", "14.14", "14.16", "14.18"],
+    "string-data-structures": ["15.1", "15.8", "15.9", "15.11"],
+    "searching": ["11.1", "11.2", "11.3", "11.4", "11.5", "11.6", "11.8", "11.11"],
+    "sorting": ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "10.7", "10.9", "10.10", "10.11", "10.13", "10.14", "10.15", "10.16", "10.17", "10.20"],
+    "selection-algorithms": ["12.1", "12.2", "12.3", "12.5", "12.6"],
+    "graphs": ["9.1", "9.2", "9.3", "9.4"],
+    "graph-algorithms": ["9.5", "9.6", "9.7", "9.8", "9.9"],
+    "string-matching": ["15.2", "15.3", "15.4", "15.6"],
+    "algorithm-design": ["16.1", "16.2", "16.3", "16.4", "16.5"],
+    "backtracking": ["2.10", "2.11", "2.12"],
+    "greedy": ["17.1", "17.2", "17.3", "17.4", "17.5", "17.6", "17.7", "17.8"],
+    "divide-and-conquer": ["18.1", "18.2", "18.3", "18.4", "18.5", "18.6", "18.7", "18.8", "18.9", "18.10"],
+    "dynamic-programming": ["19.1", "19.2", "19.3", "19.4", "19.5", "19.6", "19.7", "19.8", "19.9"],
+    "complexity-classes": ["20.1", "20.2", "20.3", "20.4", "20.5", "20.6", "20.7", "20.8"],
+    "bitwise-programming": ["21.2"],
+    "general-programming": ["21.1", "21.3"]
+  };
 
   // Chapter defaults provide broad coverage. Explicit section mappings below
   // refine sections that cross topic boundaries or need a more precise topic.
@@ -109,7 +145,7 @@
     "1.24": ["recurrence-analysis", "recursion"],
     "1.25": ["recurrence-analysis", "recursion"],
     "1.26": ["recurrence-analysis"],
-    "1.27": ["amortized-analysis", "algorithm-analysis"],
+    "1.27": ["amortized-analysis", "algorithm-analysis", "arrays"],
     "1.28": ["algorithm-analysis"],
 
     "2.1": ["recursion", "backtracking"],
@@ -191,9 +227,9 @@
     "8.11": ["disjoint-sets"],
 
     "9.1": ["graphs", "graph-algorithms"],
-    "9.2": ["graphs"],
+    "9.2": ["graphs", "graph-algorithms"],
     "9.3": ["graphs", "graph-algorithms"],
-    "9.4": ["graphs"],
+    "9.4": ["graphs", "graph-algorithms"],
     "9.5": ["graphs", "graph-algorithms"],
     "9.6": ["graphs", "graph-algorithms", "sorting"],
     "9.7": ["graphs", "graph-algorithms"],
@@ -336,6 +372,7 @@
 
   global.GRAND_LINE_DOMAINS = domains;
   global.GRAND_LINE_TOPICS = topics;
+  global.GRAND_LINE_CORE_LESSONS = coreLessons;
   global.GRAND_LINE_SECTION_TOPICS = sectionTopics;
   global.GRAND_LINE_GET_TOPIC_IDS = getTopicIds;
 })(window);

@@ -71,22 +71,70 @@ async function main() {
     `);
   }, { maxWait: 10_000, timeout: 60_000 });
 
-  for (const quiz of starterQuizzes) {
-    await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
+    // Preserve what learners saw on attempts saved before feedback snapshots were introduced.
+    await tx.$executeRaw(Prisma.sql`
+      WITH "originalFeedback" AS (
+        SELECT attempt."id",
+          jsonb_agg(
+            jsonb_build_object(
+              'questionId', question."id",
+              'prompt', question."prompt",
+              'selectedAnswer', options."selected",
+              'correctAnswer', CASE
+                WHEN answer."isCorrect" THEN options."selected"
+                WHEN answer."selectedAnswer" <> question."correctAnswer" THEN options."correct"
+              END,
+              'isCorrect', answer."isCorrect",
+              'explanation', CASE
+                WHEN answer."isCorrect" = (answer."selectedAnswer" = question."correctAnswer")
+                THEN question."explanation"
+              END
+            ) || CASE
+              WHEN question."lessonId" IS NULL THEN '{}'::jsonb
+              ELSE jsonb_build_object('lessonId', question."lessonId")
+            END
+            ORDER BY question."order"
+          ) AS "questions"
+        FROM "QuizAttempt" attempt
+        JOIN "QuizAnswer" answer ON answer."attemptId" = attempt."id"
+        JOIN "QuizQuestion" question ON question."id" = answer."questionId"
+        CROSS JOIN LATERAL (
+          SELECT
+            jsonb_path_query_first(question."options", '$[*] ? (@.id == $id).text', jsonb_build_object('id', answer."selectedAnswer")) AS "selected",
+            jsonb_path_query_first(question."options", '$[*] ? (@.id == $id).text', jsonb_build_object('id', question."correctAnswer")) AS "correct"
+        ) options
+        WHERE attempt."quizId" IN (${Prisma.join(starterQuizzes.map((quiz) => quiz.id))})
+          AND (attempt."feedback" IS NULL OR attempt."feedback" = 'null'::jsonb)
+          AND attempt."completedAt" IS NOT NULL
+          AND attempt."score" IS NOT NULL
+        GROUP BY attempt."id"
+        HAVING COUNT(*) = attempt."totalQuestions"
+      )
+      UPDATE "QuizAttempt" attempt
+      SET "feedback" = "originalFeedback"."questions"
+      FROM "originalFeedback"
+      WHERE attempt."id" = "originalFeedback"."id"
+        AND (attempt."feedback" IS NULL OR attempt."feedback" = 'null'::jsonb)
+    `);
+
+    for (const quiz of starterQuizzes) {
       await tx.quiz.upsert({
         where: { id: quiz.id },
         create: { id: quiz.id, topicId: quiz.topicId, title: quiz.title, description: quiz.description },
         update: { topicId: quiz.topicId, title: quiz.title, description: quiz.description },
       });
       for (const [index, question] of quiz.questions.entries()) {
+        const { id, ...fields } = question;
+        const data = { ...fields, quizId: quiz.id, order: index };
         await tx.quizQuestion.upsert({
-          where: { id: question.id },
-          create: { id: question.id, quizId: quiz.id, prompt: question.prompt, options: question.options, correctAnswer: question.correctAnswer, explanation: question.explanation, order: index },
-          update: { quizId: quiz.id, prompt: question.prompt, options: question.options, correctAnswer: question.correctAnswer, explanation: question.explanation, order: index },
+          where: { id },
+          create: { id, ...data },
+          update: data,
         });
       }
-    });
-  }
+    }
+  }, { maxWait: 10_000, timeout: 60_000 });
 
   console.info(`Seeded ${manifest.domains.length} phases, ${manifest.topics.length} topics, ${manifest.chapters.length} chapters, ${manifest.lessons.length} lessons and ${starterQuizzes.length} knowledge checks.`);
 }

@@ -23,10 +23,14 @@ function LegacyHtml({
   html,
   traceHtml,
   javaCode,
+  problemHtml,
+  problemJavaCode,
 }: {
   html: string;
   traceHtml: string | null;
   javaCode: string | null;
+  problemHtml?: string;
+  problemJavaCode?: string;
 }) {
   return (
     <>
@@ -43,6 +47,13 @@ function LegacyHtml({
           <div dangerouslySetInnerHTML={{ __html: traceHtml }} />
         </section>
       ) : null}
+      {problemHtml && <div dangerouslySetInnerHTML={{ __html: problemHtml }} />}
+      {problemJavaCode && (
+        <details>
+          <summary>Practice Java examples</summary>
+          <JavaCode code={problemJavaCode} />
+        </details>
+      )}
     </>
   );
 }

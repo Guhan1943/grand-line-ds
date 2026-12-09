@@ -13,6 +13,7 @@ for (const file of [
   "content/curriculum.js",
   "content/chapter-1-lessons.js",
   "content/remaining-book-lessons.js",
+  "content/practice-walkthroughs.js",
   "content/problem-set-catalog.js",
   "content/problem-set-java-examples.js",
 ]) {
@@ -24,6 +25,7 @@ const chapter1 = context.window.GRAND_LINE_CHAPTER1_LESSONS;
 const remaining = context.window.GRAND_LINE_REMAINING_LESSONS;
 const problemSets = context.window.GRAND_LINE_PROBLEM_SETS;
 const problemCode = context.window.GRAND_LINE_PROBLEM_CODE;
+const practiceWalkthroughs = context.window.GRAND_LINE_PRACTICE_WALKTHROUGHS;
 
 const errors = [];
 const check = (condition, message) => {
@@ -73,10 +75,28 @@ if (!errors.length) {
 
   const catalogKeys = new Set(Object.keys(problemSets));
   const curriculumKeys = new Set(expected);
+  let practiceCount = 0;
   for (const [id, html] of Object.entries(problemSets)) {
     check(typeof html === "string" && html.trim(), `Problem catalog ${id} must be a non-empty HTML string`);
     check(/<li\b/i.test(html), `Problem catalog ${id} has no list entries`);
+    const records = Object.entries(practiceWalkthroughs[id]);
+    const rendered = Array.from(html.matchAll(/<article id="practice-problem-(\d+)" data-practice-problem="\1">(.*?)<\/article>/gs));
+    check(rendered.length === records.length, `Practice set ${id} has a mismatch between records and exercises`);
+    const byNumber = new Map(rendered.map(([, number, body]) => [number, body]));
+    for (const [number, [level, input, output, baseline]] of records) {
+      const key = `${id} #${number}`;
+      const body = byNumber.get(number) ?? "";
+      check(/^[IMAima]$/.test(level), `Practice ${key} has an invalid difficulty`);
+      check([input, output, baseline].every((field) => typeof field === "string" && field.trim()), `Practice ${key} needs an input, output, and starting approach`);
+      check(/class="practice-difficulty">(?:Introductory|Intermediate|Advanced)<\/span>/.test(body), `Practice ${key} does not show a difficulty`);
+      check(/<dt>Input<\/dt><dd>.+?<\/dd><dt>(?:Output|Result)<\/dt><dd>.+?<\/dd>/s.test(body), `Practice ${key} does not show a complete example`);
+      check(/<\/dl><details class="practice-reveal"><summary>Hint<\/summary><p>.+?<\/p><\/details><details class="practice-reveal"><summary>Solution<\/summary>.+?<\/details>$/s.test(body), `Practice ${key} needs separate, closed hint and solution disclosures after the example`);
+      check(/<strong>(?:Brute force and improvement|First principles)<\/strong> .+?<\/p>.*<strong>(?:Solution walkthrough|Derivation)<\/strong> .+?<\/p>/s.test(body), `Practice ${key} does not show both solution stages`);
+    }
+    practiceCount += rendered.length;
   }
+  check(Object.keys(practiceWalkthroughs).length === catalogKeys.size, "Practice data includes a section outside the problem catalogs");
+  check(practiceCount === 692, "All 692 numbered problems must render with a walkthrough");
 
   for (const [id, code] of Object.entries(problemCode)) {
     check(catalogKeys.has(id) || curriculumKeys.has(id), `Java code ${id} has no matching curriculum or problem-catalog section`);
@@ -88,6 +108,7 @@ if (!errors.length) {
   console.log(`Chapter 1 lessons: ${Object.keys(chapter1).length}`);
   console.log(`Remaining lessons: ${Object.keys(remaining).length}`);
   console.log(`Problem catalogs: ${Object.keys(problemSets).length}`);
+  console.log(`Practice walkthroughs checked: ${practiceCount}`);
   console.log(`Problem Java examples: ${Object.keys(problemCode).length}`);
   console.log(`Lesson Java examples: ${Object.values(remaining).filter((lesson) => typeof lesson.code === "string").length}`);
 }

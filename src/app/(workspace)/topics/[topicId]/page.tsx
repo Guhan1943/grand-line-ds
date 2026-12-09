@@ -1,12 +1,13 @@
 import { ArrowRight, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { curriculumManifest, getLessonsForTopic, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLessonHref, getLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { getCurrentUserId } from "@/lib/current-user";
 import { getTopicLearningState } from "@/features/progress/service";
 import { TopicLearningControls } from "@/features/progress/topic-learning-controls";
 import { TopicNoteEditor } from "@/features/progress/topic-note-editor";
 import { getQuizzesForTopic } from "@/features/quizzes/service";
+import { readOptionalLearningData } from "@/lib/prisma";
 
 type TopicPageProps = { params: Promise<{ topicId: string }> };
 
@@ -22,16 +23,36 @@ export async function generateMetadata({ params }: TopicPageProps) {
   return { title: topic ? `${topic.title} · Grand Line DSA` : "Topic · Grand Line DSA" };
 }
 
+type TopicLesson = ReturnType<typeof getLessonsForTopic>[number];
+
+function TopicLessonRows({ lessons, topicId }: { lessons: TopicLesson[]; topicId: string }) {
+  return lessons.map((lesson) => (
+    <li key={lesson.id}>
+      <Link className="lesson-row" href={getLessonHref(lesson.id, topicId)}>
+        <span className="lesson-row-id">{lesson.id}</span>
+        <span className="lesson-row-copy">
+          <strong>{lesson.title}</strong>
+          <small>From Chapter {lesson.chapterNumber} · {lesson.chapterTitle}</small>
+        </span>
+        <ArrowRight aria-hidden="true" size={17} />
+      </Link>
+    </li>
+  ));
+}
+
 export default async function TopicPage({ params }: TopicPageProps) {
   const { topicId } = await params;
   const topic = getTopic(topicId);
   if (!topic) notFound();
 
   const domain = curriculumManifest.domains.find((item) => item.id === topic.domainId);
-  const lessons = getLessonsForTopic(topicId);
-  const quizzes = await getQuizzesForTopic(topicId);
-  const userId = await getCurrentUserId();
-  const learningState = userId ? await getTopicLearningState(userId, topicId) : null;
+  const coreLessons = getLessonsForTopic(topicId);
+  const relatedLessons = getRelatedLessonsForTopic(topicId);
+  const [quizzes, userId] = await Promise.all([
+    readOptionalLearningData(() => getQuizzesForTopic(topicId)),
+    getCurrentUserId(),
+  ]);
+  const learningState = userId ? await readOptionalLearningData(() => getTopicLearningState(userId, topicId)) : null;
 
   return (
     <div className="page-stack">
@@ -41,30 +62,38 @@ export default async function TopicPage({ params }: TopicPageProps) {
       <header className="page-heading">
         <p className="page-context">{domain?.title ?? "Learning topic"}</p>
         <h1>{topic.title}</h1>
-        <p>{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} in this topic, arranged in the source curriculum order.</p>
+        <p>{coreLessons.length} {coreLessons.length === 1 ? "core lesson" : "core lessons"}</p>
       </header>
-      <TopicLearningControls
-        initialBookmarked={learningState?.isBookmarked ?? false}
-        initialStatus={learningState?.status ?? null}
-        signedIn={Boolean(userId)}
-        topicId={topicId}
-      />
-      {userId && <TopicNoteEditor initialContent={learningState?.note ?? ""} topicId={topicId} />}
-      <ol className="lesson-list">
-        {lessons.map((lesson) => (
-          <li key={lesson.id}>
-            <Link className="lesson-row" href={`/learn/${lesson.id}`}>
-              <span className="lesson-row-id">{lesson.id}</span>
-              <span className="lesson-row-copy"><strong>{lesson.title}</strong><small>Chapter {lesson.chapterNumber} · {lesson.chapterTitle}</small></span>
-              <ArrowRight aria-hidden="true" size={17} />
-            </Link>
-          </li>
-        ))}
-      </ol>
-      {quizzes.length > 0 && <section className="topic-knowledge-checks" aria-labelledby="topic-quiz-heading">
-        <div><p className="page-context">Practice</p><h2 id="topic-quiz-heading">Knowledge checks</h2><p>See what you remember before moving to the next topic.</p></div>
+      <section className="topic-lesson-section" aria-labelledby="core-lessons-heading">
+        <h2 id="core-lessons-heading">Core lessons</h2>
+        <ol className="lesson-list" role="list">
+          <TopicLessonRows lessons={coreLessons} topicId={topicId} />
+        </ol>
+      </section>
+      {quizzes && quizzes.length > 0 && <section className="topic-knowledge-checks" aria-labelledby="topic-quiz-heading">
+        <div><h2 id="topic-quiz-heading">Knowledge checks</h2><p>{userId ? "See what you remember before moving to the next topic." : "Sign in to take a knowledge check and save your score."}</p></div>
         <ul>{quizzes.map((quiz) => <li key={quiz.id}><Link href={`/quizzes/${quiz.id}`}><span><CircleHelp aria-hidden="true" size={17} /><strong>{quiz.title}</strong><small>{quiz.questionCount} questions</small></span><ArrowRight aria-hidden="true" size={17} /></Link></li>)}</ul>
       </section>}
+      {quizzes === null && <p className="student-feature-prompt">Knowledge checks are temporarily unavailable.</p>}
+      {relatedLessons.length > 0 && (
+        <section className="topic-lesson-section" aria-labelledby="related-reading-heading">
+          <h2 id="related-reading-heading">Related reading</h2>
+          <ul className="lesson-list" role="list">
+            <TopicLessonRows lessons={relatedLessons} topicId={topicId} />
+          </ul>
+        </section>
+      )}
+      {userId && !learningState ? (
+        <p className="student-feature-prompt">Progress, bookmarks, and notes are temporarily unavailable.</p>
+      ) : (
+        <TopicLearningControls
+          initialBookmarked={learningState?.isBookmarked ?? false}
+          initialStatus={learningState?.status ?? null}
+          signedIn={Boolean(userId)}
+          topicId={topicId}
+        />
+      )}
+      {userId && learningState && <TopicNoteEditor key={`${userId}:${topicId}`} userId={userId} initialContent={learningState.note} topicId={topicId} />}
     </div>
   );
 }

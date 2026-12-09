@@ -11,5 +11,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { callbackUrl } = await searchParams;
   const returnTo = safeReturnTo(callbackUrl);
   if ((await auth())?.user?.id) redirect(returnTo);
-  return <section className="auth-page"><Link className="auth-back" href="/">← Grand Line DSA</Link><header className="page-heading"><p className="page-context">Your study space</p><h1>Welcome back</h1><p>Sign in to continue your structured Java study.</p></header><AuthForm callbackUrl={returnTo} mode="login" /></section>;
+  return <section className="auth-page"><Link className="auth-back" href="/">← Grand Line DSA</Link><header className="page-heading"><h1>Sign in</h1><p>Sign in to continue your structured Java study.</p></header><AuthForm callbackUrl={returnTo} mode="login" /></section>;
 }

@@ -25,7 +25,7 @@ This map is the compatibility contract for organizing the repository. The app cu
 | 3 | `content/concept-registry.js` | Lesson concept metadata | Curriculum IDs |
 | 4 | `content/chapter-1-lessons.js` | Chapter 1 lesson records | — |
 | 5 | `content/remaining-book-lessons.js` | Chapter 3–21 lesson records | — |
-| 6 | `content/problem-set-catalog.js` | Problem set content | Curriculum IDs |
+| 6 | `content/practice-walkthroughs.js`, then `content/problem-set-catalog.js` | Numbered problem prompts, examples, and walkthroughs | Curriculum IDs |
 | 7 | `content/problem-set-java-examples.js` | Java snippets for problem sets | Problem set IDs |
 | 8 | `src/workspace/workspace.js` | Page navigation, theme, drawer, confirmation API (`GrandLineWorkspace`) | Workspace DOM |
 | 9 | `src/experiments/experiment-store.js` | Experiment/template persistence (`GrandLineExperimentStore`) | Browser storage |
@@ -47,7 +47,7 @@ The relative ordering of `src/experiments/experiment-store.js` before `src/exper
 | Logical area | Current files |
 |---|---|
 | Shell/navigation | `src/workspace/workspace.js`, `src/workspace/workspace.css` |
-| Curriculum/content | `content/curriculum.js`, `content/topic-taxonomy.js`, `content/concept-registry.js`, `content/chapter-1-lessons.js`, `content/remaining-book-lessons.js`, `content/problem-set-catalog.js`, `content/problem-set-java-examples.js`, `src/learning/book-renderer.js` |
+| Curriculum/content | `content/curriculum.js`, `content/topic-taxonomy.js`, `content/concept-registry.js`, `content/chapter-1-lessons.js`, `content/remaining-book-lessons.js`, `content/practice-walkthroughs.js`, `content/problem-set-catalog.js`, `content/problem-set-java-examples.js`, `src/learning/book-renderer.js` |
 | Visualizer/execution | `src/visualizer/visualizer.js`, `src/visualizer/array-visualizer.js`, `src/visualizer/array-visualizer.css`, `src/visualizer/execution-engine.js`, `src/visualizer/execution-history.js`, `src/visualizer/java-reference.js`, `src/visualizer/visualizer.css` |
 | Experiments/templates | `src/experiments/experiment-store.js`, `src/experiments/workspace-experiments.js`, `src/experiments/experiment-workspace.css` |
 | Challenges/progress | `src/learning/book-renderer.js`, `src/learning/challenge-engine.js`, `src/learning/learning-progress.js`, `src/learning/workspace-learning.js`, `src/learning/learning-workspace.css` |
