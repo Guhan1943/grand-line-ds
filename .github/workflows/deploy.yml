@@ -73,6 +73,4 @@ jobs:
           npm ci
           npm install --prefix "$RUNNER_TEMP/java-lab-tools" playwright@1.58.2
           "$RUNNER_TEMP/java-lab-tools/node_modules/.bin/playwright" install chromium
-          vercel curl /visualizer --deployment "$JAVA_LAB_SMOKE_URL" -- --silent --show-error --fail \
-            --header "x-vercel-set-bypass-cookie: true" --cookie-jar "$RUNNER_TEMP/java-lab-preview-cookies" --output /dev/null
           node scripts/smoke-vercel-java-lab.mjs

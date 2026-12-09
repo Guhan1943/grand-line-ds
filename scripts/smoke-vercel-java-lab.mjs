@@ -4,23 +4,26 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { encode } from "next-auth/jwt";
 
-const { RUNNER_TEMP, JAVA_LAB_SMOKE_SECRET, JAVA_LAB_SMOKE_URL } = process.env;
+const { RUNNER_TEMP, JAVA_LAB_SMOKE_SECRET, JAVA_LAB_SMOKE_URL, VERCEL_TOKEN } = process.env;
 const { chromium } = await import(pathToFileURL(join(RUNNER_TEMP, "java-lab-tools/node_modules/playwright/index.mjs")).href);
 const url = new URL(JAVA_LAB_SMOKE_URL.trim());
-const jar = await readFile(join(RUNNER_TEMP, "java-lab-preview-cookies"), "utf8");
-const platformCookies = jar.split("\n").filter((line) => line && (!line.startsWith("#") || line.startsWith("#HttpOnly_")))
-  .map((line) => {
-    const [host, , path, secure, , name, value] = line.replace(/^#HttpOnly_/, "").split("\t");
-    return { domain: host, path, secure: secure === "TRUE", name, value };
-  });
+const { orgId, projectId } = JSON.parse(await readFile(".vercel/project.json", "utf8"));
+const projectUrl = new URL(`/v9/projects/${projectId}`, "https://api.vercel.com");
+if (orgId.startsWith("team_")) projectUrl.searchParams.set("teamId", orgId);
+const project = await fetch(projectUrl, { headers: { Authorization: `Bearer ${VERCEL_TOKEN}` } });
+assert.equal(project.status, 200, "Read the linked Vercel project for preview test authentication");
+const protection = Object.entries((await project.json()).protectionBypass ?? {})
+  .find(([, grant]) => grant.scope === "automation-bypass")?.[0];
+assert(protection, "An automation access secret is available for the protected Vercel preview");
+const previewHeaders = { "x-vercel-protection-bypass": protection };
 const name = "__Secure-authjs.session-token";
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext();
-  await context.addCookies(platformCookies);
   const guest = await context.request.post(new URL("/api/java-lab", url).href, {
-    headers: { "Content-Type": "text/plain" },
+    headers: { ...previewHeaders, "Content-Type": "text/plain" },
     data: "class Check { public static void main(String[] args) {} }",
+    maxRedirects: 0,
   });
   assert.equal(guest.status(), 401, "The hosted runner should require an application session");
   assert.match((await guest.json()).message, /Sign in/);
@@ -33,6 +36,13 @@ try {
   });
   await context.addCookies([{ name, value, url: url.origin, httpOnly: true, secure: true }]);
   const page = await context.newPage();
+  await page.route((requestUrl) => requestUrl.origin === url.origin, async (route) => {
+    const response = await route.fetch({
+      headers: { ...await route.request().allHeaders(), ...previewHeaders },
+      maxRedirects: 0,
+    });
+    await route.fulfill({ response });
+  });
   await page.goto(new URL("/visualizer?example=array", url).href);
   const workspace = page.getByRole("region", { name: "Java workspace" });
   await workspace.getByLabel("Java source").waitFor();
