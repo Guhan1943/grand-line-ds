@@ -26,6 +26,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
   const activeRun = useRef<AbortController | null>(null);
   const codePane = useRef<HTMLOListElement>(null);
   const activeLine = useRef<HTMLLIElement>(null);
+  const lineNumbers = useRef<HTMLPreElement>(null);
 
   const preset = exampleFor(selected);
   const step = run?.steps[stepIndex];
@@ -96,6 +97,9 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
     "runtime-error": "The program stopped with a runtime error.",
     limit: "The run stopped at the trace or time limit. The steps captured are available below.",
   }[run.status]);
+  const outcome = pending ? "running" : message ? "error" : run?.status;
+  const hasOutput = Boolean(run && (run.stdout || run.stderr));
+  const PanelTitle = embedded ? "h3" : "h2";
 
   return (
     <section aria-label={embedded ? "Java lab" : "Java workspace"} className={embedded ? "java-lab java-lab-embedded" : "java-lab"}>
@@ -108,40 +112,46 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
         </>
       ) : null}
       <div className="java-lab-body" data-expanded={expanded} id={id}>
-        <div className="java-lab-example">
-          {embedded ? (
-            <>
-              <p>{preset.title}</p>
-              <Link className="text-link" href={lessonExample ? `/visualizer?lesson=${lessonExample.lessonId}` : `/visualizer?example=${selected}`}>Open full lab<ArrowUpRight aria-hidden="true" size={14} /></Link>
-            </>
-          ) : (
-            <div className="java-lab-select">
-              <label htmlFor={`${id}-example`}>Example</label>
-              <select disabled={pending} id={`${id}-example`} value={selected} onChange={(event) => loadExample(event.target.value as ExampleChoice)}>
-                {lessonExample && <option value="lesson">{lessonExample.title}</option>}
-                {Object.entries(javaExamples).map(([key, item]) => <option key={key} value={key}>{item.title}</option>)}
-              </select>
-            </div>
-          )}
-        </div>
+        <div className="java-lab-controls">
+          <div className="java-lab-example">
+            {embedded ? (
+              <>
+                <p>{preset.title}</p>
+                <Link className="text-link" href={lessonExample ? `/visualizer?lesson=${lessonExample.lessonId}` : `/visualizer?example=${selected}`}>Open full lab<ArrowUpRight aria-hidden="true" size={14} /></Link>
+              </>
+            ) : (
+              <div className="java-lab-select">
+                <label htmlFor={`${id}-example`}>Example</label>
+                <select disabled={pending} id={`${id}-example`} value={selected} onChange={(event) => loadExample(event.target.value as ExampleChoice)}>
+                  {lessonExample && <option value="lesson">{lessonExample.title}</option>}
+                  {Object.entries(javaExamples).map(([key, item]) => <option key={key} value={key}>{item.title}</option>)}
+                </select>
+              </div>
+            )}
+          </div>
 
-        <div className="java-lab-toolbar">
-          <button className="button-primary" disabled={pending || !source.trim()} onClick={start} type="button">
-            <Play aria-hidden="true" size={15} />{pending ? "Running…" : "Run & trace"}
-          </button>
-          {run?.steps.length ? (
-            <button className="button-secondary" onClick={() => setShowTrace(!showTrace)} type="button">
-              {viewingTrace ? "Edit code" : "View trace"}
+          <div className="java-lab-toolbar">
+            <button className="button-primary" disabled={pending || !source.trim()} onClick={start} type="button">
+              <Play aria-hidden="true" size={15} />{pending ? "Running…" : "Run & trace"}
             </button>
-          ) : null}
-          <button className="button-secondary java-lab-reset" disabled={pending || (source === preset.source && !run)} onClick={() => loadExample(selected)} type="button">
-            <RotateCcw aria-hidden="true" size={14} />Reset example
-          </button>
+            {run?.steps.length ? (
+              <button className="button-secondary" onClick={() => setShowTrace(!showTrace)} type="button">
+                {viewingTrace ? "Edit code" : "View trace"}
+              </button>
+            ) : null}
+            <button className="button-secondary java-lab-reset" disabled={pending || (source === preset.source && !run)} onClick={() => loadExample(selected)} type="button">
+              <RotateCcw aria-hidden="true" size={14} />Reset example
+            </button>
+          </div>
         </div>
-        <p className="java-lab-status" role="status">{status}</p>
+        <p className="java-lab-status" data-outcome={outcome} role="status">{status}</p>
 
         <div className="java-lab-workspace">
           <div className="java-lab-editor">
+            <div className="java-lab-panel-heading">
+              <PanelTitle>{viewingTrace ? "Java source" : <label htmlFor={`${id}-source`}>Java source</label>}</PanelTitle>
+              <span>{lines.length} {lines.length === 1 ? "line" : "lines"}</span>
+            </div>
             {viewingTrace && step ? (
               <ol aria-label="Java source lines" className="java-lab-code" ref={codePane} tabIndex={0}>
                 {lines.map((text, index) => (
@@ -152,34 +162,54 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
                 ))}
               </ol>
             ) : (
-              <>
-                <label htmlFor={`${id}-source`}>Java source</label>
+              <div className="java-lab-input">
+                <pre aria-hidden="true" className="java-lab-line-numbers" ref={lineNumbers}>
+                  {lines.map((_, index) => index + 1).join("\n")}
+                </pre>
                 <textarea autoCapitalize="off" id={`${id}-source`} maxLength={24000} readOnly={pending} rows={12}
+                  onScroll={(event) => {
+                    if (lineNumbers.current) lineNumbers.current.scrollTop = event.currentTarget.scrollTop;
+                  }}
                   spellCheck={false} value={source} onChange={(event) => {
                     setSource(event.target.value);
                     setRun(null);
                     setMessage("");
                   }} />
-              </>
+              </div>
             )}
           </div>
 
-          {viewingTrace && step && run ? (
-            <div className="java-lab-trace">
-              <div className="java-lab-stepper">
-                <button className="button-secondary" disabled={stepIndex === 0} onClick={() => setStepIndex(stepIndex - 1)} type="button">Previous</button>
-                <span>Step {stepIndex + 1} of {run.steps.length}</span>
-                <button className="button-secondary" disabled={stepIndex === run.steps.length - 1} onClick={() => setStepIndex(stepIndex + 1)} type="button">Next</button>
-              </div>
-              <input aria-label="Trace step" className="java-lab-range" min={1} max={run.steps.length} type="range"
-                value={stepIndex + 1} onChange={(event) => setStepIndex(Number(event.target.value) - 1)} />
-              <div aria-live="polite" className="java-lab-step-description">
-                <strong>Line {step.line} · {step.method}()</strong>
-                <p>{explainSearchComparison(step, inspectedIndex) ?? explainStep(step, previous)}</p>
-              </div>
-              <TraceValues inspectedIndex={inspectedIndex} previous={previous} step={step} />
+          <section aria-label="Execution trace" className="java-lab-trace">
+            <div className="java-lab-panel-heading">
+              <PanelTitle>Execution trace</PanelTitle>
+              {viewingTrace && run && <span className="java-lab-step-count">Step {stepIndex + 1} of {run.steps.length}</span>}
             </div>
-          ) : null}
+            {viewingTrace && step && run ? (
+              <>
+                <div className="java-lab-stepper">
+                  <button className="button-secondary" disabled={stepIndex === 0} onClick={() => setStepIndex(stepIndex - 1)} type="button">Previous</button>
+                  <input aria-label="Trace step" aria-valuetext={`Step ${stepIndex + 1} of ${run.steps.length}`} className="java-lab-range"
+                    min={1} max={run.steps.length} type="range" value={stepIndex + 1}
+                    onChange={(event) => setStepIndex(Number(event.target.value) - 1)} />
+                  <button className="button-secondary" disabled={stepIndex === run.steps.length - 1} onClick={() => setStepIndex(stepIndex + 1)} type="button">Next</button>
+                </div>
+                <div className="java-lab-inspector">
+                  <div aria-live="polite" className="java-lab-step-description">
+                    <strong>Line {step.line} <span aria-hidden="true">·</span> {step.method}()</strong>
+                    {line && <code className="java-lab-step-source">{line.trimStart()}</code>}
+                    <p>{explainSearchComparison(step, inspectedIndex) ?? explainStep(step, previous)}</p>
+                  </div>
+                  <TraceValues inspectedIndex={inspectedIndex} previous={previous} step={step} />
+                </div>
+              </>
+            ) : (
+              <div className="java-lab-trace-empty">
+                {pending ? "Recording execution steps…" : run?.steps.length ? "Select View trace to return to the last run." :
+                  run?.diagnostics.length ? "Fix the compiler diagnostics, then run again." :
+                  "Run the example to see the values before each highlighted line executes."}
+              </div>
+            )}
+          </section>
         </div>
 
         {run?.diagnostics.length ? (
@@ -187,14 +217,12 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
             {run.diagnostics.map((diagnostic, index) => <li key={index}>{diagnostic.line ? `Line ${diagnostic.line}. ` : ""}{diagnostic.message}</li>)}
           </ul>
         ) : null}
-        {run && run.status !== "compile-error" && (
-          <details className="java-lab-output" open={Boolean(run.stdout || run.stderr)}>
-            <summary>Console output</summary>
-            {run.stdout && <pre aria-label="Program output">{run.stdout}</pre>}
-            {run.stderr && <pre aria-label="Program errors" className="java-lab-error-output">{run.stderr}</pre>}
-            {!run.stdout && !run.stderr && <p>No console output.</p>}
-          </details>
-        )}
+        <details className="java-lab-output" key={run ? "result" : "ready"} open={hasOutput}>
+          <summary>Console output</summary>
+          {run?.stdout && <pre aria-label="Program output">{run.stdout}</pre>}
+          {run?.stderr && <pre aria-label="Program errors" className="java-lab-error-output">{run.stderr}</pre>}
+          {!hasOutput && <p>No console output.</p>}
+        </details>
       </div>
     </section>
   );
@@ -203,7 +231,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
 function TraceValues({ step, previous, inspectedIndex }: { step: JavaStep; previous?: JavaStep; inspectedIndex?: number }) {
   const sameCall = previous?.thread === step.thread && previous.stack.join("/") === step.stack.join("/");
   const scalars = step.locals.filter((local) => !local.elements);
-  const arrays = step.locals.filter((local) => local.elements?.length);
+  const arrays = step.locals.filter((local) => local.elements);
   return (
     <div className="java-lab-values">
       <h3>Before this line runs</h3>
@@ -217,7 +245,8 @@ function TraceValues({ step, previous, inspectedIndex }: { step: JavaStep; previ
             <p>
               <code>{name}</code>
               {activeIndex !== undefined && <span>Inspecting index {activeIndex}</span>}
-              {length !== elements?.length && <span>First {elements?.length} of {length} items</span>}
+              {length === 0 && <span>Empty array</span>}
+              {length !== undefined && length > (elements?.length ?? 0) && <span>First {elements?.length} of {length} items</span>}
             </p>
             <ol aria-label={`${name} array cells`}>
               {elements?.map((value, index) => (
@@ -229,9 +258,13 @@ function TraceValues({ step, previous, inspectedIndex }: { step: JavaStep; previ
         );
       })}
       {scalars.length > 0 && (
-        <dl className="java-lab-locals">{scalars.map(({ name, type, value }) => (
-          <div key={name}><dt title={type}><code>{name}</code></dt><dd><code>{value}</code></dd></div>
-        ))}</dl>
+        <dl className="java-lab-locals">{scalars.map(({ name, type, value }) => {
+          const earlier = sameCall ? previous.locals.find((local) => local.name === name) : undefined;
+          return <div data-changed={earlier !== undefined && earlier.value !== value} key={name}>
+            <dt><code>{name}</code><small>{type}</small></dt>
+            <dd><code>{value}</code></dd>
+          </div>;
+        })}</dl>
       )}
       {!scalars.length && !arrays.length && <p>No local values to display at this line.</p>}
       <div className="java-lab-stack">

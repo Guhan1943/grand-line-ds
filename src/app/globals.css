@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --app-header-height: 64px;
@@ -13,6 +21,7 @@
   --border: rgba(190, 226, 238, 0.15);
   --accent-teal: #77e0c2;
   --accent-gold: #e7c783;
+  --accent-cyan: #79d9ee;
   --ring: #77e0c2;
   --error: #f0a0a0;
   --radius: 12px;
@@ -362,7 +371,7 @@ button, input, select { font: inherit; }
 .topic-knowledge-checks li small { grid-column: 2; color: var(--muted); font-size: 10px; }
 
 @media (prefers-color-scheme: light) {
-  :root { color-scheme: light; --background: #f3f6f7; --foreground: #17252e; --muted: #52656e; --surface: #ffffff; --surface-raised: #edf3f4; --border: rgba(23,37,46,.15); --accent-teal: #087e69; --accent-gold: #8a6216; --ring: #087e69; --error: #a52a39; }
+  :root { color-scheme: light; --background: #f3f6f7; --foreground: #17252e; --muted: #52656e; --surface: #ffffff; --surface-raised: #edf3f4; --border: rgba(23,37,46,.15); --accent-teal: #087e69; --accent-gold: #8a6216; --accent-cyan: #126580; --ring: #087e69; --error: #a52a39; }
   .button-primary { color: #fff; }
   .button-primary:hover { background: #076a59; }
   .lesson-content pre { background: #10202a; color: #e7f4f1; }
@@ -443,41 +452,95 @@ button, input, select { font: inherit; }
 
 .curriculum-title { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
 
+.app-content:has(> .java-lab-page) { padding-block: 18px 40px; }
+.java-lab-page { display: grid; min-width: 0; gap: 16px; }
+.java-workspace-heading { display: grid; gap: 8px; }
+.java-workspace-title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; }
+.java-workspace-title h1 { margin: 0; font-size: 2rem; font-weight: 650; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.java-workspace-title p, .java-workspace-description { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.java-workspace-title .java-workspace-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.java-workspace-description { max-width: 74ch; margin: 0; font-size: 14px; }
+.java-workspace-lesson-link { min-height: 44px; }
+.java-workspace-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 16px; }
+.java-workspace-companion { display: grid; min-width: 0; gap: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
+.java-workspace-companion h2, .java-workspace-companion h3 { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.3; }
+.java-workspace-companion h3 { font-size: 13px; }
+.java-workspace-companion p { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.java-workspace-companion .java-workspace-progress { color: var(--accent-teal); }
+.java-workspace-companion section { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+.java-workspace-companion > .text-link { min-height: 44px; margin-top: 4px; }
+.java-workspace-companion code { color: var(--foreground); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+.java-workspace-neighbors { display: grid; }
+.java-workspace-neighbors a { display: grid; min-height: 44px; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2px; border-top: 1px solid var(--border); padding-block: 7px; color: var(--accent-teal); font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.java-workspace-neighbors a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.java-workspace-neighbors small { color: var(--muted); font-size: 11px; font-weight: 500; }
+
+@media (min-width: 1200px) {
+  .java-workspace-layout[data-lesson="true"] { grid-template-columns: minmax(0, 1fr) clamp(248px, 19vw, 288px); }
+}
+
+@media (max-width: 480px) {
+  .java-workspace-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .java-workspace-title h1 { font-size: 1.625rem; }
+  .java-workspace-title .java-workspace-lesson-link { gap: 5px; padding-inline: 8px; font-size: 12px; }
+  .java-lab-page .java-lab { --java-editor-height: clamp(230px, 32svh, 300px); }
+  .java-lab-toolbar button { gap: 5px; padding-inline: 8px; }
+  .java-lab-reset svg { display: none; }
+}
+
 .lesson-layout[data-java-lab] { grid-template-areas: "outline heading" "outline notes" "outline lab" "outline reading"; grid-template-rows: auto auto auto 1fr; }
-.java-lab { min-width: 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.java-lab-embedded { grid-area: lab; }
+.java-lab { --java-editor-height: clamp(260px, 42svh, 510px); --java-code-font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; min-width: 0; container-type: inline-size; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.java-lab-embedded { --java-editor-height: 260px; grid-area: lab; }
 .java-lab-heading { display: none; margin: 0; padding: 14px 14px 0; font-size: 16px; font-weight: 650; }
 .java-lab-toggle { display: flex; min-height: 44px; width: 100%; align-items: center; justify-content: space-between; border: 0; border-radius: 11px; background: transparent; padding: 9px 13px; color: var(--foreground); cursor: pointer; font-size: 13px; font-weight: 650; }
 .java-lab-toggle:hover { background: var(--surface-raised); }
 .java-lab-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.java-lab-body { display: grid; gap: 12px; min-width: 0; padding: clamp(12px, 2vw, 20px); }
+.java-lab-body { display: grid; gap: 12px; min-width: 0; padding: 14px; }
 .java-lab-embedded .java-lab-body { border-top: 1px solid var(--border); padding: 12px 14px 14px; }
 .java-lab-embedded .java-lab-body[data-expanded="false"] { display: none; }
+.java-lab-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.java-lab-embedded .java-lab-controls { display: grid; gap: 7px; }
 .java-lab-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px; }
 .java-lab-example p { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .java-lab-example .text-link { min-height: 34px; margin: 0; font-size: 12px; }
-.java-lab-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; }
+.java-lab-select { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 650; }
+.java-lab-example { max-width: 100%; }
 .java-lab-select select { min-width: 0; min-height: 44px; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); padding: 5px 9px; color: var(--foreground); }
-.java-lab-toolbar, .java-lab-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.java-lab-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .java-lab-toolbar button, .java-lab-stepper button { min-height: 44px; padding-inline: 9px; cursor: pointer; }
 .java-lab-toolbar button:disabled, .java-lab-stepper button:disabled { cursor: default; opacity: .52; }
 .java-lab-toolbar .java-lab-reset { font-size: 12px; }
 .java-lab-status { margin: 0; color: var(--muted); font-size: 12px; }
-.java-lab-status:empty { margin-block-start: -12px; }
+.java-lab-status:empty { position: absolute; }
+.java-lab-status[data-outcome="complete"] { color: var(--accent-teal); }
+.java-lab-status:is([data-outcome="error"], [data-outcome="compile-error"], [data-outcome="runtime-error"]) { color: var(--error); }
 .java-lab-workspace, .java-lab-trace, .java-lab-editor { display: grid; min-width: 0; align-content: start; gap: 9px; }
-.java-lab-editor > label, .java-lab-values h3 { margin: 0; font-size: 13px; font-weight: 650; }
-.java-lab-editor textarea, .java-lab-code, .java-lab-output pre { width: 100%; margin: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4; }
-.java-lab-editor textarea { min-height: 160px; padding: 10px; resize: vertical; white-space: pre; overflow-x: auto; }
-.java-lab-embedded .java-lab-editor textarea { height: 240px; }
-.java-lab-code { position: relative; max-height: 340px; overflow: auto; overscroll-behavior: contain; list-style: none; padding: 5px 0; }
-.java-lab-code li { display: flex; min-width: max-content; padding: 1px 9px; gap: 10px; white-space: pre; }
-.java-lab-code li > span { flex: 0 0 2.5ch; color: var(--muted); text-align: right; }
-.java-lab-code li[aria-current="step"] { background: color-mix(in srgb, var(--accent-teal) 18%, var(--background)); font-weight: 650; }
-.java-lab-code li[aria-current="step"] > span { color: var(--accent-teal); }
-.java-lab-stepper { justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; }
-.java-lab-range { width: 100%; min-height: 24px; accent-color: var(--accent-teal); }
+.java-lab-panel-heading { display: flex; min-height: 22px; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.java-lab-panel-heading :is(h2, h3), .java-lab-values h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.java-lab-panel-heading > span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.java-lab-panel-heading > .java-lab-step-count { color: var(--accent-cyan); }
+.java-lab-input, .java-lab-code, .java-lab-output pre { width: 100%; margin: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); font: var(--java-code-font); tab-size: 4; }
+.java-lab-input { display: grid; height: var(--java-editor-height); min-height: 180px; grid-template-columns: 5ch minmax(0,1fr); grid-template-rows: minmax(0,1fr); overflow: hidden; resize: vertical; }
+.java-lab-input:focus-within { border-color: var(--ring); outline: 2px solid var(--ring); outline-offset: 2px; }
+.java-lab-input textarea, .java-lab-line-numbers { min-width: 0; min-height: 0; margin: 0; padding-block: 10px; font: inherit; }
+.java-lab-input textarea { overflow: auto; resize: none; border: 0; background: transparent; padding-inline: 10px; color: inherit; caret-color: var(--accent-teal); white-space: pre; tab-size: inherit; }
+.java-lab-input textarea:focus-visible { outline: none; }
+.java-lab-line-numbers { overflow: hidden; border-right: 1px solid var(--border); padding-inline: 4px 7px; color: var(--muted); text-align: right; user-select: none; }
+.java-lab-code { position: relative; height: var(--java-editor-height); overflow: auto; overscroll-behavior: contain; list-style: none; padding: 10px 0; }
+.java-lab-code li { display: flex; min-width: max-content; gap: 10px; white-space: pre; }
+.java-lab-code li > span { flex: 0 0 5ch; border-right: 1px solid var(--border); padding-right: 7px; color: var(--muted); text-align: right; }
+.java-lab-code li > code { padding-right: 10px; }
+.java-lab-code li[aria-current="step"] { background: color-mix(in srgb, var(--accent-cyan) 15%, var(--background)); font-weight: 650; }
+.java-lab-code li[aria-current="step"] > span { color: var(--accent-cyan); }
+.java-lab-trace-empty { border: 1px dashed var(--border); border-radius: 8px; padding: 13px 14px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.java-lab-stepper { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.java-lab-range { width: 100%; min-height: 44px; accent-color: var(--accent-teal); }
+.java-lab-inspector { display: grid; min-width: 0; align-content: start; gap: 12px; }
 .java-lab-step-description, .java-lab-values { min-width: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.java-lab-step-description strong, .java-lab-values h3 { color: var(--foreground); }
+.java-lab-step-description { border-radius: 8px; background: var(--surface-raised); padding: 9px 11px; line-height: 1.5; }
+.java-lab-step-description strong { color: var(--accent-cyan); }
+.java-lab-step-source { display: block; overflow-x: auto; margin-top: 5px; color: var(--foreground); white-space: pre; }
+.java-lab-values h3 { color: var(--foreground); }
 .java-lab-step-description p, .java-lab-values p { margin: 4px 0 0; }
 .java-lab-values { display: grid; gap: 9px; }
 .java-lab-array p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
@@ -485,20 +548,29 @@ button, input, select { font: inherit; }
 .java-lab-array li { display: grid; min-width: 37px; max-width: 100%; gap: 1px; justify-items: center; border: 1px solid var(--border); border-radius: 6px; background: var(--background); padding: 3px 5px; }
 .java-lab-array li[data-active="true"], .java-lab-array li[data-changed="true"] { border-color: var(--accent-teal); background: color-mix(in srgb, var(--accent-teal) 15%, var(--surface)); color: var(--foreground); }
 .java-lab-array li span { font-size: 10px; }
-.java-lab-locals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); margin: 0; gap: 5px; }
-.java-lab-locals > div { display: flex; min-width: 0; flex-wrap: wrap; justify-content: space-between; gap: 3px 8px; border-bottom: 1px solid var(--border); padding: 3px 0; }
+.java-lab-locals { display: grid; margin: 0; border-top: 1px solid var(--border); }
+.java-lab-locals > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; border-bottom: 1px solid var(--border); padding: 6px 8px; }
+.java-lab-locals dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; color: var(--foreground); }
+.java-lab-locals dt small { color: var(--muted); font-size: 11px; }
 .java-lab-locals dd { margin: 0; color: var(--foreground); }
+.java-lab-locals > div[data-changed="true"] { background: color-mix(in srgb, var(--accent-cyan) 10%, var(--surface)); }
 .java-lab-stack ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 4px 0 0; padding: 0; }
 .java-lab-stack li { border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; }
-.java-lab-output, .java-lab-diagnostics { margin: 0; padding: 8px 0 0; border-top: 1px solid var(--border); }
-.java-lab-output summary { min-height: 36px; cursor: pointer; color: var(--accent-teal); font-size: 13px; font-weight: 650; }
+.java-lab-output, .java-lab-diagnostics { margin: 0; border-top: 1px solid var(--border); }
+.java-lab-output summary { min-height: 44px; padding-block: 11px 9px; cursor: pointer; color: var(--accent-teal); font-size: 13px; font-weight: 650; }
 .java-lab-output pre { max-height: 190px; padding: 8px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .java-lab-output p { margin: 0; color: var(--muted); font-size: 12px; }
-.java-lab-diagnostics { padding-inline-start: 20px; color: var(--error); font-size: 13px; overflow-wrap: anywhere; }
+.java-lab-diagnostics { padding: 8px 0 0 20px; color: var(--error); font-size: 13px; overflow-wrap: anywhere; }
 .java-lab-output .java-lab-error-output { color: var(--error); }
 
-@media (min-width: 980px) {
-  .java-lab-page .java-lab-workspace:has(.java-lab-trace) { grid-template-columns: minmax(0, 1.3fr) minmax(290px, 1fr); gap: 18px; }
+@container (min-width: 700px) {
+  .java-lab-workspace { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+  .java-lab-trace { border-inline-start: 1px solid var(--border); padding-inline-start: 14px; }
+  .java-lab-step-source { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .java-lab :is(button, input), .java-workspace-title a { transition: none; }
 }
 @media (min-width: 1160px) {
   .lesson-layout[data-java-lab] { grid-template-areas: "outline heading notes" "outline lab notes" "outline reading notes"; grid-template-rows: auto auto 1fr; }
