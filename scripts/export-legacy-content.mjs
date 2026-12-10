@@ -118,6 +118,11 @@ const topicList = topics.map((topic) => {
   const relatedLessonIds = lessonList
     .filter((lesson) => lesson.topicIds.includes(topic.id) && !coreLessonIds.includes(lesson.id))
     .map((lesson) => lesson.id);
+  for (const id of topic.practiceLessonIds ?? []) {
+    if (!relatedLessonIds.includes(id) || !window.GRAND_LINE_PROBLEM_SETS[id]) {
+      throw new Error(`Invalid related practice lesson ${id} for ${topic.id}`);
+    }
+  }
   const entry = lessonsById.get(coreLessonIds[0]);
   return { ...topic, entryLessonId: entry.id, contentPath: entry.contentPath, coreLessonIds, relatedLessonIds };
 });

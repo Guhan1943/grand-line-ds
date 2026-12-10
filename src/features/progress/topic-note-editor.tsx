@@ -89,7 +89,7 @@ export function TopicNoteEditor({ userId, topicId, initialContent }: { userId: s
       <div className="note-draft-status" role="status">
         {message || (hasChanges
           ? (unsavedInMemory !== null ? "This browser could not keep the draft. Save your note before leaving." : "Draft kept in this browser.")
-          : "")}
+          : savedContent ? "Saved to your account." : "")}
       </div>
     </form>
   );

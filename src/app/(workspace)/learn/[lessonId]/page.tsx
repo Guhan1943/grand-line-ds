@@ -1,10 +1,12 @@
 import { ArrowLeft, ArrowRight, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getPracticeLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { lessonContentModules } from "@/lib/lesson-content.generated";
 import { LessonNotes } from "@/features/curriculum/lesson-notes";
 import { LessonTableOfContents } from "@/features/curriculum/lesson-toc";
+import { LessonCurriculum } from "@/features/curriculum/lesson-curriculum";
+import { TopicPractice } from "@/features/curriculum/topic-practice";
 import { JavaLab } from "@/features/java-lab/java-lab";
 import { getLessonJavaExample } from "@/features/java-lab/lesson-example";
 import { RecordLessonView } from "@/features/progress/record-lesson-view";
@@ -52,7 +54,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     finishesTopic ? readOptionalLearningData(() => getQuizzesForTopic(topicId)) : null,
   ]);
   const [progress, note] = await Promise.all([
-    finishesTopic && userId ? readOptionalLearningData(() => getTopicProgressStatus(userId, topicId)) : null,
+    topic && userId ? readOptionalLearningData(() => getTopicProgressStatus(userId, topicId)) : null,
     topic && userId ? readOptionalLearningData(() => getTopicNote(userId, topicId)) : null,
   ]);
   const nextTopic = finishesTopic ? getNextTopic(topicId) : undefined;
@@ -75,38 +77,34 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
           <span aria-hidden="true">·</span>
           <span>Chapter {lesson.chapterNumber}: {lesson.chapterTitle}</span>
         </p>
+        {javaExample && <a className="lesson-lab-jump text-link" href="#lesson-java-lab">Jump to Java Lab <ArrowRight aria-hidden="true" size={14} /></a>}
       </header>
 
-      <aside aria-label="Lesson outline" className="lesson-sidebar">
-        {coreLessons.length > 1 && (
-          <details className="lesson-topic-nav">
-            <summary>Core lessons</summary>
-            <ol>
-              {coreLessons.map((topicLesson) => (
-                <li key={topicLesson.id}>
-                  <Link aria-current={topicLesson.id === lesson.id ? "page" : undefined} href={getLessonHref(topicLesson.id, topicId)}>
-                    <span>{topicLesson.id}</span>{topicLesson.title}
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
-        <LessonTableOfContents key={lesson.id} />
-      </aside>
+      <LessonCurriculum
+        chapter={lesson.chapterNumber}
+        lessonId={lesson.id}
+        topicTitle={topic?.title ?? "Curriculum"}
+        topicStatus={progress?.status}
+        lessons={coreLessons.map(({ id, title, chapterNumber, chapterTitle }) => ({
+          id, title, chapterNumber, chapterTitle, href: getLessonHref(id, topicId),
+        }))}
+        relatedLesson={!isCoreLesson ? { id: lesson.id, title: lesson.title, href: getLessonHref(lesson.id, topicId) } : undefined}
+      />
 
-      {topic && (
-        <div className="lesson-rail">
-          <LessonNotes key={`${userId ?? "guest"}:${topicId}`} topicTitle={topic.title}>
-            {userId && note && <TopicNoteEditor userId={userId} topicId={topicId} initialContent={note.content} />}
-            {userId && !note && <p className="student-feature-prompt">Notes are temporarily unavailable. Reload the lesson to try again.</p>}
-            {!userId && (
-              <p className="student-feature-prompt">
-                <Link href={`/login?callbackUrl=${encodeURIComponent(getLessonHref(lesson.id, topicId))}`}>Sign in</Link> to write private notes for this topic.
-              </p>
-            )}
-          </LessonNotes>
-          {isCoreLesson && (
+      <aside aria-label="Lesson companion" className="lesson-rail">
+        <LessonTableOfContents key={lesson.id}>
+          {topic && (
+            <LessonNotes key={`${userId ?? "guest"}:${topicId}`} topicTitle={topic.title}>
+              {userId && note && <TopicNoteEditor userId={userId} topicId={topicId} initialContent={note.content} />}
+              {userId && !note && <p className="student-feature-prompt">Notes are temporarily unavailable. Reload the lesson to try again.</p>}
+              {!userId && (
+                <p className="student-feature-prompt">
+                  <Link href={`/login?callbackUrl=${encodeURIComponent(getLessonHref(lesson.id, topicId))}`}>Sign in</Link> to write private notes for this topic.
+                </p>
+              )}
+            </LessonNotes>
+          )}
+          {isCoreLesson ? (
             <nav aria-labelledby="lesson-next-up-heading" className="lesson-next-up">
               <h2 id="lesson-next-up-heading">Next up</h2>
               {next && nextLessonHref ? (
@@ -126,18 +124,22 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
                 </>
               )}
             </nav>
+          ) : (
+            <nav aria-label="Next up" className="lesson-next-up">
+              <Link className="text-link" href={topic ? `/topics/${topic.id}` : "/curriculum"}>Return to {topic?.title ?? "curriculum"} <ArrowRight aria-hidden="true" size={14} /></Link>
+            </nav>
           )}
-        </div>
-      )}
-
-      {javaExample && <JavaLab embedded lessonExample={javaExample} key={lesson.id} />}
+        </LessonTableOfContents>
+      </aside>
 
       <div className="lesson-reading">
         <div className="lesson-content" id="lesson-body"><Content /></div>
+        {javaExample && <div id="lesson-java-lab"><JavaLab embedded lessonExample={javaExample} key={lesson.id} /></div>}
 
         {finishesTopic && topic && (
           <section aria-labelledby="topic-finish-heading" className="lesson-finish" id="finish-topic">
             <h2 id="topic-finish-heading">Finish {topic.title}</h2>
+            <TopicPractice lessons={getPracticeLessonsForTopic(topic.id)} topicId={topic.id} />
             {userId && !progress ? (
               <p className="student-feature-prompt">Progress is temporarily unavailable. You can keep studying.</p>
             ) : (

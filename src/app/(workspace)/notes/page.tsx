@@ -11,7 +11,7 @@ export default async function NotesPage() {
   const topics = curriculumManifest.topics.map(({ id, title }) => ({ id, title }));
 
   return (
-    <div className="page-stack">
+    <div className="page-stack reading-stack">
       <header className="page-heading">
         <h1>Notes</h1>
         <p>Private reminders and examples attached to the topics you study.</p>

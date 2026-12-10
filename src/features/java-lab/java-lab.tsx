@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, Play, RotateCcw } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Maximize2, Minimize2, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { javaExamples, type JavaExampleId } from "@/features/java-lab/examples";
 import type { LessonJavaExample } from "@/features/java-lab/lesson-example";
+import { findLessonPrediction, LessonPrediction } from "@/features/java-lab/lesson-prediction";
 import { explainSearchComparison, explainStep, javaTraceSchema, type JavaStep, type JavaTrace } from "@/features/java-lab/trace";
 
 type ExampleChoice = JavaExampleId | "lesson";
@@ -18,6 +19,8 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
   const [selected, setSelected] = useState<ExampleChoice>(lessonExample ? "lesson" : example);
   const [source, setSource] = useState<string>(lessonExample?.source ?? javaExamples[example].source);
   const [expanded, setExpanded] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [prediction, setPrediction] = useState<"idle" | "guess" | "revealed">("idle");
   const [run, setRun] = useState<JavaTrace | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [showTrace, setShowTrace] = useState(false);
@@ -33,10 +36,24 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
   const previous = run?.steps[stepIndex - 1];
   const lines = source.split(/\r?\n/);
   const line = step ? lines[step.line - 1] ?? "" : "";
+  const checkpoint = embedded && run && lessonExample?.source === source
+    ? findLessonPrediction(lessonExample.lessonId, lines, run)
+    : null;
+  const predictionActive = Boolean(checkpoint && prediction !== "idle" && showTrace);
   const searchVariable = source === javaExamples.search.source ? line.match(/values\[(i|mid)\]/)?.[1] : undefined;
   const inspectedIndex = searchVariable ? Number(step?.locals.find(({ name }) => name === searchVariable)?.value) : undefined;
 
   useEffect(() => () => activeRun.current?.abort(), []);
+  useEffect(() => {
+    if (!embedded) return;
+    const openLinkedLab = () => { if (window.location.hash === "#lesson-java-lab") setExpanded(true); };
+    window.addEventListener("hashchange", openLinkedLab);
+    const frame = window.requestAnimationFrame(openLinkedLab);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openLinkedLab);
+    };
+  }, [embedded]);
   useEffect(() => {
     const pane = codePane.current;
     const active = activeLine.current;
@@ -56,6 +73,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
     setRun(null);
     setMessage("");
     setShowTrace(false);
+    setPrediction("idle");
   }
 
   async function start() {
@@ -65,6 +83,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
     setPending(true);
     setRun(null);
     setShowTrace(false);
+    setPrediction("idle");
     setMessage("");
     try {
       const response = await fetch("/api/java-lab", {
@@ -101,11 +120,16 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
   const hasOutput = Boolean(run && (run.stdout || run.stderr));
   const PanelTitle = embedded ? "h3" : "h2";
 
+  function goToStep(index: number) {
+    setPrediction("idle");
+    setStepIndex(index);
+  }
+
   return (
-    <section aria-label={embedded ? "Java lab" : "Java workspace"} className={embedded ? "java-lab java-lab-embedded" : "java-lab"}>
+    <section aria-label={embedded ? "Java lab" : "Java workspace"} className={embedded ? "java-lab java-lab-embedded" : "java-lab"}
+      data-wide={embedded && expanded && wide ? "true" : undefined}>
       {embedded ? (
         <>
-          <h2 className="java-lab-heading">Java lab</h2>
           <button aria-controls={id} aria-expanded={expanded} className="java-lab-toggle" onClick={() => setExpanded(!expanded)} type="button">
             <span>Java lab</span><ChevronDown aria-hidden="true" size={16} />
           </button>
@@ -118,6 +142,10 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
               <>
                 <p>{preset.title}</p>
                 <Link className="text-link" href={lessonExample ? `/visualizer?lesson=${lessonExample.lessonId}` : `/visualizer?example=${selected}`}>Open full lab<ArrowUpRight aria-hidden="true" size={14} /></Link>
+                <button type="button" className="button-secondary java-lab-widen" aria-pressed={wide} onClick={() => setWide(!wide)}>
+                  {wide ? <Minimize2 aria-hidden="true" size={14} /> : <Maximize2 aria-hidden="true" size={14} />}
+                  {wide ? "Restore lesson layout" : "Expand workspace"}
+                </button>
               </>
             ) : (
               <div className="java-lab-select">
@@ -187,11 +215,11 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
             {viewingTrace && step && run ? (
               <>
                 <div className="java-lab-stepper">
-                  <button className="button-secondary" disabled={stepIndex === 0} onClick={() => setStepIndex(stepIndex - 1)} type="button">Previous</button>
+                  <button className="button-secondary" disabled={stepIndex === 0} onClick={() => goToStep(stepIndex - 1)} type="button">Previous</button>
                   <input aria-label="Trace step" aria-valuetext={`Step ${stepIndex + 1} of ${run.steps.length}`} className="java-lab-range"
                     min={1} max={run.steps.length} type="range" value={stepIndex + 1}
-                    onChange={(event) => setStepIndex(Number(event.target.value) - 1)} />
-                  <button className="button-secondary" disabled={stepIndex === run.steps.length - 1} onClick={() => setStepIndex(stepIndex + 1)} type="button">Next</button>
+                    onChange={(event) => goToStep(Number(event.target.value) - 1)} />
+                  <button className="button-secondary" disabled={stepIndex === run.steps.length - 1 || prediction === "guess"} onClick={() => goToStep(stepIndex + 1)} type="button">Next</button>
                 </div>
                 <div className="java-lab-inspector">
                   <div aria-live="polite" className="java-lab-step-description">
@@ -199,6 +227,16 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
                     {line && <code className="java-lab-step-source">{line.trimStart()}</code>}
                     <p>{explainSearchComparison(step, inspectedIndex) ?? explainStep(step, previous)}</p>
                   </div>
+                  {checkpoint && (predictionActive ? (
+                    <LessonPrediction checkpoint={checkpoint} revealed={prediction === "revealed"}
+                      onReveal={() => { setStepIndex(checkpoint.step + 1); setPrediction("revealed"); }}
+                      onRetry={() => { setStepIndex(checkpoint.step); setPrediction("guess"); }}
+                      onSkip={() => goToStep(checkpoint.step + 1)} />
+                  ) : (
+                    <button type="button" className="button-secondary java-lab-predict" onClick={() => { setStepIndex(checkpoint.step); setPrediction("guess"); }}>
+                      Predict the next step
+                    </button>
+                  ))}
                   <TraceValues inspectedIndex={inspectedIndex} previous={previous} step={step} />
                 </div>
               </>
@@ -217,12 +255,12 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
             {run.diagnostics.map((diagnostic, index) => <li key={index}>{diagnostic.line ? `Line ${diagnostic.line}. ` : ""}{diagnostic.message}</li>)}
           </ul>
         ) : null}
-        <details className="java-lab-output" key={run ? "result" : "ready"} open={hasOutput}>
+        {!(predictionActive && prediction === "guess") && <details className="java-lab-output" key={run ? "result" : "ready"} open={hasOutput}>
           <summary>Console output</summary>
           {run?.stdout && <pre aria-label="Program output">{run.stdout}</pre>}
           {run?.stderr && <pre aria-label="Program errors" className="java-lab-error-output">{run.stderr}</pre>}
           {!hasOutput && <p>No console output.</p>}
-        </details>
+        </details>}
       </div>
     </section>
   );

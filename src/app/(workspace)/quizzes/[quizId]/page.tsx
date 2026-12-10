@@ -17,7 +17,7 @@ export default async function QuizPage({ params }: QuizPageProps) {
   const history = await getQuizHistory(userId, quiz.id);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack reading-stack">
       <nav aria-label="Breadcrumb" className="breadcrumbs"><Link href="/quizzes">Quizzes</Link><span aria-hidden="true">/</span><Link href={`/topics/${quiz.topicId}`}>{quiz.topicTitle}</Link></nav>
       <header className="page-heading">
         <p className="page-context">{quiz.topicTitle}</p><h1>{quiz.title}</h1><p>{quiz.description}</p>

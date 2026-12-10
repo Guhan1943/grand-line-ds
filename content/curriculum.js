@@ -25,7 +25,7 @@ window.GRAND_LINE_CURRICULUM = [
 ["7.1","What is a Priority Queue?"],["7.2","Priority Queue ADT"],["7.3","Priority Queue Applications"],["7.4","Priority Queue Implementations"],["7.5","Heaps and Binary Heaps"],["7.6","Binary Heaps"],["7.7","Heapsort"],["7.8","Priority Queues [Heaps]: Problems & Solutions"]
 ]},
 {number:8,title:"Disjoint Sets ADT",sections:[
-["8.1","Introduction"],["8.2","Equivalence Relations and Equivalence Classes"],["8.3","Disjoint Sets ADT"],["8.4","Applications"],["8.5","Tradeoffs in Implementing Disjoint Sets ADT"],["8.6","Fast FIND Implementation (Quick FIND)"],["8.7","Fast UNION Implementation (Quick UNION)"],["8.8","Fast UNION Implementation (Slow FIND)"],["8.9","Fast UNION Implementations (Quick FIND)"],["8.10","Summary"],["8.11","Disjoint Sets: Problems & Solutions"]
+["8.1","Introduction"],["8.2","Equivalence Relations and Equivalence Classes"],["8.3","Disjoint Sets ADT"],["8.4","Applications"],["8.5","Tradeoffs in Implementing Disjoint Sets ADT"],["8.6","Fast FIND Implementation (Quick FIND)"],["8.7","Fast UNION Implementation (Quick UNION)"],["8.8","Fast UNION Implementation (Slow FIND)"],["8.9","Weighted Quick Union and Path Compression"],["8.10","Summary"],["8.11","Disjoint Sets: Problems & Solutions"]
 ]},
 {number:9,title:"Graph Algorithms",sections:[
 ["9.1","Introduction"],["9.2","Glossary"],["9.3","Applications of Graphs"],["9.4","Graph Representation"],["9.5","Graph Traversals"],["9.6","Topological Sort"],["9.7","Shortest Path Algorithms"],["9.8","Minimal Spanning Tree"],["9.9","Graph Algorithms: Problems & Solutions"]

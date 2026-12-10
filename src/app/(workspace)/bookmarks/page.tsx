@@ -11,7 +11,7 @@ export default async function BookmarksPage() {
   const topics = await getBookmarkedTopics(userId);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack reading-stack">
       <header className="page-heading">
         <h1>Bookmarks</h1>
         <p>Topics you saved for a closer look.</p>

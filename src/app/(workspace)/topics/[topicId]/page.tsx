@@ -1,7 +1,8 @@
 import { ArrowRight, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { curriculumManifest, getLessonHref, getLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLessonHref, getLessonsForTopic, getPracticeLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
+import { TopicPractice } from "@/features/curriculum/topic-practice";
 import { getCurrentUserId } from "@/lib/current-user";
 import { getTopicLearningState } from "@/features/progress/service";
 import { TopicLearningControls } from "@/features/progress/topic-learning-controls";
@@ -47,7 +48,8 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
   const domain = curriculumManifest.domains.find((item) => item.id === topic.domainId);
   const coreLessons = getLessonsForTopic(topicId);
-  const relatedLessons = getRelatedLessonsForTopic(topicId);
+  const practiceLessons = getPracticeLessonsForTopic(topicId);
+  const relatedLessons = getRelatedLessonsForTopic(topicId).filter((lesson) => !topic.practiceLessonIds?.includes(lesson.id));
   const [quizzes, userId] = await Promise.all([
     readOptionalLearningData(() => getQuizzesForTopic(topicId)),
     getCurrentUserId(),
@@ -55,7 +57,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
   const learningState = userId ? await readOptionalLearningData(() => getTopicLearningState(userId, topicId)) : null;
 
   return (
-    <div className="page-stack">
+    <div className="page-stack reading-stack">
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/curriculum">Curriculum</Link><span aria-hidden="true">/</span><span>{topic.title}</span>
       </nav>
@@ -70,6 +72,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
           <TopicLessonRows lessons={coreLessons} topicId={topicId} />
         </ol>
       </section>
+      <TopicPractice lessons={practiceLessons} topicId={topicId} />
       {quizzes && quizzes.length > 0 && <section className="topic-knowledge-checks" aria-labelledby="topic-quiz-heading">
         <div><h2 id="topic-quiz-heading">Knowledge checks</h2><p>{userId ? "See what you remember before moving to the next topic." : "Sign in to take a knowledge check and save your score."}</p></div>
         <ul>{quizzes.map((quiz) => <li key={quiz.id}><Link href={`/quizzes/${quiz.id}`}><span><CircleHelp aria-hidden="true" size={17} /><strong>{quiz.title}</strong><small>{quiz.questionCount} questions</small></span><ArrowRight aria-hidden="true" size={17} /></Link></li>)}</ul>
