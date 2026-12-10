@@ -11,7 +11,6 @@
 .topic-note-editor textarea,
 .quiz-option,
 .lesson-toc li a,
-.lesson-topic-nav li a,
 .java-lab-status {
   transition: background-color var(--motion-feedback) ease,
     border-color var(--motion-feedback) ease,
@@ -38,14 +37,12 @@
   }
 
   .app-nav-more > svg,
-  .lesson-topic-nav summary > svg,
   .lesson-notes .lesson-disclosure > svg:last-child,
   .lesson-disclosure[aria-expanded] > svg:last-child,
   .java-lab-toggle > svg {
     transition: transform var(--motion-reveal) var(--motion-out);
   }
 
-  .lesson-topic-nav[open] > ol,
   .lesson-notes[open] > .lesson-notes-content,
   .java-lab-embedded .java-lab-body[data-expanded="true"],
   .quiz-result {
@@ -59,15 +56,9 @@
   }
 }
 
-@media (max-width: 1179px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1039px) and (prefers-reduced-motion: no-preference) {
   .lesson-toc ol[data-expanded="true"],
   .lesson-companion-tools[data-expanded="true"] {
-    animation: motion-feedback-entry var(--motion-reveal) ease-out;
-  }
-}
-
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  .lesson-curriculum-content[data-expanded="true"] {
     animation: motion-feedback-entry var(--motion-reveal) ease-out;
   }
 }

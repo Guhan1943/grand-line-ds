@@ -69,6 +69,28 @@ export async function getQuizHistory(userId: string, quizId: string) {
   });
 }
 
+export async function getDashboardQuizData(userId: string) {
+  const where = { userId, completedAt: { not: null }, score: { not: null } };
+  const [attemptCount, attempts] = await Promise.all([
+    getPrisma().quizAttempt.count({ where }),
+    getPrisma().quizAttempt.findMany({
+      where,
+      orderBy: [{ completedAt: "desc" }, { id: "desc" }],
+      take: 4,
+      select: {
+        id: true, quizId: true, score: true, totalQuestions: true, completedAt: true,
+        quiz: { select: { title: true } },
+      },
+    }),
+  ]);
+  const recent = attempts.flatMap((attempt) =>
+    attempt.score === null || !attempt.completedAt
+      ? []
+      : [{ ...attempt, score: attempt.score, completedAt: attempt.completedAt }],
+  );
+  return { attemptCount, recent };
+}
+
 export async function getQuizAttemptFeedback(userId: string, quizId: string, attemptId: string) {
   const attempt = await getPrisma().quizAttempt.findFirst({
     where: { id: attemptId, userId, quizId, completedAt: { not: null }, score: { not: null } },
