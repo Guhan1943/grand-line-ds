@@ -1,0 +1,178 @@
+.sidebar {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 96%, var(--foreground));
+  overflow-wrap: anywhere;
+}
+
+.content {
+  padding: 5px 10px 9px;
+}
+
+.topic {
+  padding: 11px 6px 12px;
+}
+
+.topicHeading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.topicHeading svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--accent-teal);
+}
+
+.topicHeading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.topicMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 10px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.topicMeta .status {
+  color: var(--accent-teal);
+  font-weight: 550;
+}
+
+.chapter {
+  border-top: 1px solid var(--border);
+}
+
+.chapter summary,
+.toggle {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  padding: 6px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.35;
+  list-style: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chapter summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter summary small {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.chapter summary > svg,
+.toggle > svg:last-child {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--muted);
+}
+
+.chapter[open] summary > svg,
+.toggle[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.chapter summary:hover,
+.toggle:hover,
+.lessons a:hover {
+  background: var(--surface-raised);
+}
+
+.chapter summary:focus-visible,
+.toggle:focus-visible,
+.lessons a:focus-visible {
+  outline-offset: -2px;
+}
+
+.lessons {
+  display: grid;
+  gap: 3px;
+  margin: 1px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.lessons a {
+  display: grid;
+  min-height: 38px;
+  grid-template-columns: minmax(2.25ch, max-content) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 7px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lessons a[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent-teal) 30%, var(--border));
+  background: color-mix(in srgb, var(--accent-teal) 8%, var(--surface));
+  color: color-mix(in srgb, var(--accent-teal) 82%, var(--foreground));
+  font-weight: 650;
+}
+
+.lessonNumber {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lessons a[aria-current="page"] .lessonNumber {
+  color: inherit;
+}
+
+.relatedHeading {
+  margin: 9px 6px 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.toggle {
+  display: none;
+  width: 100%;
+  padding-inline: 12px;
+}
+
+.toggle > svg:first-child {
+  flex: none;
+  color: var(--accent-teal);
+}
+
+@media (max-width: 767px) {
+  .toggle {
+    display: flex;
+  }
+
+  .content[data-expanded="false"] {
+    display: none;
+  }
+
+  .lessons a {
+    min-height: 44px;
+  }
+}

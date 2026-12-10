@@ -76,7 +76,7 @@ export async function setTopicStudied(userId: string, topicId: string, studied: 
 }
 
 export async function getDashboardLearningData(userId: string) {
-  const [progressRows, bookmarkCount, noteCount] = await Promise.all([
+  const [savedProgress, bookmarkCount, noteCount] = await Promise.all([
     getPrisma().userProgress.findMany({
       where: { userId },
       orderBy: { lastViewedAt: "desc" },
@@ -85,6 +85,13 @@ export async function getDashboardLearningData(userId: string) {
     getPrisma().bookmark.count({ where: { userId } }),
     getPrisma().userNote.count({ where: { userId } }),
   ]);
+  const progressRows = savedProgress.filter((row) => getTopic(row.topicId));
+  const progressByTopic = new Map(progressRows.map((row) => [row.topicId, row.status]));
+  const phases = curriculumManifest.domains.map((phase) => {
+    const topics = curriculumManifest.topics.filter((topic) => topic.domainId === phase.id);
+    const counts = summarizeTopicProgress(topics.flatMap((topic) => progressByTopic.get(topic.id) ?? []));
+    return { id: phase.id, title: phase.title, topicCount: topics.length, ...counts };
+  });
   const latest = findLatestResumableProgress(progressRows, (lessonId) => Boolean(getLesson(lessonId)));
   const resumeTopic = latest ? getTopic(latest.topicId) : undefined;
   const previousLessonId = latest?.lastViewedLessonId;
@@ -96,6 +103,7 @@ export async function getDashboardLearningData(userId: string) {
 
   return {
     topicCount: curriculumManifest.topics.length,
+    phases,
     ...counts,
     bookmarkCount,
     noteCount,

@@ -1,0 +1,360 @@
+.dashboard {
+  --dashboard-gap: clamp(14px, 1.5vw, 24px);
+  display: grid;
+  gap: var(--dashboard-gap);
+  min-width: 0;
+}
+
+.dashboard :is(a, strong, h3) {
+  overflow-wrap: anywhere;
+}
+
+.metrics,
+.panels {
+  display: grid;
+  gap: var(--dashboard-gap);
+  min-width: 0;
+}
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.panels {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+}
+
+.metric,
+.panel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px clamp(12px, 1.5vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+
+.metricLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.metricLabel svg,
+.actionLink svg,
+.row > svg {
+  flex: none;
+  color: var(--accent-teal);
+}
+
+.metric strong {
+  font-size: clamp(25px, 3vw, 33px);
+  font-weight: 650;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+}
+
+.metric strong span {
+  color: var(--muted);
+  font-size: .57em;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.metricDetail,
+.savedLinks,
+.phaseCount,
+.rowMeta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.savedLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.savedLinks a {
+  color: var(--accent-teal);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent-teal) 45%, transparent);
+  text-underline-offset: 3px;
+}
+
+.savedLinks a:hover {
+  text-decoration-color: currentColor;
+}
+
+.meter {
+  display: flex;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--foreground) 9%, var(--surface));
+}
+
+.metric > .meter {
+  margin-top: 6px;
+}
+
+.meter > span {
+  background: var(--accent-teal);
+}
+
+.meter > .inProgressMeter {
+  background: var(--accent-gold);
+}
+
+.panel {
+  padding: clamp(14px, 1.6vw, 24px);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.panelHeader > svg {
+  color: var(--muted);
+}
+
+.resume {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  border-color: color-mix(in srgb, var(--accent-teal) 28%, var(--border));
+  background: color-mix(in srgb, var(--accent-teal) 5%, var(--surface));
+}
+
+.resumeLesson {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-block: 4px;
+}
+
+.lessonIcon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-teal) 12%, var(--surface));
+  color: var(--accent-teal);
+}
+
+.resumeLesson h3 {
+  margin: 3px 0 0;
+  max-width: 26ch;
+  font-size: clamp(24px, 2.25vw, 36px);
+  font-weight: 650;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.lessonMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lessonMeta span {
+  color: var(--accent-gold);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  color: var(--accent-teal);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.actionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.resumeActions a {
+  min-height: 44px;
+}
+.phaseList,
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase,
+.row {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  column-gap: 14px;
+  row-gap: 5px;
+  margin-inline: -7px;
+  padding: 7px;
+  border-radius: 8px;
+  transition: background 160ms ease;
+}
+
+.phase:hover,
+.row:hover {
+  background: color-mix(in srgb, var(--accent-teal) 6%, var(--surface));
+}
+
+.phase {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.phaseName,
+.rowTitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.phaseCount {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.phaseCount span {
+  color: var(--accent-gold);
+}
+
+.phase > .meter {
+  grid-column: 1 / -1;
+}
+
+.rows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 10px;
+}
+
+.row > svg,
+.quizScore {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+
+.quizScore {
+  color: var(--accent-teal);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.quizRow > .meter {
+  grid-column: 2;
+  width: clamp(46px, 7vw, 120px);
+}
+
+.empty {
+  max-width: 45ch;
+  margin: 10px 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phaseList .meter {
+    animation: reveal-progress 410ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes reveal-progress {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+}
+
+@media (max-width: 800px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .phase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phaseCount {
+    text-align: start;
+  }
+}
+
+
+@media (min-width: 1760px) {
+  :global(.app-frame):has(> :global(.app-content) > .dashboard) {
+    --workspace-max: none;
+  }
+
+  .panels {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.1fr);
+    grid-template-areas: "resume phases activity" "resume phases quizzes";
+    grid-template-rows: auto 1fr;
+  }
+
+  .resume { grid-area: resume; }
+  .phases { grid-area: phases; }
+  .activity { grid-area: activity; }
+  .quizzes { grid-area: quizzes; }
+}
+
+@media (min-width: 3000px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
+    grid-template-areas: "resume phases activity quizzes";
+    grid-template-rows: auto;
+  }
+}
