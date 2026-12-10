@@ -16,7 +16,7 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
   if (!attempt) notFound();
 
   return (
-    <div className="page-stack">
+    <div className="page-stack reading-stack">
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/quizzes">Quizzes</Link><span aria-hidden="true">/</span><Link href={quizHref}>{attempt.quizTitle}</Link>
       </nav>

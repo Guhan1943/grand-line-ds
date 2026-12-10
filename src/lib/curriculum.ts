@@ -22,6 +22,10 @@ export function getRelatedLessonsForTopic(topicId: string) {
   return (getTopic(topicId)?.relatedLessonIds ?? []).map(getLesson).filter((lesson) => lesson !== undefined);
 }
 
+export function getPracticeLessonsForTopic(topicId: string) {
+  return (getTopic(topicId)?.practiceLessonIds ?? []).map(getLesson).filter((lesson) => lesson !== undefined);
+}
+
 export function getLessonTopicId(lessonId: string) {
   return coreTopicIds.get(lessonId) ?? getLesson(lessonId)?.topicIds[0];
 }

@@ -47,7 +47,7 @@ function LegacyHtml({
           <div dangerouslySetInnerHTML={{ __html: traceHtml }} />
         </section>
       ) : null}
-      {problemHtml && <div dangerouslySetInnerHTML={{ __html: problemHtml }} />}
+      {problemHtml && <div id="practice-problems" tabIndex={-1} dangerouslySetInnerHTML={{ __html: problemHtml }} />}
       {problemJavaCode && (
         <details>
           <summary>Practice Java examples</summary>

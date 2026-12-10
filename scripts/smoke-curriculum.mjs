@@ -128,3 +128,37 @@ for (const [index, id] of graphLessons.entries()) {
 }
 
 console.log("Followed Arrays into Linked Lists and Graph Basics into Graph Algorithms, including the related-reading return path.");
+
+
+const guidedPracticeCases = [
+  ["algorithm-analysis", "/learn/1.28#practice-problems"],
+  ["recurrence-analysis", "/learn/1.23#practice-problems"],
+  ["trees", "/learn/6.8#practice-problems"],
+  ["string-data-structures", "/learn/15.15?topic=string-data-structures#practice-problems"],
+  ["string-matching", "/learn/15.15#practice-problems"],
+];
+
+function practiceLink(page) {
+  const section = /<section\b[^>]*aria-labelledby="guided-practice-heading"[^>]*>(.*?)<\/section>/s.exec(page)?.[1];
+  assert(section, "guided practice section");
+  return linkTo(section, /./);
+}
+
+for (const [topicId, expectedHref] of guidedPracticeCases) {
+  const topicPath = "/topics/" + topicId;
+  const topic = manifest.topics.find(({ id }) => id === topicId);
+  assert(topic);
+  const topicPage = await loadPage(topicPath);
+  const lastCoreLesson = await loadPage("/learn/" + topic.coreLessonIds.at(-1));
+  assert.equal(practiceLink(topicPage), expectedHref, topicPath);
+  assert.equal(practiceLink(lastCoreLesson), expectedHref, topicId + " guided finish");
+
+  const exercisePage = await loadPage(expectedHref);
+  assert.match(exercisePage, /id="practice-problems"/);
+  assert.match(exercisePage, /data-practice-problem=/);
+  assert.match(exercisePage, /aria-label="Related reading navigation"/);
+  assert.doesNotMatch(exercisePage, /id="finish-topic"/);
+  assert.equal(linkTo(exercisePage, /^Back to /), topicPath);
+}
+
+console.log("Verified all five guided practice links, including their exercise anchors and topic return paths.");

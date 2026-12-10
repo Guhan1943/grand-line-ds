@@ -80,6 +80,9 @@
       "id": "algorithm-analysis",
       "title": "Algorithm Analysis and Asymptotic Notation",
       "domainId": "foundations",
+      "practiceLessonIds": [
+        "1.28"
+      ],
       "entryLessonId": "1.6",
       "contentPath": "content/dsa/chapters/01/1.6.mdx",
       "coreLessonIds": [
@@ -138,6 +141,9 @@
       "id": "recurrence-analysis",
       "title": "Recurrence Analysis",
       "domainId": "foundations",
+      "practiceLessonIds": [
+        "1.23"
+      ],
       "entryLessonId": "1.26",
       "contentPath": "content/dsa/chapters/01/1.26.mdx",
       "coreLessonIds": [
@@ -242,6 +248,9 @@
       "id": "trees",
       "title": "Trees and Tree Traversals",
       "domainId": "data-structures",
+      "practiceLessonIds": [
+        "6.8"
+      ],
       "entryLessonId": "6.1",
       "contentPath": "content/dsa/chapters/06/6.1.mdx",
       "coreLessonIds": [
@@ -385,6 +394,9 @@
       "title": "String Data Structures",
       "domainId": "data-structures",
       "entryLessonId": "15.1",
+      "practiceLessonIds": [
+        "15.15"
+      ],
       "contentPath": "content/dsa/chapters/15/15.1.mdx",
       "coreLessonIds": [
         "15.1",
@@ -396,7 +408,8 @@
         "15.10",
         "15.12",
         "15.13",
-        "15.14"
+        "15.14",
+        "15.15"
       ]
     },
     {
@@ -523,6 +536,9 @@
       "title": "String Matching Algorithms",
       "domainId": "algorithms",
       "entryLessonId": "15.2",
+      "practiceLessonIds": [
+        "15.15"
+      ],
       "contentPath": "content/dsa/chapters/15/15.2.mdx",
       "coreLessonIds": [
         "15.2",
@@ -1877,7 +1893,7 @@
     },
     {
       "id": "8.9",
-      "title": "Fast UNION Implementations (Quick FIND)",
+      "title": "Weighted Quick Union and Path Compression",
       "chapterNumber": 8,
       "chapterTitle": "Disjoint Sets ADT",
       "order": 9,
@@ -2860,7 +2876,8 @@
       "order": 15,
       "contentPath": "content/dsa/chapters/15/15.15.mdx",
       "topicIds": [
-        "string-matching"
+        "string-matching",
+        "string-data-structures"
       ]
     },
     {

@@ -1,0 +1,99 @@
+:root {
+  --motion-feedback: 120ms;
+  --motion-reveal: 180ms;
+  --motion-progress: 180ms;
+  --motion-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+.auth-field input,
+.curriculum-search-field,
+.phase-shortcuts a,
+.topic-note-editor textarea,
+.quiz-option,
+.lesson-toc li a,
+.lesson-topic-nav li a,
+.java-lab-status {
+  transition: background-color var(--motion-feedback) ease,
+    border-color var(--motion-feedback) ease,
+    color var(--motion-feedback) ease;
+}
+
+.java-lab-code li[aria-current="step"],
+.java-lab-code li[aria-current="step"] > span,
+.java-lab-array li:is([data-active="true"], [data-changed="true"]),
+.java-lab-locals > div[data-changed="true"] {
+  transition: background-color var(--motion-feedback) ease,
+    border-color var(--motion-feedback) ease,
+    color var(--motion-feedback) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-primary:not(:disabled, [aria-disabled="true"]),
+  .button-secondary:not(:disabled, [aria-disabled="true"]) {
+    transition-property: background-color, border-color, color, filter;
+  }
+
+  :is(.button-primary, .button-secondary):active:not(:disabled, [aria-disabled="true"]) {
+    filter: brightness(.9);
+  }
+
+  .app-nav-more > svg,
+  .lesson-topic-nav summary > svg,
+  .lesson-notes .lesson-disclosure > svg:last-child,
+  .lesson-disclosure[aria-expanded] > svg:last-child,
+  .java-lab-toggle > svg {
+    transition: transform var(--motion-reveal) var(--motion-out);
+  }
+
+  .lesson-topic-nav[open] > ol,
+  .lesson-notes[open] > .lesson-notes-content,
+  .java-lab-embedded .java-lab-body[data-expanded="true"],
+  .quiz-result {
+    animation: motion-feedback-entry var(--motion-reveal) ease-out;
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .app-nav-secondary[data-expanded="true"] {
+    animation: motion-menu-entry var(--motion-reveal) var(--motion-out);
+  }
+}
+
+@media (max-width: 1179px) and (prefers-reduced-motion: no-preference) {
+  .lesson-toc ol[data-expanded="true"],
+  .lesson-companion-tools[data-expanded="true"] {
+    animation: motion-feedback-entry var(--motion-reveal) ease-out;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .lesson-curriculum-content[data-expanded="true"] {
+    animation: motion-feedback-entry var(--motion-reveal) ease-out;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .topic-row > svg,
+  .lesson-row > svg {
+    transition: translate var(--motion-feedback) var(--motion-out);
+  }
+
+  :is(.topic-row, .lesson-row):hover > svg {
+    translate: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-feedback: 0ms;
+    --motion-progress: 0ms;
+  }
+}
+
+@keyframes motion-menu-entry {
+  from { opacity: .92; translate: 0 -4px; }
+}
+
+@keyframes motion-feedback-entry {
+  from { opacity: .92; }
+}
