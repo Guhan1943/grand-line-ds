@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, ChevronDown, Maximize2, Minimize2, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import { useBrowserDraft } from "@/lib/use-browser-draft";
 import { useEffect, useId, useRef, useState } from "react";
 import { javaExamples, type JavaExampleId } from "@/features/java-lab/examples";
 import type { LessonJavaExample } from "@/features/java-lab/lesson-example";
@@ -10,18 +11,18 @@ import { explainSearchComparison, explainStep, javaTraceSchema, type JavaStep, t
 
 type ExampleChoice = JavaExampleId | "lesson";
 
-export function JavaLab({ example = "search", lessonExample, embedded = false }: {
+export function JavaLab({ example = "search", lessonExample, embedded = false, userId = null }: {
   example?: JavaExampleId;
   lessonExample?: LessonJavaExample;
   embedded?: boolean;
+  userId?: string | null;
 }) {
   const id = useId();
   const [selected, setSelected] = useState<ExampleChoice>(lessonExample ? "lesson" : example);
-  const [source, setSource] = useState<string>(lessonExample?.source ?? javaExamples[example].source);
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
   const [prediction, setPrediction] = useState<"idle" | "guess" | "revealed">("idle");
-  const [run, setRun] = useState<JavaTrace | null>(null);
+  const [execution, setExecution] = useState<{ source: string; trace: JavaTrace } | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [showTrace, setShowTrace] = useState(false);
   const [message, setMessage] = useState("");
@@ -32,6 +33,10 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
   const lineNumbers = useRef<HTMLPreElement>(null);
 
   const preset = exampleFor(selected);
+  const draftId = selected === "lesson" ? "lesson:" + lessonExample?.lessonId : "example:" + selected;
+  const [draft, saveDraft] = useBrowserDraft(userId, "lab", draftId);
+  const source = draft ?? preset.source;
+  const run = execution?.source === source ? execution.trace : null;
   const step = run?.steps[stepIndex];
   const previous = run?.steps[stepIndex - 1];
   const lines = source.split(/\r?\n/);
@@ -55,6 +60,15 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
     };
   }, [embedded]);
   useEffect(() => {
+    if (!embedded || !expanded || window.location.hash !== "#lesson-java-lab") return;
+    const frame = window.requestAnimationFrame(() => {
+      const lab = document.getElementById("lesson-java-lab");
+      lab?.scrollIntoView({ block: "start", behavior: "instant" });
+      lab?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [embedded, expanded]);
+  useEffect(() => {
     const pane = codePane.current;
     const active = activeLine.current;
     if (!pane || !active) return;
@@ -69,8 +83,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
 
   function loadExample(next: ExampleChoice) {
     setSelected(next);
-    setSource(exampleFor(next).source);
-    setRun(null);
+    setExecution(null);
     setMessage("");
     setShowTrace(false);
     setPrediction("idle");
@@ -81,7 +94,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
     const controller = new AbortController();
     activeRun.current = controller;
     setPending(true);
-    setRun(null);
+    setExecution(null);
     setShowTrace(false);
     setPrediction("idle");
     setMessage("");
@@ -98,7 +111,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
         return;
       }
       const result = javaTraceSchema.parse(payload);
-      setRun(result);
+      setExecution({ source, trace: result });
       setStepIndex(0);
       setShowTrace(result.steps.length > 0);
     } catch {
@@ -167,7 +180,7 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
                 {viewingTrace ? "Edit code" : "View trace"}
               </button>
             ) : null}
-            <button className="button-secondary java-lab-reset" disabled={pending || (source === preset.source && !run)} onClick={() => loadExample(selected)} type="button">
+            <button className="button-secondary java-lab-reset" disabled={pending || (source === preset.source && !run)} onClick={() => { saveDraft(null); loadExample(selected); }} type="button">
               <RotateCcw aria-hidden="true" size={14} />Reset example
             </button>
           </div>
@@ -199,8 +212,8 @@ export function JavaLab({ example = "search", lessonExample, embedded = false }:
                     if (lineNumbers.current) lineNumbers.current.scrollTop = event.currentTarget.scrollTop;
                   }}
                   spellCheck={false} value={source} onChange={(event) => {
-                    setSource(event.target.value);
-                    setRun(null);
+                    saveDraft(event.target.value === preset.source ? null : event.target.value);
+                    setExecution(null);
                     setMessage("");
                   }} />
               </div>

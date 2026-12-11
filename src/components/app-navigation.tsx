@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, Bookmark, ChevronDown, CircleHelp, LayoutDashboard, LogIn, LogOut, StickyNote } from "lucide-react";
+import { BookOpenText, Bookmark, ChartNoAxesColumn, ChevronDown, CircleHelp, CodeXml, LayoutDashboard, LogIn, LogOut, StickyNote } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -13,7 +13,10 @@ const learningLinks = [
   { href: "/curriculum", label: "Curriculum", Icon: BookOpenText },
   { href: "/quizzes", label: "Quizzes", Icon: CircleHelp },
 ];
+const practice = { href: "/practice", label: "Practice", Icon: CodeXml };
 const libraryLinks = [
+  practice,
+  { href: "/visualizations", label: "Visualizations", Icon: ChartNoAxesColumn },
   { href: "/bookmarks", label: "Bookmarks", Icon: Bookmark },
   { href: "/notes", label: "Notes", Icon: StickyNote },
 ];
@@ -36,7 +39,8 @@ export function AppNavigation({ signedIn }: { signedIn: boolean }) {
   function renderLink({ href, label, Icon }: (typeof learningLinks)[number]) {
     const active = pathname === href
       || (href === "/curriculum" && (pathname.startsWith("/topics/") || pathname.startsWith("/learn/")))
-      || (href === "/quizzes" && pathname.startsWith("/quizzes/"));
+      || (href === "/quizzes" && pathname.startsWith("/quizzes/"))
+      || (href === "/practice" && pathname.startsWith("/practice/"));
 
     return (
       <Link aria-current={active ? "page" : undefined} className="app-nav-link" href={href} key={href} onClick={() => setMenuOpen(false)}>
@@ -61,6 +65,7 @@ export function AppNavigation({ signedIn }: { signedIn: boolean }) {
       <div className="app-nav-primary">
         {signedIn && renderLink(dashboard)}
         {learningLinks.map(renderLink)}
+        {!signedIn && renderLink(practice)}
         {!signedIn && renderLink(signIn)}
       </div>
       {signedIn && <>

@@ -26,7 +26,7 @@ export default async function QuizPage({ params }: QuizPageProps) {
           {history.length > 0 && <a href="#quiz-history-heading">View attempt history</a>}
         </div>
       </header>
-      <QuizRunner quizId={quiz.id} questions={quiz.questions} />
+      <QuizRunner userId={userId} quizId={quiz.id} questions={quiz.questions} />
       <section className="quiz-history" aria-labelledby="quiz-history-heading">
         <h2 id="quiz-history-heading" tabIndex={-1}><Clock3 aria-hidden="true" size={17} />Attempt history</h2>
         {history.length ? (

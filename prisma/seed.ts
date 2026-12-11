@@ -1,6 +1,7 @@
 import { Prisma } from "../src/generated/prisma/client";
 import { getPrisma } from "../src/lib/prisma";
 import manifest from "../content/dsa/manifest.json";
+import { challengeDefinitions } from "../src/features/challenges/catalog";
 import { starterQuizzes } from "../src/features/quizzes/content";
 
 let prisma: ReturnType<typeof getPrisma> | undefined;
@@ -69,6 +70,11 @@ async function main() {
       VALUES ${Prisma.join(lessonTopicValues)}
       ON CONFLICT ("lessonId", "topicId") DO NOTHING
     `);
+
+    await tx.challengeDefinition.createMany({
+      data: challengeDefinitions.map(({ id: challengeId, revision, topicId }) => ({ challengeId, revision, topicId })),
+      skipDuplicates: true,
+    });
   }, { maxWait: 10_000, timeout: 60_000 });
 
   await prisma.$transaction(async (tx) => {

@@ -1,14 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { useBrowserDraft } from "@/lib/use-browser-draft";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { submitQuizAction, type QuizActionResult } from "@/features/quizzes/actions";
 import type { QuizOption } from "@/features/quizzes/domain";
 
 type QuizQuestion = { id: string; prompt: string; options: QuizOption[] };
 
-export function QuizRunner({ quizId, questions }: { quizId: string; questions: QuizQuestion[] }) {
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+function parseAnswers(draft: string | null, questions: QuizQuestion[]): Record<string, string> {
+  if (!draft) return {};
+  try {
+    const saved: unknown = JSON.parse(draft);
+    if (!saved || typeof saved !== "object") return {};
+    return Object.fromEntries(questions.flatMap(({ id, options }) => {
+      const choice = (saved as Record<string, unknown>)[id];
+      return typeof choice === "string" && options.some(({ id: optionId }) => optionId === choice) ? [[id, choice]] : [];
+    }));
+  } catch {
+    return {};
+  }
+}
+
+export function QuizRunner({ userId, quizId, questions }: { userId: string; quizId: string; questions: QuizQuestion[] }) {
+  const [draft, saveDraft] = useBrowserDraft(userId, "quiz", quizId);
+  const answers = parseAnswers(draft, questions);
   const [result, setResult] = useState<Extract<QuizActionResult, { ok: true }> | null>(null);
   const [message, setMessage] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -27,17 +43,23 @@ export function QuizRunner({ quizId, questions }: { quizId: string; questions: Q
     }
     setMessage("");
     startTransition(async () => {
-      const response = await submitQuizAction({
-        quizId,
-        answers: questions.map((question) => ({ questionId: question.id, selectedAnswer: answers[question.id] })),
-      });
-      if (!response.ok) setMessage(response.message);
-      else setResult(response);
+      try {
+        const response = await submitQuizAction({
+          quizId,
+          answers: questions.map((question) => ({ questionId: question.id, selectedAnswer: answers[question.id] })),
+        });
+        if (!response.ok) setMessage(response.message);
+        else {
+          setResult(response);
+          saveDraft(null, draft);
+        }
+      } catch {
+        setMessage("Your answers are still in this browser. Try submitting again.");
+      }
     });
   }
 
   function retry() {
-    setAnswers({});
     setResult(null);
     questionList.current?.focus();
   }
@@ -65,9 +87,9 @@ export function QuizRunner({ quizId, questions }: { quizId: string; questions: Q
                     return (
                       <label className={`quiz-option${isCorrect ? " is-correct" : ""}${isSelectedIncorrect ? " is-incorrect" : ""}`} key={option.id}>
                         <input
-                          checked={answers[question.id] === option.id}
+                          checked={(reviewed?.selectedAnswer ?? answers[question.id]) === option.id}
                           name={question.id}
-                          onChange={() => setAnswers((current) => ({ ...current, [question.id]: option.id }))}
+                          onChange={() => saveDraft(JSON.stringify({ ...answers, [question.id]: option.id }))}
                           type="radio"
                           value={option.id}
                         />
