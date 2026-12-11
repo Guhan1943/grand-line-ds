@@ -1,10 +1,13 @@
+import { analyticsWindowDays } from "@/features/analytics/domain";
+import { getLearningAnalytics } from "@/features/analytics/service";
 import { ArrowRight, BookOpenText, Bookmark, ChartNoAxesColumn, CircleHelp, Compass, FlaskConical, History } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getProfile } from "@/features/workspace-services/service";
 import { auth } from "@/auth";
 import { getDashboardLearningData } from "@/features/progress/service";
 import { getDashboardQuizData } from "@/features/quizzes/service";
-import { curriculumManifest, getLessonHref, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLesson, getLessonHref, getTopic } from "@/lib/curriculum";
 import { readOptionalLearningData } from "@/lib/prisma";
 import styles from "./dashboard.module.css";
 
@@ -18,16 +21,31 @@ export default async function DashboardPage() {
   if (!session?.user) redirect("/login?callbackUrl=%2Fdashboard");
   if (!session.user.id) redirect("/login?callbackUrl=%2Fdashboard");
   const userId = session.user.id;
-  const [learning, quizzes] = await Promise.all([
+  const [learning, quizzes, analytics, profile] = await Promise.all([
     getDashboardLearningData(userId),
     readOptionalLearningData(() => getDashboardQuizData(userId)),
+    readOptionalLearningData(() => getLearningAnalytics(userId)),
+    readOptionalLearningData(() => getProfile(userId)),
   ]);
   const resume = learning.resume;
-  const lesson = resume ?? curriculumManifest.lessons[0];
-  const topic = resume ? getTopic(resume.topicId) : curriculumManifest.topics[0];
+  const progress = analytics?.topics.find(({ id }) => id === resume?.topicId);
+  const resumeCompleted = Boolean(resume && progress?.completedLessonIds.includes(resume.id));
+  const assessment = resumeCompleted && progress?.mastery === "Ready to verify" ? progress : null;
+  const currentTopicIndex = analytics?.topics.findIndex(({ id }) => id === resume?.topicId) ?? -1;
+  const next = progress?.nextLessonId ? progress
+    : analytics?.topics.slice(currentTopicIndex + 1).find(({ nextLessonId }) => nextLessonId)
+      ?? analytics?.topics.find(({ nextLessonId }) => nextLessonId);
+  const continuing = Boolean(resume && !resumeCompleted);
+  const nextLesson = next?.nextLessonId && getLesson(next.nextLessonId);
+  const lesson = (continuing ? resume : nextLesson) || curriculumManifest.lessons[0];
+  const topic = getTopic(continuing ? resume!.topicId : next?.id ?? curriculumManifest.topics[0].id);
+  const courseComplete = Boolean(analytics && analytics.lessonsCompleted === analytics.lessonsTotal && !assessment);
+  const nextHref = assessment ? "/topics/" + assessment.id : courseComplete ? "/activity" : getLessonHref(lesson.id, topic?.id);
+  const title = assessment?.title ?? (courseComplete ? "Core path complete" : lesson.title);
+  const action = assessment ? "Review topic and take a check" : courseComplete ? "Review your activity" : continuing ? "Resume lesson" : resume ? "Start next lesson" : "Start lesson";
   const lessonNumber = (topic?.coreLessonIds.indexOf(lesson.id) ?? -1) + 1;
   const completedPercent = Math.round(100 * learning.completedTopicCount / learning.topicCount);
-  const name = session.user.name?.trim().split(/\s+/)[0];
+  const name = (profile?.name ?? session.user.name)?.trim().split(/\s+/)[0];
 
   return (
     <div className={styles.dashboard}>
@@ -36,9 +54,31 @@ export default async function DashboardPage() {
         {name && <p>Welcome{resume ? " back" : ""}, {name}.</p>}
       </header>
 
+      <section aria-labelledby="resume-heading" className={styles.panel + " " + styles.resume}>
+        <div className={styles.resumeLesson}>
+          <div className={styles.lessonIcon}><BookOpenText size={24} aria-hidden="true" /></div>
+          <div>
+            <h2 id="resume-heading">{resume ? "Continue learning" : "Start learning"}</h2>
+            <h3>{title}</h3>
+            {!assessment && !courseComplete && <p className={styles.lessonMeta}>
+              {topic?.title}
+              {topic && lessonNumber > 0 && <span>Lesson {lessonNumber} of {topic.coreLessonIds.length}</span>}
+            </p>}
+          </div>
+        </div>
+        <div className={styles.resumeActions}>
+          <Link className="button-primary" href={nextHref}>{action} <ArrowRight size={17} aria-hidden="true" /></Link>
+          {!assessment && !courseComplete && (
+            <Link className={styles.actionLink} href={"/visualizer?lesson=" + lesson.id}>
+              <FlaskConical size={16} aria-hidden="true" /> Open in Java Lab
+            </Link>
+          )}
+        </div>
+      </section>
+
       <section aria-label="Learning overview" className={styles.metrics}>
         <div className={styles.metric}>
-          <span className={styles.metricLabel}><ChartNoAxesColumn size={16} aria-hidden="true" />Topics studied</span>
+          <span className={styles.metricLabel}><ChartNoAxesColumn size={16} aria-hidden="true" />Topics marked studied</span>
           <strong>{learning.completedTopicCount}<span> / {learning.topicCount}</span></strong>
           <div aria-hidden="true" className={styles.meter}><span style={{ width: `${completedPercent}%` }} /></div>
         </div>
@@ -62,27 +102,23 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <div className={styles.panels}>
-        <section aria-labelledby="resume-heading" className={`${styles.panel} ${styles.resume}`}>
-          <h2 id="resume-heading">{resume ? "Continue learning" : "Start learning"}</h2>
-          <div className={styles.resumeLesson}>
-            <div className={styles.lessonIcon}><BookOpenText size={25} aria-hidden="true" /></div>
-            <h3>{lesson.title}</h3>
-            <p className={styles.lessonMeta}>
-              {topic?.title}
-              {topic && lessonNumber > 0 && <span>Lesson {lessonNumber} of {topic.coreLessonIds.length}</span>}
-            </p>
-          </div>
-          <div className={styles.resumeActions}>
-            <Link className="button-primary" href={getLessonHref(lesson.id, topic?.id)}>
-              {resume ? "Resume lesson" : "Start lesson"} <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <Link className={styles.actionLink} href={`/visualizer?lesson=${lesson.id}`}>
-              <FlaskConical size={16} aria-hidden="true" /> Open in Java Lab
-            </Link>
-          </div>
+      {analytics && (
+        <section className={styles.analytics} aria-labelledby="learning-evidence">
+          <header className={styles.panelHeader}>
+            <h2 id="learning-evidence">Learning evidence</h2>
+            <Link className={styles.actionLink} href="/activity">View activity <ArrowRight size={15} aria-hidden="true" /></Link>
+          </header>
+          <dl className={styles.evidence}>
+            <div><dt>Core lessons completed</dt><dd>{analytics.lessonsCompleted} / {analytics.lessonsTotal}</dd></div>
+            <div><dt>Topics mastered</dt><dd>{analytics.masteryCount} / {learning.topicCount}</dd></div>
+            <div><dt>Challenges passed</dt><dd>{analytics.challengeCompleted} / {analytics.challengeTotal}</dd></div>
+            <div><dt>Study time · last {analyticsWindowDays} days</dt><dd>{analytics.studySeconds / 60} min</dd></div>
+          </dl>
+          <p className={styles.metricDetail}>Use Mark lesson complete to count a core lesson. The curriculum also includes related reading and worked practice.</p>
         </section>
+      )}
 
+      <div className={styles.panels}>
         <section aria-labelledby="phase-heading" className={`${styles.panel} ${styles.phases}`}>
           <header className={styles.panelHeader}>
             <h2 id="phase-heading">Progress by phase</h2>

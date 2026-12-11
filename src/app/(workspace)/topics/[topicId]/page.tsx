@@ -1,3 +1,4 @@
+import { practiceChallenges } from "@/features/challenges/catalog";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -49,6 +50,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
   const domain = curriculumManifest.domains.find((item) => item.id === topic.domainId);
   const coreLessons = getLessonsForTopic(topicId);
   const practiceLessons = getPracticeLessonsForTopic(topicId);
+  const challenges = practiceChallenges.filter((challenge) => challenge.topicId === topicId);
   const relatedLessons = getRelatedLessonsForTopic(topicId).filter((lesson) => !topic.practiceLessonIds?.includes(lesson.id));
   const [quizzes, userId] = await Promise.all([
     readOptionalLearningData(() => getQuizzesForTopic(topicId)),
@@ -73,6 +75,22 @@ export default async function TopicPage({ params }: TopicPageProps) {
         </ol>
       </section>
       <TopicPractice lessons={practiceLessons} topicId={topicId} />
+      {challenges.length > 0 && (
+        <section className="topic-lesson-section" aria-labelledby="topic-challenges-heading">
+          <h2 id="topic-challenges-heading">Coding challenges</h2>
+          <ul className="lesson-list">
+            {challenges.map((challenge) => (
+              <li key={challenge.id}>
+                <Link className="lesson-row" href={`/practice/${challenge.id}`}>
+                  <span className="lesson-row-copy"><strong>{challenge.title}</strong><small>{challenge.difficulty} · {challenge.pattern}</small></span>
+                  <ArrowRight aria-hidden="true" size={17} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {quizzes && quizzes.length > 0 && <section className="topic-knowledge-checks" aria-labelledby="topic-quiz-heading">
         <div><h2 id="topic-quiz-heading">Knowledge checks</h2><p>{userId ? "See what you remember before moving to the next topic." : "Sign in to take a knowledge check and save your score."}</p></div>
         <ul>{quizzes.map((quiz) => <li key={quiz.id}><Link href={`/quizzes/${quiz.id}`}><span><CircleHelp aria-hidden="true" size={17} /><strong>{quiz.title}</strong><small>{quiz.questionCount} questions</small></span><ArrowRight aria-hidden="true" size={17} /></Link></li>)}</ul>

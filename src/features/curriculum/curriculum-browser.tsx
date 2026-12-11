@@ -4,6 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { getLessonKeywords, normalizeLearningQuery } from "./search-terms";
 
 type CurriculumLesson = {
   id: string;
@@ -27,20 +28,18 @@ type CurriculumPhase = {
   topics: CurriculumTopic[];
 };
 
-function normalizeSearch(value: string) {
-  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
-}
-
 export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const search = normalizeSearch(query.trim());
+  const search = normalizeLearningQuery(query.trim());
   const terms = search.split(/\s+/).filter(Boolean);
   const searching = terms.length > 0;
   const searchingByNumber = /^\d+\.\d+$/.test(search);
+  const best = searching ? phases.flatMap(({ topics }) => topics).flatMap(({ lessons }) => lessons)
+    .find((lesson) => !lesson.related && (lesson.id === search || normalizeLearningQuery(lesson.title) === search)) : undefined;
 
   function matches(text: string) {
-    const normalized = normalizeSearch(text);
+    const normalized = normalizeLearningQuery(text);
     return terms.every((term) => normalized.includes(term));
   }
 
@@ -53,7 +52,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
       }
 
       const matchedLessons = topic.lessons.filter((lesson) => (
-        searchingByNumber ? lesson.id === search : matches(`${topic.title} ${lesson.id} ${lesson.title}`)
+        lesson.id !== best?.id && (searchingByNumber ? lesson.id === search : matches(`${lesson.id} ${lesson.title} ${getLessonKeywords(lesson.id)}`))
       ));
       return matchedLessons.length ? [{ ...topic, matchedLessons }] : [];
     }),
@@ -76,7 +75,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
               id="curriculum-search"
               ref={inputRef}
               type="search"
-              placeholder="Topic, lesson, or lesson number"
+              placeholder="Topic, lesson, concept, or number"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -105,10 +104,20 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
         {searching && (
           <p>{topicCount > 0
             ? `${topicCount} matching ${topicCount === 1 ? "topic" : "topics"}`
-            : "No matching topics or lessons. Try another name or lesson number."}</p>
+            : best ? "One matching lesson" : "No matching topics or lessons. Try another name or lesson number."}</p>
         )}
       </div>
 
+      {best && (
+        <section className="topic-lesson-section" aria-labelledby="curriculum-best-match">
+          <h2 id="curriculum-best-match">Best match</h2>
+          <Link className="lesson-row" href={best.href}>
+            <span className="lesson-row-id">{best.id}</span>
+            <strong className="lesson-row-copy">{best.title}</strong>
+            <ArrowRight aria-hidden="true" size={17} />
+          </Link>
+        </section>
+      )}
       <div className="domain-list">
         {visiblePhases.map((phase) => (
           <section aria-labelledby={`domain-${phase.id}`} className="domain-section" key={phase.id}>

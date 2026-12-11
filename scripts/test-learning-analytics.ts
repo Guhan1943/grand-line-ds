@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import { countStudySessions, hasPassedCheck, studyIntervalStart, topicEvidence, windowStart } from "../src/features/analytics/domain";
+
+const instant = new Date("2026-12-11T04:22:59.999Z");
+assert.equal(studyIntervalStart(instant).toISOString(), "2026-12-11T04:22:30.000Z");
+assert.equal(studyIntervalStart(new Date("2026-12-11T09:52:59.999+05:30")).getTime(), studyIntervalStart(instant).getTime());
+assert.equal(windowStart(instant).toISOString(), "2026-11-11T04:22:59.999Z");
+assert.equal(countStudySessions([]), 0);
+const slots = ["00:00", "00:30", "00:30", "02:30", "05:00"].map((time) => new Date("2026-12-11T04:" + time + "Z"));
+assert.equal(countStudySessions(slots.reverse()), 2);
+assert.equal(hasPassedCheck(0, 10), false);
+assert.equal(hasPassedCheck(0, 0), false);
+assert.equal(hasPassedCheck(11, 10), false);
+assert.equal(hasPassedCheck(7, 9), false);
+assert.equal(hasPassedCheck(8, 10), true);
+assert.equal(topicEvidence(2, 1, true, true, 1, 1), "Keep learning");
+assert.equal(topicEvidence(2, 2, false, false, 0, 0), "Lessons complete · assessment unavailable");
+assert.equal(topicEvidence(2, 2, true, false, 1, 1), "Ready to verify");
+assert.equal(topicEvidence(2, 2, true, true, 1, 0), "Ready to verify");
+assert.equal(topicEvidence(2, 2, true, true, 1, 1), "Mastered");
+assert.equal(topicEvidence(2, 2, false, false, 1, 1), "Mastered");
+console.log("Learning analytics session windows, timezone, missing evidence, assessment thresholds, and separate completion passed.");

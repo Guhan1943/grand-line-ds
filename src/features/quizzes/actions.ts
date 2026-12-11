@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { notify } from "@/features/workspace-services/service";
 import { getCurrentUserId } from "@/lib/current-user";
 import { quizSubmissionSchema } from "@/features/quizzes/schemas";
 import { submitQuizAttempt } from "@/features/quizzes/service";
@@ -30,6 +31,12 @@ export async function submitQuizAction(input: unknown): Promise<QuizActionResult
   }
   if (!result) return { ok: false, message: "This quiz or one of your answers is no longer available. Refresh and try again." };
 
+  await notify(userId, {
+    kind: "QUIZ_RESULT", reference: result.attempt.id,
+    title: "Quiz submitted · " + result.attempt.score + "/" + result.attempt.totalQuestions + " correct",
+    href: "/quizzes/" + parsed.data.quizId + "/attempts/" + result.attempt.id,
+  });
+  revalidatePath("/notifications");
   revalidatePath("/quizzes");
   revalidatePath(`/quizzes/${parsed.data.quizId}`);
   revalidatePath("/dashboard");

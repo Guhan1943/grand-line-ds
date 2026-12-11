@@ -4,24 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUserId } from "@/lib/current-user";
 import { getTopic } from "@/lib/curriculum";
 import { getPrisma } from "@/lib/prisma";
-import { lessonIdSchema, noteSchema, topicCompletionSchema, topicIdSchema, type StudentActionResult } from "@/features/progress/schemas";
-import { recordLessonView, setTopicStudied } from "@/features/progress/service";
-
-export async function recordLessonViewAction(input: unknown, topicInput?: unknown): Promise<StudentActionResult> {
-  const parsed = lessonIdSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "This lesson could not be saved." };
-  const userId = await getCurrentUserId();
-  if (!userId) return { ok: false, message: "Sign in to save your learning progress." };
-
-  const topic = topicIdSchema.optional().safeParse(topicInput);
-  if (!topic.success) return { ok: false, message: "This topic is not available." };
-
-  const saved = await recordLessonView(userId, parsed.data, topic.data);
-  if (!saved) return { ok: false, message: "This lesson is not part of the curriculum." };
-  revalidatePath("/");
-  revalidatePath("/dashboard");
-  return { ok: true };
-}
+import { noteSchema, topicCompletionSchema, topicIdSchema, type StudentActionResult } from "@/features/progress/schemas";
+import { setTopicStudied } from "@/features/progress/service";
 
 export async function setTopicCompletionAction(input: unknown): Promise<StudentActionResult> {
   const parsed = topicCompletionSchema.safeParse(input);

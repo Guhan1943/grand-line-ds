@@ -31,7 +31,7 @@ export default async function VisualizerPage({ searchParams }: { searchParams: P
   const lessonIndex = topicLessons.findIndex(({ id }) => id === lessonInfo?.id);
   const previous = lessonIndex >= 0 ? topicLessons[lessonIndex - 1] : undefined;
   const next = lessonIndex >= 0 ? topicLessons[lessonIndex + 1] : undefined;
-  const userId = topic ? await getCurrentUserId() : null;
+  const userId = await getCurrentUserId();
   const progress = topic && userId ? await readOptionalLearningData(() => getTopicProgressStatus(userId, topic.id)) : null;
   const Reference: ComponentType<MDXProps> | undefined = lessonInfo ? lessonContentModules[lessonInfo.id] : undefined;
 
@@ -58,7 +58,7 @@ export default async function VisualizerPage({ searchParams }: { searchParams: P
         {Reference && <Reference components={{ LegacyHtml: LessonLabDescription }} />}
       </header>
       <div className="java-workspace-layout" data-lesson={Boolean(lessonInfo)}>
-        <JavaLab example={example} lessonExample={lessonExample} key={lessonExample?.lessonId ?? example} />
+        <JavaLab userId={userId} example={example} lessonExample={lessonExample} key={lessonExample?.lessonId ?? example} />
         {lessonInfo && (
           <aside className="java-workspace-companion" aria-label="Lesson guide">
             <header>

@@ -81,6 +81,7 @@ export function TopicLearningControls({
         </button>
       )}
       {message && <p className="student-action-message" role="status">{message}</p>}
+      {variant !== "bookmark" && <p className="student-feature-prompt">Use this topic status for your own tracking. Mark each core lesson complete on its lesson page.</p>}
       {variant !== "bookmark" && studied && <span className="student-status"><Check aria-hidden="true" size={14} /> {mastered ? "Topic mastered" : "Topic studied"}</span>}
       {variant !== "bookmark" && status === "IN_PROGRESS" && <span className="student-status"><RotateCcw aria-hidden="true" size={14} /> In progress</span>}
     </div>

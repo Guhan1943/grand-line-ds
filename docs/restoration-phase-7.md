@@ -1,0 +1,10 @@
+# Phase 7 · Data portability
+
+Status **Complete** for local acceptance.
+
+- Added protected `/data-privacy` and `/api/data-portability` with versioned JSON download, size and schema validation, a preview bound to the learner and exact upload, merge, and confirmed replacement. The replacement transaction covers personal collections. It keeps existing verified evidence and unrelated authentication records.
+- Backup data includes display name, preferences, bookmarks, topic notes and resume records, experiments, templates, lesson completions, active study intervals, quiz results with answer feedback, and finalized challenge attempts and assistance. Authentication data, submission sources and request identifiers are excluded.
+- Verified history can restore from a same-account, server-signed export. Another account can import the personal collections from a file it already holds. Edited files cannot award quiz results, study intervals or challenge credit. Recognized legacy local backups can merge a core resume pointer and compatible trace inputs. Their prior grades and activity lack server provenance.
+- Reuses the Auth.js session, Prisma transactions, curriculum membership, settings contracts and visualization validation. Added code under `src/features/portability`, the two routes, the account link and a database integration script. No migration was needed.
+- TypeScript and lint passed. PostgreSQL fixtures verified all supported record families, original answer relations, trust boundaries, token expiration and tampering, duplicates, repeat imports, legacy format and transaction rollback on a failed restoration. Chrome covered guest rejection, download and preview, invalid and oversized files, preserving a newer note on merge, replacing only after typing the confirmation, cross-account evidence exclusion and widths from 320 to 2560 px.
+- Backups are limited to 4 MB. The versioned contract restores signed evidence with the same signing key. Initial import supports the recognized legacy browser formats in merge mode and starts compatible legacy traces paused at their first step.

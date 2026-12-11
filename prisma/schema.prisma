@@ -14,18 +14,26 @@ enum ProgressStatus {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  name          String?
-  email         String         @unique
-  emailVerified DateTime?
-  image         String?
-  passwordHash  String?
-  progress      UserProgress[]
-  notes         UserNote[]
-  bookmarks     Bookmark[]
-  quizAttempts  QuizAttempt[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id                  String                @id @default(cuid())
+  name                String?
+  email               String                @unique
+  emailVerified       DateTime?
+  image               String?
+  passwordHash        String?
+  progress            UserProgress[]
+  notes               UserNote[]
+  bookmarks           Bookmark[]
+  quizAttempts        QuizAttempt[]
+  challengeAttempts   ChallengeAttempt[]
+  challengeAssistance ChallengeAssistance[]
+  workspacePreference WorkspacePreference?
+  notifications       Notification[]
+  lessonCompletions   LessonCompletion[]
+  studyIntervals      StudyInterval[]
+  experiments         Experiment[]
+  experimentTemplates ExperimentTemplate[]
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
 }
 
 model Phase {
@@ -37,20 +45,22 @@ model Phase {
 }
 
 model Topic {
-  id                String         @id
-  phaseId           String
-  phase             Phase          @relation(fields: [phaseId], references: [id], onDelete: Restrict)
-  slug              String         @unique
-  title             String
-  description       String?        @db.Text
-  estimatedDuration Int?
-  contentPath       String?
-  lessons           LessonTopic[]
-  progress          UserProgress[]
-  notes             UserNote[]
-  bookmarks         Bookmark[]
-  quizzes           Quiz[]
-  order             Int            @default(0)
+  id                   String                @id
+  phaseId              String
+  phase                Phase                 @relation(fields: [phaseId], references: [id], onDelete: Restrict)
+  slug                 String                @unique
+  title                String
+  description          String?               @db.Text
+  estimatedDuration    Int?
+  contentPath          String?
+  lessons              LessonTopic[]
+  progress             UserProgress[]
+  notes                UserNote[]
+  bookmarks            Bookmark[]
+  quizzes              Quiz[]
+  challengeDefinitions ChallengeDefinition[]
+  experiments          Experiment[]
+  order                Int                   @default(0)
 
   @@index([phaseId, order])
 }
@@ -83,6 +93,7 @@ model LessonTopic {
   topicId  String
   lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   topic    Topic  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  completions LessonCompletion[]
 
   @@id([lessonId, topicId])
   @@index([topicId, lessonId])
@@ -194,4 +205,153 @@ model QuizAnswer {
 
   @@unique([attemptId, questionId])
   @@index([questionId])
+}
+
+enum ChallengeAttemptStatus {
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  COMPILE_ERROR
+  RUNTIME_ERROR
+  TIMED_OUT
+  SERVICE_ERROR
+}
+
+model ChallengeDefinition {
+  challengeId String
+  revision    Int
+  topicId     String
+  topic       Topic                 @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  attempts    ChallengeAttempt[]
+  assistance  ChallengeAssistance[]
+
+  @@id([challengeId, revision])
+  @@index([topicId])
+}
+
+model ChallengeAssistance {
+  userId           String
+  challengeId      String
+  revision         Int
+  hintsRevealed    Int                 @default(0)
+  solutionRevealed Boolean             @default(false)
+  user             User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  definition       ChallengeDefinition @relation(fields: [challengeId, revision], references: [challengeId, revision], onDelete: Restrict)
+
+  @@id([userId, challengeId, revision])
+  @@index([challengeId, revision])
+}
+
+model ChallengeAttempt {
+  id               String                 @id @default(cuid())
+  userId           String
+  requestKey       String                 @db.Uuid
+  challengeId      String
+  revision         Int
+  sourceDigest     String                 @db.Char(64)
+  status           ChallengeAttemptStatus @default(RUNNING)
+  hintsRevealed    Int                    @default(0)
+  solutionRevealed Boolean                @default(false)
+  startedAt        DateTime               @default(now())
+  expiresAt        DateTime
+  completedAt      DateTime?
+  user             User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  definition       ChallengeDefinition    @relation(fields: [challengeId, revision], references: [challengeId, revision], onDelete: Restrict)
+
+  @@unique([userId, requestKey])
+  @@index([userId, startedAt, id])
+  @@index([userId, challengeId, startedAt, id])
+  @@index([challengeId, revision])
+}
+
+model Experiment {
+  id            String    @id @default(cuid())
+  userId        String
+  name          String
+  topicId       String?
+  configuration Json
+  cursor        Int       @default(0)
+  revision      Int       @default(1)
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic         Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([userId, archivedAt, updatedAt])
+  @@index([topicId])
+}
+
+model ExperimentTemplate {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  category      String
+  configuration Json
+  revision      Int      @default(1)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+}
+
+model LessonCompletion {
+  userId      String
+  lessonId    String
+  topicId     String
+  completedAt DateTime    @default(now())
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignment  LessonTopic @relation(fields: [lessonId, topicId], references: [lessonId, topicId], onDelete: Cascade)
+
+  @@id([userId, topicId, lessonId])
+  @@index([userId, completedAt])
+  @@index([lessonId, topicId])
+}
+
+model StudyInterval {
+  userId   String
+  startsAt DateTime
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, startsAt])
+}
+
+enum WorkspaceTheme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum NotificationKind {
+  LESSON_COMPLETE
+  QUIZ_RESULT
+  CHALLENGE_ACCEPTED
+}
+
+model WorkspacePreference {
+  userId          String          @id
+  theme           WorkspaceTheme  @default(SYSTEM)
+  reduceMotion    Boolean         @default(false)
+  playbackPercent Int             @default(100)
+  lessonNotices   Boolean         @default(true)
+  quizNotices     Boolean         @default(true)
+  challengeNotices Boolean        @default(true)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id         String           @id @default(cuid())
+  userId     String
+  kind       NotificationKind
+  reference  String
+  title      String
+  href       String
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, reference])
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
 }

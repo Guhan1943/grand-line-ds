@@ -1,3 +1,7 @@
+import { LessonCompletion } from "@/features/analytics/lesson-completion";
+import { hasCompletedLesson } from "@/features/analytics/service";
+import { StudyClock } from "@/features/analytics/study-clock";
+import { visualizations } from "@/features/visualizations/trace";
 import { ArrowDown, ArrowLeft, ArrowRight, BookOpenText, ChevronRight, CircleHelp, CirclePlay, CodeXml } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -53,15 +57,22 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     getCurrentUserId(),
     finishesTopic ? readOptionalLearningData(() => getQuizzesForTopic(topicId)) : null,
   ]);
-  const [progress, note] = await Promise.all([
+  const [progress, note, completed] = await Promise.all([
     topic && userId ? readOptionalLearningData(() => getTopicProgressStatus(userId, topicId)) : null,
     topic && userId ? readOptionalLearningData(() => getTopicNote(userId, topicId)) : null,
+    userId && isCoreLesson ? readOptionalLearningData(() => hasCompletedLesson(userId, topicId, lessonId)) : null,
   ]);
   const nextTopic = finishesTopic ? getNextTopic(topicId) : undefined;
   const nextLessonHref = next ? getLessonHref(next.id, topicId) : null;
   const nextTopicHref = nextTopic ? `/topics/${nextTopic.id}` : "/curriculum";
   const nextCheck = quizzes?.[0];
+  const quickNext = next && nextLessonHref ? { href: nextLessonHref, label: "Next: " + next.title, text: "Next" }
+    : finishesTopic ? nextCheck
+      ? { href: "/quizzes/" + nextCheck.id, label: "Take " + nextCheck.title, text: "Quiz" }
+      : { href: nextTopicHref, label: nextTopic ? "Next topic: " + nextTopic.title : "Back to curriculum", text: nextTopic ? "Next topic" : "Curriculum" }
+    : null;
   const javaExample = getLessonJavaExample(lesson.id);
+  const visualization = Object.entries(visualizations).find(([, entry]) => entry.lessonId === lesson.id);
 
   const heading = (
     <>
@@ -76,6 +87,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
           <span className="lesson-number"><span className="sr-only">Section </span>{lesson.id}</span>
           <h1>{lesson.title}</h1>
         </div>
+        {quickNext && <Link className="button-secondary lesson-quick-next" href={quickNext.href} aria-label={quickNext.label}>
+          {quickNext.text}<ArrowRight aria-hidden="true" size={14} />
+        </Link>}
         {javaExample && (
           <a aria-label="Jump to Java Lab" className="lesson-lab-jump button-secondary" href="#lesson-java-lab">
             <CodeXml aria-hidden="true" size={16} /><span><span className="lesson-lab-verb">Jump to </span>Java Lab</span><ArrowDown aria-hidden="true" size={14} />
@@ -149,10 +163,19 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
 
   return (
     <>
-      {userId && isCoreLesson && <RecordLessonView lessonId={lesson.id} topicId={topicId} />}
+      {userId && isCoreLesson && <><RecordLessonView lessonId={lesson.id} topicId={topicId} /><StudyClock /></>}
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
         <div className="lesson-content" id="lesson-body"><Content /></div>
-        {javaExample && <div id="lesson-java-lab"><JavaLab embedded lessonExample={javaExample} key={lesson.id} /></div>}
+        {visualization && (
+          <Link className="button-secondary" href={`/visualizations?operation=${visualization[0]}`}>
+            Visualize {visualization[1].title}
+          </Link>
+        )}
+        {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
+
+        {userId && isCoreLesson && completed !== null && (
+          <LessonCompletion lessonId={lesson.id} topicId={topicId} initialCompleted={completed} />
+        )}
 
         {finishesTopic && topic && (
           <section aria-labelledby="topic-finish-heading" className="lesson-finish" id="finish-topic">

@@ -1,0 +1,46 @@
+.page { gap: 24px; }
+.stats, .filters, .buttons { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.stats { margin: 0; gap: 24px; }
+.stats div { display: grid; gap: 3px; }
+.stats dt, .meta, .attempt time { color: var(--muted); font-size: 13px; }
+.stats dd { margin: 0; font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.filters label { display: grid; min-inline-size: 0; max-inline-size: 100%; gap: 5px; font-size: 13px; font-weight: 600; }
+.filters input, .filters select, .panel textarea {
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--foreground);
+  color-scheme: inherit;
+}
+.list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.list li { border-block-start: 1px solid var(--border); }
+.listLink { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 13px 9px; }
+.listLink:hover { background: var(--surface-raised); }
+.listLink strong, .listLink .meta { display: block; overflow-wrap: anywhere; }
+.listLink svg { color: var(--accent-teal); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 18px; align-items: start; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.panel { display: grid; gap: 11px; min-width: 0; padding: clamp(14px, 2vw, 24px); border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+.panel h2, .panel h3, .panel p { margin: 0; }
+.panel h2 { font-size: 18px; font-weight: 650; }
+.panel h3 { font-size: 14px; font-weight: 650; margin-block-start: 7px; }
+.panel textarea, .example pre { font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.panel textarea { resize: vertical; width: 100%; }
+.panel > :is(a, button) { justify-self: start; }
+.bullets { margin: 0; padding-inline-start: 20px; }
+ul.bullets { list-style: disc; }
+ol.bullets { list-style: decimal; }
+.bullets a { color: var(--accent-teal); text-decoration: underline; text-underline-offset: 3px; }
+.example { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.example div { min-width: 0; }
+.example dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.example dd { margin: 3px 0 0; }
+.example pre { margin: 0; padding: 8px; overflow: auto; border-radius: 7px; background: var(--surface-raised); }
+.attempt { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; font-size: 13px; }
+@media (max-width: 790px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
