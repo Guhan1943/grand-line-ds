@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
 const auth = fs.readFileSync("src/auth.ts", "utf8");
+const authForm = fs.readFileSync("src/features/auth/auth-form.tsx", "utf8");
 const login = fs.readFileSync("src/app/(workspace)/login/page.tsx", "utf8");
 const register = fs.readFileSync("src/app/(workspace)/register/page.tsx", "utf8");
 const dashboard = fs.readFileSync("src/app/(workspace)/dashboard/page.tsx", "utf8");
@@ -17,4 +18,7 @@ assert.match(login, /auth\(\)\)\?\.user\?\.id\)\s*redirect\(returnTo\)/,
 assert.match(register, /auth\(\)\)\?\.user\?\.id\)\s*redirect\(returnTo\)/,
   "Registration should redirect authenticated users with an ID to the safe return path");
 
-console.log("Auth session redirect-loop checks passed.");
+assert.match(authForm, /<form\b[^>]*\bmethod="post"/,
+  "Registration and sign-in must use POST even without the client submit handler");
+
+console.log("Auth session redirects and credential form checks passed.");

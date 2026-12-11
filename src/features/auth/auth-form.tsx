@@ -43,8 +43,9 @@ export function AuthForm({ mode, callbackUrl }: { mode: Mode; callbackUrl?: stri
   const passwordError = fieldError("password");
   const passwordHelp = [passwordError && "auth-password-error", isRegister && "auth-password-help"].filter(Boolean).join(" ");
 
+  // Keep credentials in the request body if the browser submits before React is ready.
   return (
-    <form className="auth-form" noValidate onSubmit={isRegister ? registerForm.handleSubmit(submit) : loginForm.handleSubmit(submit)}>
+    <form className="auth-form" method="post" noValidate onSubmit={isRegister ? registerForm.handleSubmit(submit) : loginForm.handleSubmit(submit)}>
       {isRegister && (
         <div className="auth-field">
           <label htmlFor="auth-name">Name</label>
@@ -64,7 +65,7 @@ export function AuthForm({ mode, callbackUrl }: { mode: Mode; callbackUrl?: stri
         {isRegister && <span className="auth-help" id="auth-password-help">Use at least 10 characters.</span>}
       </div>
       {serverError && <p className="auth-alert" role="alert">{serverError}</p>}
-      <button className="button-primary auth-submit" disabled={pending} type="submit">{isRegister ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}</button>
+      <button className="button-primary auth-submit" disabled={pending || !form.formState.isReady} type="submit">{isRegister ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}</button>
       <p className="auth-switch">{isRegister ? "Already have an account?" : "New to Grand Line DSA?"} <Link href={callbackUrl ? { pathname: alternatePath, query: { callbackUrl } } : alternatePath}>{isRegister ? "Sign in" : "Create an account"}</Link></p>
     </form>
   );
