@@ -162,9 +162,9 @@
   "1.25": {
     "kind": "algorithm",
     "prerequisite": "1.24",
-    "prompt": "Expand T(n) = 2T(n−1) + 1 with T(0) = 1 and count the leaves.",
-    "reasoning": "There are 2ᵈ nodes at depth d, including 2ⁿ leaves. One unit per node gives 2^(n+1) − 1 units. Depth is n even though total work is exponential.",
-    "transfer": "Replace the two recursive calls with one and compare work and depth."
+    "prompt": "A recurrence splits n into n/4 and 3n/4 with a linear combine cost. Starting at n = 64, compare the sum at depth two with the longest-branch bound.",
+    "reasoning": "The first split gives 16 and 48, then depth two gives 4, 12, 12, and 36, totaling 64. Active subproblem sizes sum to at most n at any depth. The largest child retains a fixed fraction of at most 3/4, so the longest branch has O(log n) levels and total work is O(n log n).",
+    "transfer": "Change the fractions to 1/8 and 7/8. Explain what changes in the longest branch and what remains true about total size at a level."
   },
   "1.26": {
     "kind": "algorithm",

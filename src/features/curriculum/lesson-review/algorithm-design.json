@@ -254,8 +254,8 @@
   "21.3": {
     "kind": "practice",
     "prerequisite": "21.2",
-    "prompt": "Two positive Java int values sum to a negative result. Give an example and show how to preserve the exact sum.",
-    "reasoning": "Integer.MAX_VALUE + 1 wraps to Integer.MIN_VALUE in int arithmetic. Cast an operand to long before addition; casting the wrapped result only widens the already wrong value.",
-    "transfer": "Calculate the long result and give a separate condition for rejecting a sum that exceeds int range."
+    "prompt": "Trace spiral order for a rectangular matrix with rows [1,2,3] and [4,5,6]. Which boundary shrinks after each strip?",
+    "reasoning": "Read the top row 1,2,3 and increase top. Read 6 at the right edge and decrease right. Read 5,4 in reverse across the bottom row and decrease bottom. The remaining rectangle has no rows, so no left edge is visited.",
+    "transfer": "Test a one-column matrix and explain why checking ranges before reverse passes prevents duplicate output."
   }
 }

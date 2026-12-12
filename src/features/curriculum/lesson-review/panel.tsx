@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getLesson, getLessonHref } from "@/lib/curriculum";
 import styles from "../guided-practice/panel.module.css";
-import { lessonReviews } from "./content";
+import { algorithmHints, lessonReviews } from "./content";
+import { AlgorithmReview } from "./algorithm-review";
 
 type AssessmentLink = { href: string; title: string };
 
@@ -12,6 +13,7 @@ export function LessonReview({ id, quiz, independent }: {
 }) {
   const review = lessonReviews[id];
   if (!review) return null;
+  const hints = algorithmHints[id];
   const prerequisite = review.prerequisite ? getLesson(review.prerequisite) : undefined;
 
   return (
@@ -22,11 +24,13 @@ export function LessonReview({ id, quiz, independent }: {
           Review if needed <Link href={getLessonHref(prerequisite.id)}>{prerequisite.title}</Link>
         </p>
       )}
-      <p>{review.prompt}</p>
-      <details className={styles.walkthrough}>
-        <summary>{review.kind === "algorithm" ? "Compare the steps and reasoning" : "Compare your reasoning"}</summary>
-        <p>{review.reasoning}</p>
-      </details>
+      <p id="lesson-review-prompt">{review.prompt}</p>
+      {hints ? <AlgorithmReview hints={hints} reasoning={review.reasoning} /> : (
+        <details className={styles.walkthrough}>
+          <summary>Compare your reasoning</summary>
+          <p>{review.reasoning}</p>
+        </details>
+      )}
       <div className={styles.transfer}>
         <h3>Try a variation</h3>
         <p>{review.transfer}</p>

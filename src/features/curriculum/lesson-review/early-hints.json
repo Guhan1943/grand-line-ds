@@ -1,0 +1,182 @@
+{
+  "1.19": [
+    "The two scans run in sequence.",
+    "Add their costs and count doubling separately.",
+    "Use a consecutive sum and a logarithmic loop count.",
+    "List i = 1, 2, 4 until it reaches n; add the two scan lengths."
+  ],
+  "1.22": [
+    "Subproblems at the same depth have equal size.",
+    "Multiply calls at a depth by work per call.",
+    "Use a recurrence tree and compare total work per level.",
+    "At depth d calculate 2ᵈ × n/2ᵈ, then count internal depths and leaves."
+  ],
+  "1.24": [
+    "Each call subtracts exactly two from the input.",
+    "List the arguments before the base case.",
+    "Sum an arithmetic progression.",
+    "Start at n, add the current argument and subtract two until reaching zero."
+  ],
+  "1.25": [
+    "The children partition the parent input.",
+    "Add the child sizes within a depth, then track the largest fraction along one path.",
+    "Use an unbalanced recursion tree with a fixed shrink ratio.",
+    "Split 64 into 16 and 48, split both again, and bound each path after d levels by n(3/4)^d."
+  ],
+  "1.26": [
+    "The smaller recurrence input is n/2.",
+    "Substitute a bound for its cost.",
+    "Use induction on powers of two.",
+    "Check n = 1, assume T(n/2) ≤ 2(n/2), and add the current n."
+  ],
+  "1.27": [
+    "Only a full backing array copies previous values.",
+    "List the capacities that trigger a copy.",
+    "Use aggregate amortized analysis.",
+    "Charge one write per append plus the old capacity at each doubling."
+  ],
+  "2.2": [
+    "The base case returns without another call.",
+    "Keep one value of n for each suspended invocation.",
+    "Trace descent and stack unwinding separately.",
+    "Push each positive n, return zero at the base, then add each saved n during unwinding."
+  ],
+  "2.4": [
+    "Every recursive step decreases its argument.",
+    "Check which state the smallest valid input takes you to.",
+    "Define a reachable base case and input guard.",
+    "Reject negative input, return one at zero, and otherwise recurse on n−1."
+  ],
+  "2.8": [
+    "The largest disk cannot move while a smaller one lies above it.",
+    "Clear its peg, move it once, then rebuild the smaller tower.",
+    "Use the Hanoi recurrence T(n) = 2T(n−1)+1.",
+    "Compute the two-disk subproblem, then charge it twice plus one move."
+  ],
+  "2.10": [
+    "Once chosen ones exceed one, later choices cannot undo the excess in that branch.",
+    "Count chosen ones and slots still available.",
+    "Use a pruned backtracking tree.",
+    "Choose 0 or 1 at each slot; prune impossible counts and undo each choice before moving to its sibling."
+  ],
+  "3.4": [
+    "The current count and allocated length can differ.",
+    "Check for an available position before writing.",
+    "Use a dynamic array with geometric growth.",
+    "If size equals capacity, allocate twice as many slots and copy the live values; write at size and increment."
+  ],
+  "3.7": [
+    "Both neighboring nodes point toward the deleted node.",
+    "Check which of predecessor and successor exist.",
+    "Splice both directions of a doubly linked list.",
+    "Reconnect prev.next and next.prev, substituting head or tail updates when a neighbor is missing."
+  ],
+  "3.8": [
+    "The last node points back to the first.",
+    "Check identity of the node, rather than its stored value.",
+    "Use a post-test traversal of the ring.",
+    "If head exists, visit and advance once per iteration; finish when the cursor is head again."
+  ],
+  "3.11": [
+    "The upper level skips positions on the base level.",
+    "Do not step past a larger key on the current level.",
+    "Use top-down skip-list search.",
+    "Move right while the next key is smaller; descend where the next key would overshoot."
+  ],
+  "4.5": [
+    "The capacity holds exactly the current elements.",
+    "Make space before storing the third item.",
+    "Use a geometric-growth array stack.",
+    "Grow and copy when size equals capacity; push at size, then pop by decrementing size before reading."
+  ],
+  "6.7": [
+    "The order of siblings is part of the requested visit.",
+    "Finish one child subtree before moving to the next.",
+    "Use preorder over a list of children.",
+    "Visit the current node, then call preorder on each child in list order."
+  ],
+  "6.8": [
+    "Some links stand in for missing children.",
+    "Find which node follows 2 in inorder.",
+    "Use the right thread as an inorder-successor link.",
+    "If the right link is a thread follow it; otherwise find the leftmost node in that right subtree."
+  ],
+  "6.9": [
+    "An operator cannot be evaluated until both operands are ready.",
+    "Preserve the distinction between left and right operands.",
+    "Use postorder evaluation.",
+    "Recursively evaluate left and right, then apply the current operator in that order."
+  ],
+  "6.11": [
+    "Removing the root must preserve all ordering relationships.",
+    "Find the smallest key strictly above the deleted key.",
+    "Use successor replacement for a two-child BST deletion.",
+    "Move to the leftmost right-subtree node, copy its key, and remove it there while reconnecting any child."
+  ],
+  "6.13": [
+    "The new node lies inside a zigzag from the unbalanced ancestor.",
+    "Straighten the lower edge before rotating the top edge.",
+    "Use an AVL left-right double rotation.",
+    "Rotate left at 10, right at 30, and update heights from the lowered nodes upward."
+  ],
+  "7.5": [
+    "Array positions encode parent-child relationships.",
+    "Only compare a parent with its children.",
+    "Use the level-order min-heap invariant.",
+    "For each index i > 0 compare its value with its parent at floor((i−1)/2)."
+  ],
+  "7.7": [
+    "The largest live value starts at the root.",
+    "Move it outside the next active heap before repairing.",
+    "Use the extraction stage of in-place heapsort.",
+    "Swap root and last live entry, shrink the boundary, and sift the replacement down."
+  ],
+  "8.4": [
+    "An already connected pair has an existing route.",
+    "Test representatives before adding an edge.",
+    "Use a disjoint-set connectivity check for an undirected cycle.",
+    "For each edge, compare find(a) and find(b); report a cycle if equal, otherwise union."
+  ],
+  "8.6": [
+    "A component identifier can occur at several positions.",
+    "Relabel every member with the identifier being replaced.",
+    "Use quick-find representative IDs.",
+    "Read the two IDs, scan the array, and replace each old first ID with the second."
+  ],
+  "8.7": [
+    "Only representatives should be linked by a union.",
+    "Draw each changed parent arrow in order.",
+    "Use the unweighted quick-union forest.",
+    "Follow parent links until a self-root, then assign the first root's parent to the second."
+  ],
+  "8.8": [
+    "A parent array can form a chain.",
+    "Count link traversals rather than values inspected in unrelated components.",
+    "Use parent-following find without compression.",
+    "Start at the requested element and advance while parent[x] differs from x."
+  ],
+  "9.4": [
+    "The edges have a defined direction.",
+    "The source determines the row or the neighbor list.",
+    "Use adjacency matrices and adjacency lists.",
+    "For each arc u→v set matrix[u][v] and append v to adjacency[u]."
+  ],
+  "9.6": [
+    "Tasks with zero incoming edges can be scheduled now.",
+    "After removing a task, update its downstream requirements.",
+    "Use Kahn's algorithm.",
+    "Queue all zero-indegree nodes; remove one, decrease each neighbor's degree and enqueue new zeros."
+  ],
+  "9.7": [
+    "The first direct route to A is not necessarily its cheapest route.",
+    "Try the smallest tentative distance first.",
+    "Use lazy-priority-queue Dijkstra for nonnegative weights.",
+    "Pop a distance, skip stale records, and enqueue a new record when relaxing an outgoing edge improves the best cost."
+  ],
+  "9.8": [
+    "A negative edge weight is allowed in this objective.",
+    "Check whether an edge connects two different components.",
+    "Use Kruskal's greedy forest algorithm.",
+    "Sort all edges by weight; add an edge and join its endpoints only when their roots differ."
+  ]
+}

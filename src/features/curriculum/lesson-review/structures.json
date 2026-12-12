@@ -58,9 +58,9 @@
   "6.10": {
     "kind": "reference",
     "prerequisite": "3.9",
-    "prompt": "An XOR representation recovers next from previous and previous XOR next. What state is required to traverse it?",
-    "reasoning": "The traversal carries both the arriving neighbor's index and the current node. It XORs the known index again to recover the other. A Java implementation needs stable integer indices rather than object addresses.",
-    "transfer": "Give an example showing that knowing only the combined integer and current node is insufficient."
+    "prompt": "An XOR-tree node has parent index 4, left child index 7, and right child index 0 as the null sentinel. What values are stored in its two fields?",
+    "reasoning": "The left field is 4 XOR 7 = 3 and the right field is 4 XOR 0 = 4. Arriving with parent index 4 recovers the left child as 3 XOR 4 = 7. Arriving from the left child recovers the parent as 3 XOR 7 = 4. Java simulations need stable integer indices.",
+    "transfer": "Explain why an arrival from an unnamed child needs left-versus-right information to select the correct field."
   },
   "6.11": {
     "kind": "algorithm",
