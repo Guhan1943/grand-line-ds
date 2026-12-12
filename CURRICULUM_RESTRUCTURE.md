@@ -129,3 +129,7 @@ Learning records are browser-local. Use **Settings → Reset learning progress**
 - Detailed trace and Java coverage log: [TEXTBOOK_CONTENT_AUDIT.md](TEXTBOOK_CONTENT_AUDIT.md).
 - 225/225 lessons now have section-specific trace panels; 91 have Java code panels and 134 remain conceptual, mathematical, comparative or survey-oriented by design.
 - Keep the follow-up PR in draft until its latest validation run and exact source/edge-case review are complete.
+
+## Supplements outside the book
+
+- **1.29 Java Toolkit for the Rest of the Course.** Added after the book's Chapter 1 sections as a labelled supplement. It is on the guided path in Programming Basics after 1.2 and teaches the Java language and library features that later lessons assume: array and object references, strings, the main collection classes with their costs, numeric pitfalls and exceptions. It is not attributed to the textbook.

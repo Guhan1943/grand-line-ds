@@ -90,7 +90,11 @@ if (!errors.length) {
       check([input, output, baseline].every((field) => typeof field === "string" && field.trim()), `Practice ${key} needs an input, output, and starting approach`);
       check(/class="practice-difficulty">(?:Introductory|Intermediate|Advanced)<\/span>/.test(body), `Practice ${key} does not show a difficulty`);
       check(/<dt>Input<\/dt><dd>.+?<\/dd><dt>(?:Output|Result)<\/dt><dd>.+?<\/dd>/s.test(body), `Practice ${key} does not show a complete example`);
-      check(/<\/dl><details class="practice-reveal"><summary>Hint<\/summary><p>.+?<\/p><\/details><details class="practice-reveal"><summary>Solution<\/summary>.+?<\/details>$/s.test(body), `Practice ${key} needs separate, closed hint and solution disclosures after the example`);
+      check(/<\/dl>(?:<details class="practice-reveal"><summary>Hint \d+ of \d+ — [^<]+<\/summary><p>[^<]+<\/p><\/details>)+<details class="practice-reveal"><summary>Solution<\/summary>.+?<\/details>$/s.test(body), `Practice ${key} needs separate, closed hint and solution disclosures after the example`);
+      const hintTotals = Array.from(body.matchAll(/Hint (\d+) of (\d+) —/g));
+      check(hintTotals.length > 0 && hintTotals.every(([, index, total], position) => Number(index) === position + 1 && Number(total) === hintTotals.length), `Practice ${key} has hints that are not numbered in order`);
+      const hintTexts = Array.from(body.matchAll(/<summary>Hint \d+ of \d+ — [^<]+<\/summary><p>([^<]+)<\/p>/g), ([, text]) => text);
+      check(new Set(hintTexts).size === hintTexts.length, `Practice ${key} repeats a hint`);
       check(/<strong>(?:Brute force and improvement|First principles)<\/strong> .+?<\/p>.*<strong>(?:Solution walkthrough|Derivation)<\/strong> .+?<\/p>/s.test(body), `Practice ${key} does not show both solution stages`);
     }
     practiceCount += rendered.length;

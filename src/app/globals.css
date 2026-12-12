@@ -317,6 +317,7 @@ button, input, select { font: inherit; }
 .lesson-content .practice-reveal summary { min-height: 36px; padding-block: 5px; width: fit-content; }
 .lesson-content .practice-reveal[open] summary { margin-bottom: 0; }
 .lesson-content .practice-reveal p { margin: 0 0 10px; }
+.lesson-content .practice-reveal pre.java-code { margin: 4px 0 12px; overflow-x: auto; }
 .lesson-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 20px; }
 .lesson-pagination > * { max-width: min(48%, 320px); }
 .lesson-pagination .button-primary { margin-inline-start: auto; }

@@ -1,6 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import vm from "node:vm";
 import path from "node:path";
+import { stripBoilerplate } from "./lib/strip-boilerplate.mjs";
+import { insertSolutions } from "./lib/problem-solutions.mjs";
+import { applyPracticeAnswers } from "./lib/practice-answers.mjs";
 
 const root = process.cwd();
 const window = {};
@@ -14,6 +17,9 @@ for (const file of [
   "content/practice-walkthroughs.js",
   "content/problem-set-catalog.js",
   "content/problem-set-java-examples.js",
+  "content/lesson-enrichments.js",
+  "content/problem-java-solutions.js",
+  "content/practice-answers.js",
 ]) {
   vm.runInContext(await readFile(path.join(root, file), "utf8"), context, { filename: file });
 }
@@ -53,6 +59,18 @@ const records = {
   ...chapterTwo,
   ...window.GRAND_LINE_REMAINING_LESSONS,
 };
+for (const [id, overlay] of Object.entries(window.GRAND_LINE_LESSON_ENRICHMENTS ?? {})) {
+  if (!records[id]) throw new Error(`Lesson overlay for unknown lesson ${id}`);
+  records[id] = { ...records[id], ...overlay };
+}
+for (const [section, specs] of Object.entries(window.GRAND_LINE_PROBLEM_SOLUTIONS ?? {})) {
+  const html = window.GRAND_LINE_PROBLEM_SETS[section];
+  if (!html) throw new Error(`Java solutions for unknown problem set ${section}`);
+  window.GRAND_LINE_PROBLEM_SETS[section] = insertSolutions(html, section, specs, window.GRAND_LINE_PROBLEM_CODE[section]);
+}
+for (const id of Object.keys(window.GRAND_LINE_PRACTICE_ANSWERS ?? {})) {
+  if (!records[id]) throw new Error(`Practice answers for unknown lesson ${id}`);
+}
 const topics = window.GRAND_LINE_TOPICS;
 const domains = window.GRAND_LINE_DOMAINS;
 const getTopicIds = window.GRAND_LINE_GET_TOPIC_IDS;
@@ -64,6 +82,8 @@ for (const chapter of chapters) {
   for (const [index, [id, title]] of chapter.sections.entries()) {
     const record = records[id];
     if (!record?.html) throw new Error(`Missing lesson HTML for ${id}`);
+    const answers = window.GRAND_LINE_PRACTICE_ANSWERS?.[id];
+    const lessonHtml = answers ? applyPracticeAnswers(stripBoilerplate(record.html), id, answers) : stripBoilerplate(record.html);
     const topicIds = getTopicIds(id, chapter.number);
     const contentPath = `chapters/${String(chapter.number).padStart(2, "0")}/${id}.mdx`;
     const problemHtml = window.GRAND_LINE_PROBLEM_SETS[id] ?? null;
@@ -72,7 +92,7 @@ for (const chapter of chapters) {
     await mkdir(path.dirname(filePath), { recursive: true });
     await writeFile(
       filePath,
-      `<LegacyHtml html={${JSON.stringify(record.html)}} traceHtml={${JSON.stringify(record.trace ?? null)}} javaCode={${JSON.stringify(record.code ?? null)}}${problemHtml ? ` problemHtml={${JSON.stringify(problemHtml)}}` : ""}${problemJava ? ` problemJavaCode={${JSON.stringify(problemJava)}}` : ""} />\n`,
+      `<LegacyHtml html={${JSON.stringify(lessonHtml)}} traceHtml={${JSON.stringify(record.trace ?? null)}} javaCode={${JSON.stringify(record.code ?? null)}}${problemHtml ? ` problemHtml={${JSON.stringify(problemHtml)}}` : ""}${problemJava ? ` problemJavaCode={${JSON.stringify(problemJava)}}` : ""} />\n`,
     );
     lessonList.push({
       id,
@@ -82,7 +102,7 @@ for (const chapter of chapters) {
       order: index + 1,
       contentPath: `content/dsa/${contentPath}`,
       topicIds,
-      html: record.html,
+      html: lessonHtml,
       trace: record.trace ?? null,
       javaCode: record.code ?? null,
     });

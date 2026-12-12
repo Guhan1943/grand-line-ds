@@ -50,6 +50,7 @@ window.GRAND_LINE_PROBLEM_SETS = {
 
   for (const [section, html] of Object.entries(problemSets)) {
     const records = walkthroughs[section];
+    const hintsForSection = (window.GRAND_LINE_PRACTICE_HINTS ?? {})[section] ?? {};
     if (!records) throw new Error(`Missing practice walkthroughs for ${section}`);
     const seen = new Set();
     const expanded = html.replace(exercisePattern, (_, summary, number, original) => {
@@ -65,10 +66,22 @@ window.GRAND_LINE_PROBLEM_SETS = {
       const title = summary.replace(/(<\/strong>)\s*Problem \d+\s*[—–.:-]\s*/, "$1 ");
       const prerequisite = section === "3.12" ? prerequisiteByProblem.get(number) : null;
       const starterHint = section === "3.12" ? linkedListHints.get(number) : null;
-      const firstStep = baseline.match(/^(.+?[.!?])\s+(?=\p{Lu})/u)?.[1];
-      const hint = starterHint ?? firstStep ?? (reasoning
-        ? "Work through the sample by hand and write down what changes at each step. Use that pattern to justify the general result."
-        : "Try a direct solution on the sample. Look for repeated work or state you could reuse.");
+      const firstSentence = baseline.match(/^(.+?[.!?])\s+(?=\p{Lu})/u)?.[1];
+      const keyIdea = firstSentence ? baseline.slice(firstSentence.length).trim() : "";
+      const nudge = starterHint ?? hintsForSection[number];
+      // Hint ladder: a question first, then the direct approach to improve on, then the key idea.
+      const stages = [];
+      if (nudge) stages.push(["Think about it", nudge]);
+      if (firstSentence) stages.push([reasoning ? "A first step" : "The direct approach", firstSentence]);
+      if (firstSentence && keyIdea && !reasoning) stages.push(["The key idea", keyIdea]);
+      if (!stages.length) {
+        stages.push(["Think about it", reasoning
+          ? "Work through the sample by hand and write down what changes at each step. Use that pattern to justify the general result."
+          : "Try a direct solution on the sample. Look for repeated work or state you could reuse."]);
+      }
+      const hints = stages.map(([label, text], index) => (
+        `<details class="practice-reveal"><summary>Hint ${index + 1} of ${stages.length} — ${label}</summary><p>${escapeHtml(text)}</p></details>`
+      )).join("");
 
       const existing = original
         .replace(/<strong>(?:Book's approach|Approach):<\/strong>/, `<strong>${walkthroughLabel}</strong>`)
@@ -83,14 +96,20 @@ window.GRAND_LINE_PROBLEM_SETS = {
         + (prerequisite ? `<p class="practice-prerequisite">Review <a href="/learn/${prerequisite.lesson}">${prerequisite.label}</a> before attempting this problem.</p>` : "")
         + `<dl class="practice-example"><dt>Input</dt><dd>${escapeHtml(input)}</dd>`
         + `<dt>${reasoning ? "Result" : "Output"}</dt><dd>${escapeHtml(output)}</dd></dl>`
-        + `<details class="practice-reveal"><summary>Hint</summary><p>${escapeHtml(hint)}</p></details>`
+        + hints
         + `<details class="practice-reveal"><summary>Solution</summary><p><strong>${startingLabel}</strong> ${escapeHtml(baseline)}</p>${walkthrough}</details></article>`;
     });
 
     if (seen.size !== Object.keys(records).length) throw new Error(`Unused practice walkthroughs in ${section}`);
+    for (const number of Object.keys(hintsForSection)) {
+      if (!seen.has(number)) throw new Error(`Hint for missing problem ${section} #${number}`);
+    }
     const startHere = section === "3.12"
       ? `<h4>Start here</h4><p>Try these four exercises before revisiting problems that use later topics.</p><ul class="practice-start">${linkedListStart.map(([number, label]) => `<li><a href="#practice-problem-${number}">${label}</a></li>`).join("")}</ul>`
       : "";
     problemSets[section] = expanded.replace('<ol class="problem-list">', `${startHere}<ol class="problem-list" role="list">`);
+  }
+  for (const section of Object.keys(window.GRAND_LINE_PRACTICE_HINTS ?? {})) {
+    if (!problemSets[section]) throw new Error(`Hints for unknown problem set ${section}`);
   }
 })(window.GRAND_LINE_PROBLEM_SETS, window.GRAND_LINE_PRACTICE_WALKTHROUGHS);

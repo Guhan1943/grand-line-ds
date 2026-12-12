@@ -42,7 +42,8 @@
       "contentPath": "content/dsa/chapters/01/1.1.mdx",
       "coreLessonIds": [
         "1.1",
-        "1.2"
+        "1.2",
+        "1.29"
       ],
       "relatedLessonIds": []
     },
@@ -703,7 +704,7 @@
     {
       "number": 1,
       "title": "Introduction",
-      "lessonCount": 28
+      "lessonCount": 29
     },
     {
       "number": 2,
@@ -1119,6 +1120,17 @@
       "contentPath": "content/dsa/chapters/01/1.28.mdx",
       "topicIds": [
         "algorithm-analysis"
+      ]
+    },
+    {
+      "id": "1.29",
+      "title": "Java Toolkit for the Rest of the Course (Supplement)",
+      "chapterNumber": 1,
+      "chapterTitle": "Introduction",
+      "order": 29,
+      "contentPath": "content/dsa/chapters/01/1.29.mdx",
+      "topicIds": [
+        "programming-basics"
       ]
     },
     {

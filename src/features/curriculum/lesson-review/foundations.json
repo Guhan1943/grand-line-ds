@@ -417,5 +417,12 @@
     "prompt": "Reverse A, B, C using only queue operations and recursive frames. State what each return appends.",
     "reasoning": "Dequeue A, then B, then C. At the empty base return and enqueue C, B, A while unwinding. The procedure uses linear time and linear call-stack space.",
     "transfer": "Explain why the queue API restriction alone does not imply constant extra space."
+  },
+  "1.29": {
+    "kind": "concept",
+    "prerequisite": "1.2",
+    "prompt": "A List<Integer> holds [4, 7, 1]. What do list.remove(1) and list.remove(Integer.valueOf(1)) each leave in the list, and why do they differ?",
+    "reasoning": "remove(1) is remove(int index), so it deletes the element at index 1 (the value 7) and leaves [4, 1]. remove(Integer.valueOf(1)) is remove(Object), so it deletes the value 1 and leaves [4, 7].",
+    "transfer": "Two Integer variables both hold 1000. Predict what == and equals print, and name the rule that decides which comparison to use for objects."
   }
 }

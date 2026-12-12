@@ -58,7 +58,7 @@
 
   // The guided path is independent of the many-to-many discovery tags below.
   var coreLessons = {
-    "programming-basics": ["1.1", "1.2"],
+    "programming-basics": ["1.1", "1.2", "1.29"],
     "algorithm-fundamentals": ["1.5"],
     "data-structure-fundamentals": ["1.3", "1.4"],
     "algorithm-analysis": ["1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.19", "1.21"],
@@ -121,6 +121,7 @@
   var sectionTopics = {
     "1.1": ["programming-basics"],
     "1.2": ["programming-basics"],
+    "1.29": ["programming-basics"],
     "1.3": ["data-structure-fundamentals"],
     "1.4": ["data-structure-fundamentals"],
     "1.5": ["algorithm-fundamentals"],
