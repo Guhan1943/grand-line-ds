@@ -11,9 +11,11 @@ const hintLabels = ["Observation", "Direction", "Technique", "Pseudocode"];
 type Props = {
   practice: GuidedPractice;
   prerequisites: { href: string; title: string; skill: string }[];
+  quiz?: { href: string; title: string };
+  independent?: { href: string; title: string };
 };
 
-export function GuidedPracticePanel({ practice, prerequisites }: Props) {
+export function GuidedPracticePanel({ practice, prerequisites, quiz, independent }: Props) {
   const [response, setResponse] = useState("");
   const [hintCount, setHintCount] = useState(0);
   const [showWalkthrough, setShowWalkthrough] = useState(false);
@@ -115,7 +117,13 @@ export function GuidedPracticePanel({ practice, prerequisites }: Props) {
       <div className={styles.transfer}>
         <h3>Try on your own</h3>
         <p>{practice.transfer}</p>
-        <p className={styles.hintCount}>Self-check · Study progress and mastery use the usual lesson and assessment controls.</p>
+        <p className={styles.hintCount}>This is a self-check. Take a scored assessment to demonstrate what you learned.</p>
+        {(quiz || independent) && (
+          <ul className={styles.assessments}>
+            {quiz && <li><Link href={quiz.href}>{quiz.title}</Link></li>}
+            {independent && <li><Link href={independent.href}>{independent.title} (independent coding)</Link></li>}
+          </ul>
+        )}
       </div>
     </section>
   );

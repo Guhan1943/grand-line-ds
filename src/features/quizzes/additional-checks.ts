@@ -129,6 +129,10 @@ export const additionalChecks = [
       "An array-backed stack doubles its capacity when full. Starting full with n elements, what makes the next push cost more than an ordinary push?",
       ["It sorts the n elements", "It pops every item permanently", "It searches for a new top using binary search", "It allocates a larger array and copies n existing elements"], "d",
       "A normal push writes the new top directly. A resize first moves the existing stack contents in order."),
+    question("crossed-delimiters", "4.4",
+      "An opening brace and opening parenthesis have just been read, in that order. What happens if the next input is a closing brace?",
+      ["Accept it and remove both openings", "Reject because the most recent opener is a parenthesis", "Pop the closest brace and keep the parenthesis", "Wait until both counts fall to zero"], "b",
+      "The most recent unmatched opener must pair with the current close. A brace cannot close a parenthesis."),
   ]),
   check("queues", "Queues Check", "Trace FIFO order and reason about a circular queue that wraps around.", [
     question("fifo", "5.3",
@@ -325,6 +329,10 @@ export const additionalChecks = [
       "To select as many non-overlapping intervals as possible, which interval should earliest-finish greedy choose first from [0, 4), [1, 3), and [3, 5)?",
       ["[0, 4)", "[3, 5)", "Any interval gives the same schedule", "[1, 3)"], "d",
       "[1, 3) finishes first, leaving [3, 5) available. Half-open intervals can share an endpoint without overlapping."),
+    question("prefix-cost", "17.7",
+      "A, B, and C have frequencies 2, 5, and 9. What is the weighted length of a Huffman prefix code?",
+      ["16", "23", "28", "32"], "b",
+      "The two smallest weights 2 and 5 are merged first. Their symbols get length 2 and the symbol of weight 9 gets length 1, for 23 bits."),
   ]),
   check("divide-and-conquer", "Divide and Conquer Check", "Identify a combine step and connect a split to its recurrence and tree.", [
     question("combine", "18.9",
@@ -339,6 +347,10 @@ export const additionalChecks = [
       "A call on 16 items splits into two equal calls, and each call's nonrecursive work is exactly its input size. How much work occurs at depth 2, with the root at depth 0?",
       ["16 units", "4 units", "8 units", "64 units"], "a",
       "Two splits give four calls on four items each. Summing the four contributions gives 16 units at that depth."),
+    question("level-growth", "18.8",
+      "At a level of the recurrence T(n) = 4T(n/2) + n, what happens to the total combine work when you move to the next internal level?",
+      ["It doubles", "It halves", "It stays the same", "It quadruples"], "a",
+      "There are four times as many subproblems, each performing half as much nonrecursive work. The product grows by a factor of two."),
   ]),
   check("complexity-classes", "Complexity Classes Check", "Identify decision problems, interpret a verifier, and reason about reduction direction.", [
     question("decision", "20.3",

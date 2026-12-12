@@ -19,6 +19,8 @@ import { RecordLessonView } from "@/features/progress/record-lesson-view";
 import { getTopicNote, getTopicProgressStatus } from "@/features/progress/service";
 import { TopicLearningControls } from "@/features/progress/topic-learning-controls";
 import { TopicNoteEditor } from "@/features/progress/topic-note-editor";
+import { starterQuizzes } from "@/features/quizzes/content";
+import { challengeDefinitions } from "@/features/challenges/catalog";
 import { getQuizzesForTopic } from "@/features/quizzes/service";
 import { getCurrentUserId } from "@/lib/current-user";
 import { readOptionalLearningData } from "@/lib/prisma";
@@ -78,6 +80,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     const prerequisite = getLesson(id);
     return prerequisite ? [{ href: getLessonHref(id), title: prerequisite.title, skill }] : [];
   }) ?? [];
+  const guidedQuiz = practice ? starterQuizzes.find((quiz) => quiz.questions.some(({ lessonId }) => lessonId === lesson.id)) : undefined;
+  const independentCheck = practice ? challengeDefinitions.find((challenge) =>
+    challenge.assessmentOf && challenge.relatedLessonIds.includes(lesson.id)) : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
   const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
@@ -172,7 +177,11 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     <>
       {userId && isCoreLesson && <><RecordLessonView lessonId={lesson.id} topicId={topicId} /><StudyClock /></>}
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
-        {practice && <GuidedPracticePanel practice={practice} prerequisites={prerequisites} />}
+        {practice && (
+          <GuidedPracticePanel practice={practice} prerequisites={prerequisites}
+            quiz={guidedQuiz ? { href: "/quizzes/" + guidedQuiz.id, title: guidedQuiz.title } : undefined}
+            independent={independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined} />
+        )}
         <div className="lesson-content" id="lesson-body"><Content /></div>
         {lessonVisualizations.length > 0 && (
           <nav className="lesson-pagination" aria-label="Lesson visualizations">
