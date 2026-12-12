@@ -1,0 +1,268 @@
+{
+  "6.1": {
+    "kind": "concept",
+    "prerequisite": "3.1",
+    "prompt": "A rooted folder tree has six nodes. How many parent links are needed, and what changes if a child has two parents?",
+    "reasoning": "There are five parent links because every nonroot node has one parent. Two parents break the rooted tree contract even if no directed cycle appears.",
+    "transfer": "Name a data model for files reachable by several independent parent paths."
+  },
+  "6.2": {
+    "kind": "concept",
+    "prerequisite": "6.1",
+    "prompt": "A root R has children B and C, and B has child D. Count the depth of D, height of B, and the number of leaves.",
+    "reasoning": "With edge counts, D has depth two from R, B has height one, and C and D are the leaves. State whether height counts edges or nodes before using formulas.",
+    "transfer": "Add a child to D and recompute the height of the tree and depth of C."
+  },
+  "6.3": {
+    "kind": "concept",
+    "prerequisite": "6.1",
+    "prompt": "Do trees with just two nodes differ if the child appears on the left in one and on the right in the other?",
+    "reasoning": "Yes. Left and right are distinct positions in a binary tree. An inorder visit would place the child before its parent in one tree and after it in the other.",
+    "transfer": "Describe a serialization that preserves the difference using markers for missing children."
+  },
+  "6.4": {
+    "kind": "concept",
+    "prerequisite": "6.3",
+    "prompt": "A root has two children; its left child has one left child. Is the tree full, complete, or perfect?",
+    "reasoning": "It is complete because the last level begins at its leftmost position. It is neither full, since one node has a single child, nor perfect, because leaves have unequal depths.",
+    "transfer": "Move that grandchild to the right of its parent and reclassify the tree."
+  },
+  "6.5": {
+    "kind": "concept",
+    "prerequisite": "6.3",
+    "prompt": "Give the minimum and maximum number of nodes in a binary tree of height 3 in edges.",
+    "reasoning": "A single deepest path needs four nodes, so four is the minimum. Filling all levels uses 1 + 2 + 4 + 8 = 15 nodes.",
+    "transfer": "Derive the maximum for general height h by summing the level sizes."
+  },
+  "6.7": {
+    "kind": "algorithm",
+    "prerequisite": "6.1",
+    "prompt": "Visit R with ordered children A, B, C and one child D under B. What is preorder?",
+    "reasoning": "Record R, then each child's entire subtree from left to right. The result is R, A, B, D, C. A Java child list keeps that order explicitly.",
+    "transfer": "Use a queue for level order and compare the result with preorder."
+  },
+  "6.8": {
+    "kind": "algorithm",
+    "prerequisite": "6.6",
+    "prompt": "In an inorder-threaded tree with root 4 and leaves 2 and 6, where can the missing right child of 2 lead?",
+    "reasoning": "The right thread can directly name its inorder successor 4. It needs a tag separating a thread from a genuine child, or traversal could follow parent links as if they were subtrees.",
+    "transfer": "Describe how to find 4's successor when its right child has a left subtree."
+  },
+  "6.9": {
+    "kind": "algorithm",
+    "prerequisite": "6.3",
+    "prompt": "Evaluate the binary expression tree with root × and children (7 − 2) and (3 + 1).",
+    "reasoning": "Postorder computes 5 and 4 before the root multiplies them to get 20. Subtraction preserves the left-right operand order. Each node is evaluated once.",
+    "transfer": "Write the postfix sequence and give a case where reversing the operand order changes the result."
+  },
+  "6.10": {
+    "kind": "reference",
+    "prerequisite": "3.9",
+    "prompt": "An XOR representation recovers next from previous and previous XOR next. What state is required to traverse it?",
+    "reasoning": "The traversal carries both the arriving neighbor's index and the current node. It XORs the known index again to recover the other. A Java implementation needs stable integer indices rather than object addresses.",
+    "transfer": "Give an example showing that knowing only the combined integer and current node is insufficient."
+  },
+  "6.11": {
+    "kind": "algorithm",
+    "prerequisite": "6.3",
+    "prompt": "Delete 8 from a BST whose left subtree has 4 and whose right subtree has 12 with left child 9 and right child 15.",
+    "reasoning": "The successor is the minimum of the right subtree, 9. Replace the key 8 with 9, then remove 9 from its old position and reconnect links. The two paths lie in a root-to-leaf route, so the work is O(h).",
+    "transfer": "Delete the root of a one-child tree. State what the recursive call must return to its caller."
+  },
+  "6.12": {
+    "kind": "concept",
+    "prerequisite": "6.11",
+    "prompt": "Insert 1, 2, 3, 4 into an ordinary BST. How many comparisons find 4, and what would balancing improve?",
+    "reasoning": "The tree is a chain and reaches 4 after four comparisons. Height balancing reduces the maximum path from linear to logarithmic by keeping subtree heights proportional.",
+    "transfer": "Explain why reordering the insertions once does not keep a frequently updated tree balanced."
+  },
+  "6.13": {
+    "kind": "algorithm",
+    "prerequisite": "6.12",
+    "prompt": "An AVL tree receives 30, 10, 20. Identify the case, repair, and final root.",
+    "reasoning": "At 30 this is left-right: rotate left at 10, then right at 30. The root becomes 20, with 10 and 30 below. Update lower heights before recomputing the new root.",
+    "transfer": "Trace inserting 10, 30, 20 and identify its symmetric repair."
+  },
+  "6.14": {
+    "kind": "reference",
+    "prerequisite": "6.12",
+    "prompt": "Why can a tree using many children per node help a disk-backed sorted index?",
+    "reasoning": "A page can hold several separator keys and child pointers. Greater fan-out lowers the number of levels and potential page reads. This addresses an I/O cost model, whereas AVL emphasizes in-memory height.",
+    "transfer": "Choose a tree family for exact prefix queries on strings and explain which feature matters."
+  },
+  "7.1": {
+    "kind": "concept",
+    "prerequisite": "5.1",
+    "prompt": "Three jobs arrive with priorities 3, 1, and 2, where smaller means higher priority. What is removed first?",
+    "reasoning": "The job with priority 1 is first even though it arrived second. Equal priorities require an additional tie policy if arrival order matters.",
+    "transfer": "Explain how to use a monotonically increasing sequence number to stabilize ties."
+  },
+  "7.2": {
+    "kind": "concept",
+    "prerequisite": "7.1",
+    "prompt": "After adding 6 and 2 to a min-priority queue, compare peek and extractMin.",
+    "reasoning": "Both initially observe 2. Peek keeps it in the queue; extractMin removes it and makes 6 the new minimum. State which method behavior signals an empty queue.",
+    "transfer": "Design a test that distinguishes a priority queue from a FIFO queue with the same interface."
+  },
+  "7.3": {
+    "kind": "concept",
+    "prerequisite": "7.1",
+    "prompt": "Can a priority queue alone interrupt a running lower-priority task when an urgent task arrives?",
+    "reasoning": "It orders waiting entries. Interruption and resumption are scheduler rules outside that storage contract, and fairness is another policy.",
+    "transfer": "Distinguish the sorted service order of equal-priority queued jobs from their finish order."
+  },
+  "7.4": {
+    "kind": "concept",
+    "prerequisite": "7.2",
+    "prompt": "Compare unsorted and sorted arrays for a workload of many inserts and rare minimum extractions.",
+    "reasoning": "An unsorted array can append cheaply and scan for the minimum; a sorted array may shift entries on insert and can remove the minimum from its chosen end in constant time. A heap gives logarithmic updates without making the whole array sorted.",
+    "transfer": "Choose a representation if there are many minimum peeks and almost no changes."
+  },
+  "7.5": {
+    "kind": "algorithm",
+    "prerequisite": "7.2",
+    "prompt": "Is [2, 6, 4, 9, 8] a min-heap? Which array positions are the root's children?",
+    "reasoning": "The children of index 0 are 1 and 2. Every parent is at most its children, so this is a heap although 6 precedes 4. Compare indices via 2i+1 and 2i+2.",
+    "transfer": "Replace 8 with 1 and identify the first violated edge when checking that position."
+  },
+  "7.7": {
+    "kind": "algorithm",
+    "prerequisite": "7.5",
+    "prompt": "Start from max-heap [9, 5, 7, 1]. What array and live heap remain after one extraction?",
+    "reasoning": "Swap 9 with the final active value, giving [1,5,7,9]. Shrink to three entries, sift 1 below 7, and get [7,5,1,9]. The suffix [9] is in final position and excluded from future sifts.",
+    "transfer": "Trace the next extraction and explain where the logarithmic factor comes from."
+  },
+  "7.8": {
+    "kind": "practice",
+    "prerequisite": "7.6",
+    "prompt": "Keep the three largest keys from a stream 5, 1, 8, 4, 9, 2 using bounded storage.",
+    "reasoning": "Build a min-heap of the first three; replace 1 with 4, then 4 with 9, and skip 2 since it is below the minimum 5. The retained values are 5, 8, and 9 in heap order.",
+    "transfer": "Explain what changes if ties count as separate readings or if k exceeds the stream length."
+  },
+  "8.1": {
+    "kind": "concept",
+    "prerequisite": "1.4",
+    "prompt": "Links arrive (0,1), (2,3), and (1,3). When does a query report 0 connected to 2?",
+    "reasoning": "After the third link. It joins the two components, so connectivity is transitive even though no direct edge 0–2 was added.",
+    "transfer": "Start with an isolated fifth element and explain whether this data structure can undo a link."
+  },
+  "8.2": {
+    "kind": "concept",
+    "prerequisite": "8.1",
+    "prompt": "Group −2 to 4 by remainder 0, 1, or 2 using Java floorMod. What class contains −2?",
+    "reasoning": "floorMod(−2,3) is 1. Its class in the given range is {−2, 1, 4}. Equal remainders give a reflexive, symmetric and transitive relation.",
+    "transfer": "Compare Java's % result and explain why it is inconvenient for bucket indices."
+  },
+  "8.3": {
+    "kind": "concept",
+    "prerequisite": "8.1",
+    "prompt": "After union(0,1) and union(1,2), which property of find(0), find(1), and find(2) must agree?",
+    "reasoning": "They must produce the same representative. The exact numeric label can depend on the implementation and tie order. A repeated union cannot split a component.",
+    "transfer": "Give the component count after another union(2,0) starting from three elements."
+  },
+  "8.4": {
+    "kind": "algorithm",
+    "prerequisite": "8.3",
+    "prompt": "Process undirected edges A–B, B–C, C–A. Which edge creates a cycle?",
+    "reasoning": "The first two edges join different components. The endpoints of C–A are already connected, so that edge closes a cycle. This incremental check applies to undirected edges.",
+    "transfer": "Show why testing connectivity this way cannot detect cycles in a general directed graph."
+  },
+  "8.5": {
+    "kind": "concept",
+    "prerequisite": "8.3",
+    "prompt": "Compare 10,000 finds and one merge with the reverse workload. Which operation dominates quick-find costs?",
+    "reasoning": "Quick-find reads the component ID in constant time. A successful union may relabel every slot; more successful merges make that scan cost important. Distinguish successful merges from repeated unions in one component.",
+    "transfer": "Compare its guarantees with unweighted quick-union on a deliberately long parent chain."
+  },
+  "8.6": {
+    "kind": "algorithm",
+    "prerequisite": "8.3",
+    "prompt": "Under the rule “keep the second component's ID”, apply union(0,2), then union(1,2) to IDs [0,1,2,3].",
+    "reasoning": "The arrays become [2,1,2,3], then [2,2,2,3]. Find is one lookup; union scans the whole ID array to update every entry with the replaced ID.",
+    "transfer": "Show why changing only the first element's slot would fail when its component has two members."
+  },
+  "8.7": {
+    "kind": "algorithm",
+    "prerequisite": "8.3",
+    "prompt": "Unweighted quick-union attaches the first root under the second. Apply (0,1), (1,2), (2,3) from singletons.",
+    "reasoning": "Parents become [1,2,3,3]. find(0) follows three links to 3. Only the final link write is constant; finding the roots can dominate union.",
+    "transfer": "Construct a union sequence whose forest is a star under the same link rule."
+  },
+  "8.8": {
+    "kind": "algorithm",
+    "prerequisite": "8.7",
+    "prompt": "For parents [1,2,3,3], how many links does find(0) follow and how many does find(3) follow?",
+    "reasoning": "find(0) follows 0 → 1 → 2 → 3, while the root 3 immediately returns. The height, not just the number of arrays, determines the cost.",
+    "transfer": "Attach each new singleton under the same old root and compare the deepest find."
+  },
+  "8.10": {
+    "kind": "reference",
+    "prerequisite": "8.9",
+    "prompt": "Why do the performance guarantees differ between one find and a long series of union/find operations?",
+    "reasoning": "The amortized inverse-Ackermann bound concerns total work across a sequence. A fresh search can still follow several links; it then shortens them for future operations.",
+    "transfer": "Name what union by size preserves even before any path compression occurs."
+  },
+  "8.11": {
+    "kind": "practice",
+    "prerequisite": "8.3",
+    "prompt": "Start with five vertices. Process (0,1), (2,3), (1,2), and (0,3). Track component counts.",
+    "reasoning": "The counts are 4, 3, 2, 2. The final edge connects vertices already in the same component, so count decreases only on the first three edges.",
+    "transfer": "Add (3,4) and (4,4), then identify when the graph first becomes connected."
+  },
+  "9.1": {
+    "kind": "concept",
+    "prerequisite": "6.1",
+    "prompt": "What graph represents one-way streets and why might travel from A to B differ from B to A?",
+    "reasoning": "Directed edges describe permitted travel direction. An A→B arc allows traversal only in that direction unless the reverse arc or another return route exists.",
+    "transfer": "Decide how to represent two parallel roads with different costs between the same endpoints."
+  },
+  "9.2": {
+    "kind": "concept",
+    "prerequisite": "9.1",
+    "prompt": "An undirected graph has edges A–B, B–C, C–A, and C–D. Identify a cycle and the degrees.",
+    "reasoning": "A–B–C–A is a cycle. Degrees are 2, 2, 3 and 1; their sum of eight counts each of four undirected edges twice.",
+    "transfer": "Change C–D to a directed arc and state D's indegree and outdegree for that arc."
+  },
+  "9.3": {
+    "kind": "concept",
+    "prerequisite": "9.1",
+    "prompt": "Compare a cycle in a prerequisite graph with a cycle in a highway network.",
+    "reasoning": "In the prerequisite graph a directed cycle blocks a valid order of the tasks involved. A road cycle may simply provide another route. The meaning assigned to edges determines which questions are relevant.",
+    "transfer": "Choose a graph model for mutual friendships and one for following an account."
+  },
+  "9.4": {
+    "kind": "algorithm",
+    "prerequisite": "9.1",
+    "prompt": "Represent directed edges 0→2 and 2→1 on three vertices. Compare finding an outgoing edge in a matrix and in a list.",
+    "reasoning": "The matrix has entries [0,2] and [2,1] set. A matrix checks a named edge in constant time and uses Θ(V²) slots. Lists enumerate 2's outgoing neighbors in time proportional to its one stored entry.",
+    "transfer": "Choose an efficient representation for visiting every edge in a sparse graph."
+  },
+  "9.6": {
+    "kind": "algorithm",
+    "prerequisite": "9.4",
+    "prompt": "Run Kahn's algorithm on A→C, B→C, and C→D. Then consider adding D→B.",
+    "reasoning": "A and B initially have zero indegree. Processing both frees C, which frees D. With D→B, after A there is no zero-indegree vertex among B, C and D; the leftover cycle prevents an ordering.",
+    "transfer": "Give a DAG with more than one valid ordering and choose a deterministic tie rule."
+  },
+  "9.7": {
+    "kind": "algorithm",
+    "prerequisite": "9.5",
+    "prompt": "From S, edges S→A cost 6, S→B cost 2, and B→A cost 1. Trace a priority-queue shortest-path search.",
+    "reasoning": "Initially insert A at 6 and B at 2. Pop B first and improve A to 3; pop A at 3 and ignore its older queue record at 6. Nonnegative weights justify settling the smallest current distance.",
+    "transfer": "Give an edge of negative weight that could improve a previously settled vertex after settlement."
+  },
+  "9.8": {
+    "kind": "algorithm",
+    "prerequisite": "8.3",
+    "prompt": "A weighted triangle has A–B at 3, B–C at −1 and A–C at 2. What does Kruskal choose?",
+    "reasoning": "Choose B–C and A–C, total weight 1. The weight sign does not affect whether the new edge joins two components. The last edge would close a cycle.",
+    "transfer": "Add an isolated D and state the number of edges and total of the resulting forest."
+  },
+  "9.9": {
+    "kind": "practice",
+    "prerequisite": "9.5",
+    "prompt": "An undirected graph has edges (0,1) and (2,3) on five vertices. Can one traversal count all components?",
+    "reasoning": "Starting at 0 reaches only {0,1}. Start a fresh traversal from each still-unseen vertex, yielding {0,1}, {2,3}, and {4}. Every vertex and adjacency entry is processed at most once in the combined scan.",
+    "transfer": "Explain why running an independent full visited-array initialization for every vertex would add avoidable work."
+  }
+}

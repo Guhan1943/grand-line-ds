@@ -9,6 +9,7 @@ import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLe
 import { lessonContentModules } from "@/lib/lesson-content.generated";
 import { guidedPractice } from "@/features/curriculum/guided-practice/content";
 import { GuidedPracticePanel } from "@/features/curriculum/guided-practice/panel";
+import { LessonReview } from "@/features/curriculum/lesson-review/panel";
 import { LessonNotes } from "@/features/curriculum/lesson-notes";
 import { LessonWorkspace } from "@/features/curriculum/lesson-toc";
 import { LessonCurriculum } from "@/features/curriculum/lesson-curriculum";
@@ -80,9 +81,12 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     const prerequisite = getLesson(id);
     return prerequisite ? [{ href: getLessonHref(id), title: prerequisite.title, skill }] : [];
   }) ?? [];
-  const guidedQuiz = practice ? starterQuizzes.find((quiz) => quiz.questions.some(({ lessonId }) => lessonId === lesson.id)) : undefined;
-  const independentCheck = practice ? challengeDefinitions.find((challenge) =>
-    challenge.assessmentOf && challenge.relatedLessonIds.includes(lesson.id)) : undefined;
+  const guidedQuiz = starterQuizzes.find((quiz) => quiz.questions.some(({ lessonId }) => lessonId === lesson.id));
+  const topicQuiz = guidedQuiz ?? starterQuizzes.find((quiz) => quiz.topicId === topicId);
+  const quizLink = topicQuiz ? { href: "/quizzes/" + topicQuiz.id, title: topicQuiz.title } : undefined;
+  const independentCheck = challengeDefinitions.find((challenge) =>
+    challenge.assessmentOf && challenge.relatedLessonIds.includes(lesson.id));
+  const independentLink = independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
   const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
@@ -179,10 +183,12 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
         {practice && (
           <GuidedPracticePanel practice={practice} prerequisites={prerequisites}
-            quiz={guidedQuiz ? { href: "/quizzes/" + guidedQuiz.id, title: guidedQuiz.title } : undefined}
-            independent={independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined} />
+            quiz={quizLink} independent={independentLink} />
         )}
-        <div className="lesson-content" id="lesson-body"><Content /></div>
+        <div className="lesson-content" id="lesson-body">
+          <Content />
+          {!practice && <LessonReview id={lesson.id} quiz={quizLink} independent={independentLink} />}
+        </div>
         {lessonVisualizations.length > 0 && (
           <nav className="lesson-pagination" aria-label="Lesson visualizations">
             {lessonVisualizations.map(([operation, visualization]) => (

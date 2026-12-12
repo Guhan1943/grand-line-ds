@@ -1,0 +1,421 @@
+{
+  "1.1": {
+    "kind": "concept",
+    "prompt": "After int first = 4; int second = first; first = 9;, what does each variable hold?",
+    "reasoning": "first is 9 and second is 4. The second assignment copies the current primitive value; it does not link the variables.",
+    "transfer": "Reassign second to first + 1 and predict both values."
+  },
+  "1.2": {
+    "kind": "concept",
+    "prerequisite": "1.1",
+    "prompt": "Why use long for a count that can reach three billion? What is the type of the comparison count > 0?",
+    "reasoning": "A signed int tops out at 2,147,483,647. A long stores the count, and comparing it with zero produces a boolean.",
+    "transfer": "Predict which step overflows in long total = 2_000_000_000 + 2_000_000_000; and identify where to widen the expression."
+  },
+  "1.3": {
+    "kind": "concept",
+    "prerequisite": "1.1",
+    "prompt": "Which representations suit undo actions, arrival-order tickets, and folders containing subfolders?",
+    "reasoning": "A stack removes the newest action, a queue removes the oldest waiting ticket, and a tree represents the folder hierarchy. The access pattern is the deciding constraint.",
+    "transfer": "Choose a structure for an undirected road network with multiple routes between the same towns."
+  },
+  "1.4": {
+    "kind": "concept",
+    "prerequisite": "1.3",
+    "prompt": "Both an array-backed stack and a linked stack run push(5), push(7), and pop(). What must agree and what may differ?",
+    "reasoning": "A stack contract requires both implementations to return 7 and keep 5. Storage, allocation and operation cost are implementation details.",
+    "transfer": "Specify what pop does on an empty stack and give a second valid API contract."
+  },
+  "1.5": {
+    "kind": "concept",
+    "prerequisite": "1.3",
+    "prompt": "A maximum-finding algorithm starts with best = 0. Give a nonempty input that exposes the mistake.",
+    "reasoning": "On [−4, −7] it returns 0, which is outside the input. Initialize from a[0], then preserve the largest value seen as the scan advances.",
+    "transfer": "Specify a contract for an empty input before writing a Java method."
+  },
+  "1.7": {
+    "kind": "concept",
+    "prerequisite": "1.6",
+    "prompt": "Two programs finish a 20-item task equally fast. One does n comparisons and one n². What can you infer?",
+    "reasoning": "For a common operation model and sufficiently large n, the quadratic count grows faster. The measured time at 20 cannot establish where either implementation becomes faster.",
+    "transfer": "Choose a common unit of work for comparing two methods that search the same array."
+  },
+  "1.8": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "A loop reads each of n valid array cells once. How can you measure its work without a clock?",
+    "reasoning": "Fix the input size n and count a representative operation, here one element inspection per loop iteration. The n inspections give linear growth; fixed overhead adds only a constant.",
+    "transfer": "For a 4 × 6 grid, choose the input-size variables and derive a cell-visit count."
+  },
+  "1.9": {
+    "kind": "concept",
+    "prerequisite": "1.6",
+    "prompt": "Algorithm A uses 30n comparisons and B uses n². Which count is lower for n = 10 and for n = 100?",
+    "reasoning": "At 10, A uses 300 and B 100. At 100, A uses 3000 and B 10000. Asymptotic growth and cost on a finite input answer different questions.",
+    "transfer": "Find the positive input size where the exact counts tie."
+  },
+  "1.10": {
+    "kind": "concept",
+    "prerequisite": "1.8",
+    "prompt": "If input size doubles, how do 3n, n², and 2ⁿ change?",
+    "reasoning": "3n doubles and n² quadruples. 2ⁿ becomes its square, because 2^(2n) = (2ⁿ)².",
+    "transfer": "Compare the change when n increases by one instead."
+  },
+  "1.11": {
+    "kind": "concept",
+    "prerequisite": "1.10",
+    "prompt": "At n = 1024, compare approximate counts log₂ n, n, n log₂ n, and n².",
+    "reasoning": "The counts are 10, 1024, 10240 and 1048576. Ordering by growth describes how they scale as the input grows.",
+    "transfer": "Match one of those rates to merging two sorted lists of total size n and explain why."
+  },
+  "1.12": {
+    "kind": "concept",
+    "prerequisite": "1.8",
+    "prompt": "In a first-match scan of an n-item array, give inputs for the best and worst cases and state an assumption for an average.",
+    "reasoning": "A match at index 0 takes one inspection. A missing target or one only at the last position takes n. If there is exactly one match and its position is uniform, the expected count is (n+1)/2.",
+    "transfer": "Describe how a frequent missing target changes that average."
+  },
+  "1.13": {
+    "kind": "concept",
+    "prerequisite": "1.12",
+    "prompt": "For f(n) = 4n² + 3n, find simple lower and upper multiples of n² for n ≥ 1.",
+    "reasoning": "4n² ≤ f(n) ≤ 7n² because n ≤ n² there. The matching bounds justify Θ(n²). These bounds apply to this count function, independently of which input case produces it.",
+    "transfer": "Construct analogous bounds for 5n³ + 2n + 8 when n ≥ 1."
+  },
+  "1.14": {
+    "kind": "concept",
+    "prerequisite": "1.13",
+    "prompt": "Give constants c and n₀ showing that 5n + 8 belongs to O(n). Can it also belong to O(n²)?",
+    "reasoning": "Take c = 13 and n₀ = 1. Since n ≤ n² for n ≥ 1, 13n² is also an upper bound; O(n) is tighter.",
+    "transfer": "Show that 5n + 8 does not belong to O(1)."
+  },
+  "1.15": {
+    "kind": "concept",
+    "prerequisite": "1.13",
+    "prompt": "Show that n² + 7 belongs to Ω(n²). What does this say about best-case behavior?",
+    "reasoning": "For n ≥ 1 it is at least 1·n². This lower bound applies to the given function. A best-case conclusion additionally requires that the function describe the minimum cost over inputs.",
+    "transfer": "Give a valid but weaker Ω(n) witness."
+  },
+  "1.16": {
+    "kind": "concept",
+    "prerequisite": "1.13",
+    "prompt": "Find explicit bounds proving 2n³ + 4n² is Θ(n³).",
+    "reasoning": "For n ≥ 1 the expression lies between 2n³ and 6n³. Both multiples have the same order, so the bound is tight.",
+    "transfer": "Explain why an upper bound alone cannot establish this result."
+  },
+  "1.17": {
+    "kind": "reference",
+    "prerequisite": "1.16",
+    "prompt": "A report says a linear scan is O(n²). Is the bound false, and how should the report improve it?",
+    "reasoning": "A linear count is bounded above by a quadratic count, but that bound hides its actual growth. For a full scan state Θ(n); for first-match search specify the case.",
+    "transfer": "Give two valid bounds for n log₂ n and identify which is tighter."
+  },
+  "1.18": {
+    "kind": "concept",
+    "prerequisite": "1.14",
+    "prompt": "Why can f(n) = 100n be smaller than g(n) = n² asymptotically even though f(10) is larger?",
+    "reasoning": "For n > 100, n² exceeds 100n. Asymptotic comparisons describe eventual growth; they allow finitely many small inputs to behave differently.",
+    "transfer": "Find the crossover of 40n and 2n²."
+  },
+  "1.19": {
+    "kind": "algorithm",
+    "prerequisite": "1.8",
+    "prompt": "For n = 8, count one full scan, a second full scan, and a loop with i = 1, 2, 4, … while i < n.",
+    "reasoning": "The consecutive scans contribute 8 + 8 and doubling contributes 3 for 19 operations. In general the count is 2n + ⌈log₂ n⌉ for n ≥ 1, so linear growth dominates.",
+    "transfer": "Replace the second scan with an inner loop that runs i times for each i from 1 through n and derive the sum."
+  },
+  "1.20": {
+    "kind": "concept",
+    "prerequisite": "1.16",
+    "prompt": "Combine Θ(n log n) setup, n constant-time accesses, and m independent scans of n items.",
+    "reasoning": "The displayed stages total Θ(n log n + n + mn) for n ≥ 2. With two independent size parameters, dropping mn without an assumption about m can change the bound.",
+    "transfer": "Simplify the expression once for m = 1 and once for m = n."
+  },
+  "1.21": {
+    "kind": "reference",
+    "prerequisite": "1.10",
+    "prompt": "Evaluate 1 + 2 + 4 + 8 and compare log₂ 16 with log₄ 16.",
+    "reasoning": "The sum is 15; a finite geometric series through 2ᵏ sums to 2^(k+1) − 1. The logs are 4 and 2, a constant ratio.",
+    "transfer": "Write the count for a loop that divides a positive input by 3 until it reaches 1 or 0."
+  },
+  "1.22": {
+    "kind": "algorithm",
+    "prerequisite": "1.21",
+    "prompt": "For T(n) = 2T(n/2) + n on powers of two, compare the work at one level with the number of levels.",
+    "reasoning": "At depth d there are 2ᵈ calls of size n/2ᵈ, so internal work per level is n. There are log₂ n internal levels and n constant-cost leaves, giving Θ(n log n).",
+    "transfer": "Explain why the same three-case theorem does not apply directly to T(n/2) + T(n/3) + n."
+  },
+  "1.23": {
+    "kind": "practice",
+    "prerequisite": "1.22",
+    "prompt": "Compare T(n) = 4T(n/2) + n and S(n) = 4S(n/2) + n² for powers of two with constant base cost.",
+    "reasoning": "Both have n² leaves. T has internal level costs that double, totaling Θ(n²). Each internal level of S costs n², so its total is Θ(n² log n).",
+    "transfer": "Change the combine cost to n³ and identify which levels dominate."
+  },
+  "1.24": {
+    "kind": "algorithm",
+    "prerequisite": "1.21",
+    "prompt": "Expand T(n) = T(n−2) + n for even n and T(0) = 1. How does it grow?",
+    "reasoning": "The recursion pays n + (n−2) + … + 2. There are n/2 terms with average (n+2)/2, so total time is Θ(n²). A direct recursive implementation uses Θ(n) frames.",
+    "transfer": "Change each charge to a constant and derive the new time bound."
+  },
+  "1.25": {
+    "kind": "algorithm",
+    "prerequisite": "1.24",
+    "prompt": "Expand T(n) = 2T(n−1) + 1 with T(0) = 1 and count the leaves.",
+    "reasoning": "There are 2ᵈ nodes at depth d, including 2ⁿ leaves. One unit per node gives 2^(n+1) − 1 units. Depth is n even though total work is exponential.",
+    "transfer": "Replace the two recursive calls with one and compare work and depth."
+  },
+  "1.26": {
+    "kind": "algorithm",
+    "prerequisite": "1.22",
+    "prompt": "Prove T(n) ≤ 2n for T(n) = T(n/2) + n, T(1) ≤ 2, on powers of two.",
+    "reasoning": "The base holds at one. Assuming T(n/2) ≤ 2(n/2) gives T(n) ≤ n + n = 2n. The root charge also gives T(n) ≥ n, so the order is linear.",
+    "transfer": "Derive a suitable constant for T(n) = T(n/2) + 3n and T(1) = 2."
+  },
+  "1.27": {
+    "kind": "algorithm",
+    "prerequisite": "1.21",
+    "prompt": "Start a dynamic array with capacity 1 and double when full. For eight appends, count the copied elements.",
+    "reasoning": "Growing to 2, 4, and 8 copies 1 + 2 + 4 = 7 elements. The geometric sum and eight writes give total linear work; the individual grow still costs proportional to the number copied.",
+    "transfer": "Contrast doubling with growing by one slot per append and compute the copy count for eight appends."
+  },
+  "1.28": {
+    "kind": "practice",
+    "prerequisite": "1.19",
+    "prompt": "Count the inner iterations when i runs from 1 through 4 and j runs from 1 through floor(4/i).",
+    "reasoning": "The counts are 4, 2, 1, 1, for 8 visits. For general n this is the sum of floor(n/i). Bounding it by the harmonic sum, with at most n lost to rounding, gives Θ(n log n).",
+    "transfer": "Compare with a nested loop whose inner bound is i and with one that breaks after one visit."
+  },
+  "2.1": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "Identify the smaller subproblem in summing [4, 1, 9] and in searching one branch of a maze.",
+    "reasoning": "A sum drops the first item and adds it to the suffix total. A maze branch moves to a new cell with a path or visited-state contract. Both need an explicit stopping situation.",
+    "transfer": "Show why revisiting the same maze state might prevent termination."
+  },
+  "2.2": {
+    "kind": "algorithm",
+    "prerequisite": "1.5",
+    "prompt": "Trace sum(3) when sum(0) = 0 and sum(n) returns n + sum(n−1).",
+    "reasoning": "Calls descend 3, 2, 1, 0. Returns ascend 0, 1, 3, 6. The positive argument decreases on every call, and the saved n values are used on return.",
+    "transfer": "Predict the effect of calling this exact method with −1 and propose a valid input guard."
+  },
+  "2.3": {
+    "kind": "concept",
+    "prerequisite": "2.2",
+    "prompt": "Which is a clearer recursive fit, summing a flat array or finding a file inside nested folders?",
+    "reasoning": "A folder naturally contains smaller folders with the same search task. A flat sum also recurses, but a loop avoids a call stack and expresses its sequential scan simply.",
+    "transfer": "Describe the analogous smaller subproblem for a binary tree."
+  },
+  "2.4": {
+    "kind": "algorithm",
+    "prerequisite": "2.2",
+    "prompt": "A factorial method tests n == 1 and calls factorial(n−1) otherwise. What happens at n = 0?",
+    "reasoning": "It moves below zero and never hits one. For nonnegative inputs use 0! = 1 as a base and reduce n by one. Bound the input or widen the result to prevent overflow.",
+    "transfer": "State how to test the base, the smallest recursive input, and the largest accepted input."
+  },
+  "2.6": {
+    "kind": "concept",
+    "prerequisite": "2.5",
+    "prompt": "Compare an iterative and a recursive sum on a length-n array.",
+    "reasoning": "Both inspect n elements. A loop needs one running sum and index, while a direct recursive Java sum retains n frames. Do not assume Java eliminates tail calls.",
+    "transfer": "Describe an input shape where an explicit stack is useful rather than a single loop index."
+  },
+  "2.7": {
+    "kind": "reference",
+    "prerequisite": "2.4",
+    "prompt": "A recursive search starts with range [low, high] and recurses on [low, mid] when the target is smaller. What can go wrong?",
+    "reasoning": "At a singleton, mid equals low. If the target is smaller, retaining [low, mid] repeats the same range. For an equality-checked inclusive search discard mid via high = mid − 1 or low = mid + 1.",
+    "transfer": "Trace [0,1] for an absent value and prove each unequal comparison reduces the range."
+  },
+  "2.8": {
+    "kind": "algorithm",
+    "prerequisite": "2.2",
+    "prompt": "For Towers of Hanoi with three disks, state how moving the largest disk splits the problem.",
+    "reasoning": "Move two smaller disks to the spare peg, move the largest once, and move those two onto it. Each two-disk move needs three operations, so total is seven with maximum recursive depth proportional to n.",
+    "transfer": "Derive the move count for four disks by writing the recurrence."
+  },
+  "2.9": {
+    "kind": "practice",
+    "prerequisite": "2.2",
+    "prompt": "Count recursive calls for Fibonacci(4) with base cases F(0) and F(1). Which arguments are recomputed?",
+    "reasoning": "The full call tree has nine calls. F(2), F(1), and F(0) repeat. Memoization stores each requested value, while the maximum live call path is linear in the argument.",
+    "transfer": "Trace a two-variable iterative version on n = 4 and compare its live state."
+  },
+  "2.10": {
+    "kind": "algorithm",
+    "prerequisite": "2.4",
+    "prompt": "List valid length-three binary strings with exactly one 1. When can a branch be rejected early?",
+    "reasoning": "The valid strings are 001, 010, and 100. Prune after a second 1, or when too few slots remain to reach the target count. Restore the current choice before exploring its sibling.",
+    "transfer": "Change the target to two 1s and trace the first rejected branch."
+  },
+  "2.12": {
+    "kind": "practice",
+    "prerequisite": "2.10",
+    "prompt": "For unique permutations of [1, 1, 2], what should the second occurrence of 1 do at the first choice point?",
+    "reasoning": "Skip it as a sibling because starting with either indistinguishable 1 produces the same subtrees. A frequency map offers one branch per distinct available value. The outputs are 112, 121, and 211.",
+    "transfer": "Trace permutation generation for [1, 2, 2, 3] and distinguish restoring a frequency from clearing the output list."
+  },
+  "3.1": {
+    "kind": "concept",
+    "prerequisite": "1.3",
+    "prompt": "Two Java variables refer to the same head node. If one changes head.next, what does the other see?",
+    "reasoning": "Both variables name the same node object, so both observe the edited next field. Reassigning one variable itself would leave the other variable untouched.",
+    "transfer": "Draw the references after assigning one variable to a new, unrelated node."
+  },
+  "3.2": {
+    "kind": "concept",
+    "prerequisite": "1.4",
+    "prompt": "A list contains [7, 4]. In a zero-based list ADT, is insert(2, 9) legal? Is get(2) legal before insertion?",
+    "reasoning": "Insertion may use index size to append, so insert(2,9) is legal. Before insertion the only readable indices are 0 and 1.",
+    "transfer": "Specify the results of the same calls on an empty list with index zero."
+  },
+  "3.3": {
+    "kind": "concept",
+    "prerequisite": "3.1",
+    "prompt": "You already hold a predecessor node in a list of 1000 items. Compare inserting after it with inserting near the front of an array.",
+    "reasoning": "One linked splice changes a fixed number of references. The array must shift following values if it preserves index order. If only the numeric index is supplied, reaching the list predecessor adds traversal.",
+    "transfer": "Decide which structure suits frequent random reads with few insertions."
+  },
+  "3.4": {
+    "kind": "algorithm",
+    "prerequisite": "1.2",
+    "prompt": "An array-backed list has size 3 and capacity 4. What happens on the next two appends under doubling?",
+    "reasoning": "The fourth write uses the last available slot. The fifth allocates capacity 8, copies four live values, then writes at index 4. Access is constant time when an index is valid.",
+    "transfer": "Trace three successive growth operations and count copied elements. Explain why bounds use size."
+  },
+  "3.5": {
+    "kind": "concept",
+    "prerequisite": "3.4",
+    "prompt": "Compare removing the last element of a dynamic array with removing the tail of a singly linked list that has a tail reference.",
+    "reasoning": "The array can decrement logical size in constant time without a shrink. The list still needs the tail's predecessor to set its next to null, which can take a traversal.",
+    "transfer": "Say which additional field per node makes the linked tail removal constant time."
+  },
+  "3.7": {
+    "kind": "algorithm",
+    "prerequisite": "3.6",
+    "prompt": "Remove B from A ⇄ B ⇄ C. Which links must be repaired and how does deleting the head differ?",
+    "reasoning": "Set A.next to C and C.prev to A. When there is no predecessor, update head and make the new head's prev null. With a direct node reference the splice is constant time.",
+    "transfer": "Give the correct head and tail values after deleting the only node."
+  },
+  "3.8": {
+    "kind": "algorithm",
+    "prerequisite": "3.6",
+    "prompt": "Starting at A in the ring A → B → C → A, how can a traversal visit each node once?",
+    "reasoning": "Handle an empty head first. For a nonempty ring, visit before testing for return to the same object; stop once the next node is the original head. Waiting for null would loop indefinitely.",
+    "transfer": "Count the visits on a one-node ring and on an empty ring."
+  },
+  "3.9": {
+    "kind": "reference",
+    "prerequisite": "3.7",
+    "prompt": "A textbook XOR list combines two pointer addresses. Can a Java object reference be used as one of those integers?",
+    "reasoning": "Ordinary Java references cannot be cast to raw numeric addresses and XORed. An indexed pool can simulate the arithmetic, provided it stores stable integer indices and a distinguished missing-neighbor index.",
+    "transfer": "Explain why identityHashCode is unsuitable as a reversible node address."
+  },
+  "3.10": {
+    "kind": "concept",
+    "prerequisite": "3.7",
+    "prompt": "Insert into a full four-value block of an unrolled list. What local work can keep blocks dense?",
+    "reasoning": "Split the full block, move some values to a new neighboring block, and insert into the appropriate half. The trade-off is local shifts against fewer link traversals and more locality.",
+    "transfer": "Compare a block size of 1 with a block size of 32 for small indexed inserts."
+  },
+  "3.11": {
+    "kind": "algorithm",
+    "prerequisite": "3.1",
+    "prompt": "Search for 17 when a skip-list upper level has 4, 12, and 20, and the base has 4, 9, 12, 17, 20.",
+    "reasoning": "Move right to 12. Since 20 is too large, descend at 12, then step to 17 at the base. Promotion yields expected logarithmic movement under independent geometric levels; the worst setup can require a linear scan.",
+    "transfer": "Trace an absent target of 18 and report where an insertion search would stop."
+  },
+  "3.12": {
+    "kind": "practice",
+    "prerequisite": "3.6",
+    "prompt": "Find the middle of a four-node list with fast advancing two links per step and slow one. Where does slow stop?",
+    "reasoning": "From the first node, after two advances slow is at the third node, the second middle. Stop only after checking fast and fast.next, and document this even-length rule.",
+    "transfer": "Modify the rule to return the first middle and test a list of length two."
+  },
+  "4.1": {
+    "kind": "concept",
+    "prerequisite": "1.4",
+    "prompt": "After pushing A, B, and C, which element is available to pop and why?",
+    "reasoning": "C is last in and therefore first out. The pop then exposes B as the next top. A stack never removes the oldest item by default.",
+    "transfer": "Predict the stack after pop(), push(D), pop(), and peek()."
+  },
+  "4.2": {
+    "kind": "concept",
+    "prerequisite": "4.1",
+    "prompt": "An editor performs actions A, B, C and the user undoes twice. Which action is undone next and which should be redone first?",
+    "reasoning": "The undo stack now has A at the top. Redo is a separate stack in which B is above C because B was undone most recently.",
+    "transfer": "Explain what a new edit does to the usual linear redo history."
+  },
+  "4.3": {
+    "kind": "concept",
+    "prerequisite": "4.1",
+    "prompt": "After push(3), peek(), and pop(), what are the return values and size transitions?",
+    "reasoning": "peek returns 3 with size still one; pop returns 3 and changes size to zero. Pick an explicit empty-stack contract rather than reserving an ordinary data value.",
+    "transfer": "Compare Java Deque peek with element removal on an empty deque."
+  },
+  "4.5": {
+    "kind": "algorithm",
+    "prerequisite": "4.3",
+    "prompt": "A stack has size and capacity both 2, storing 5 then 7. Trace push(9), then pop().",
+    "reasoning": "With doubling, allocate four slots and copy the two values; write 9 at index 2. Pop reads that slot and restores size 2. For reference arrays clear the unused slot to avoid retaining the object.",
+    "transfer": "Compare the worst single push with the amortized cost over many pushes."
+  },
+  "4.6": {
+    "kind": "concept",
+    "prerequisite": "4.5",
+    "prompt": "One stack uses nodes and one doubles an array. Which operation is costly when the array grows, and what memory cost does the linked stack pay each time?",
+    "reasoning": "Growth copies existing entries, so one push can cost linear time. Nodes avoid that copy but allocate per push, store links, and usually have weaker locality.",
+    "transfer": "Choose a representation for a known maximum depth where allocation during push is undesirable."
+  },
+  "4.7": {
+    "kind": "practice",
+    "prerequisite": "4.3",
+    "prompt": "Trace a minimum stack on pushing 4, 2, 2 and popping once. What is the minimum and why?",
+    "reasoning": "Both copies of 2 are candidates. The remaining minimum is still 2. An auxiliary stack can record each equal minimum or store its count; popping one cannot remove all equal minima.",
+    "transfer": "Extend the sequence with two more pops and specify how to handle an empty getMin."
+  },
+  "5.1": {
+    "kind": "concept",
+    "prerequisite": "1.4",
+    "prompt": "A, B, C arrive in that order. After one removal and appending D, what are the front and rear?",
+    "reasoning": "Removal returns A. B is now at the front and D is at the rear; the departure order stays B, C, D.",
+    "transfer": "Give a workload that uses priority instead of arrival order."
+  },
+  "5.2": {
+    "kind": "concept",
+    "prerequisite": "5.1",
+    "prompt": "In a two-worker FIFO dispatcher, is completion order guaranteed when job durations differ?",
+    "reasoning": "The waiting queue dispatches the earliest available job first. A later but shorter job may complete while an earlier long job is still running.",
+    "transfer": "Show the start and finish order for durations 9, 2 and 1 with workers initially free."
+  },
+  "5.3": {
+    "kind": "concept",
+    "prerequisite": "5.1",
+    "prompt": "What changes after enqueue(8), front(), and dequeue() on an empty queue?",
+    "reasoning": "Enqueue grows the queue to size one. front returns 8 without removing it. dequeue returns 8 and empties the queue.",
+    "transfer": "Design a test that catches an implementation incorrectly removing an item during front()."
+  },
+  "5.4": {
+    "kind": "concept",
+    "prerequisite": "5.3",
+    "prompt": "On an empty Java Deque, compare pollFirst() and removeFirst().",
+    "reasoning": "pollFirst returns null and removeFirst throws NoSuchElementException. ArrayDeque disallows null entries, so a null poll result unambiguously represents emptiness.",
+    "transfer": "Select the appropriate method for a polling loop and for a violated nonempty invariant."
+  },
+  "5.5": {
+    "kind": "concept",
+    "prerequisite": "5.1",
+    "prompt": "Why does BFS use a FIFO queue rather than a stack?",
+    "reasoning": "Repeated FIFO removal processes all vertices at the current distance before processing a later distance. A stack follows one route deeply, so its first encounter may use more edges.",
+    "transfer": "Construct an unweighted graph where DFS discovers a vertex along a route longer than the BFS route."
+  },
+  "5.7": {
+    "kind": "practice",
+    "prerequisite": "5.3",
+    "prompt": "Reverse A, B, C using only queue operations and recursive frames. State what each return appends.",
+    "reasoning": "Dequeue A, then B, then C. At the empty base return and enqueue C, B, A while unwinding. The procedure uses linear time and linear call-stack space.",
+    "transfer": "Explain why the queue API restriction alone does not imply constant extra space."
+  }
+}
