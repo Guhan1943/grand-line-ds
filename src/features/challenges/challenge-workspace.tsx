@@ -9,6 +9,8 @@ import { outcomeMessages, verdictLabels, type AttemptStatus } from "./presentati
 import type { ChallengeRef } from "./schemas";
 import styles from "@/app/(workspace)/practice/practice.module.css";
 
+const hintLabels = ["Observation", "Direction", "Technique", "Pseudocode"];
+
 const starter = `import java.util.Scanner;
 
 class Main {
@@ -153,11 +155,18 @@ export function ChallengeWorkspace({ reference, initialGuidance, hintCount, chec
         <h2 id="challenge-hints">Hints and solution</h2>
         {checkId && (
           <>
-            <p>Opening guidance records this exercise as assisted. You can earn mastery on a separate exercise that checks the same skill.</p>
+            <p>A submission after opening guidance is marked assisted. The independent check measures the same skill on a new task.</p>
             <Link className="text-link" href={"/practice/" + checkId}>Take the independent check</Link>
           </>
         )}
-        {guidance.hints.length > 0 && <ol className={styles.bullets}>{guidance.hints.map((hint) => <li key={hint}>{hint}</li>)}</ol>}
+        {guidance.hints.length > 0 && (
+          <>
+            <p className={styles.meta} role="status">{guidance.hints.length} of {hintCount} hints revealed</p>
+            <ol className={styles.bullets}>{guidance.hints.map((hint, index) => (
+              <li key={hint}><strong>{hintLabels[index]}</strong> · {hint}</li>
+            ))}</ol>
+          </>
+        )}
         {guidance.solution && <p>{guidance.solution}</p>}
         <div className={styles.buttons}>
           {guidance.hints.length < hintCount && <button className="button-secondary" type="button"
@@ -165,8 +174,9 @@ export function ChallengeWorkspace({ reference, initialGuidance, hintCount, chec
             Reveal hint {guidance.hints.length + 1} of {hintCount}
           </button>}
           {!guidance.solution && <button className="button-secondary" type="button" disabled={revealing || submitting}
-            onClick={() => reveal("solution")}>Reveal solution</button>}
+            onClick={() => reveal("solution")}>Review solution</button>}
         </div>
+        {!guidance.solution && <p className={styles.meta}>Submit a program for grading before reviewing the full solution.</p>}
         {revealing && <p role="status">Loading guidance…</p>}
       </section>}
     </div>

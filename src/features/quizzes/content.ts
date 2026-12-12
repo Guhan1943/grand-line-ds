@@ -37,6 +37,18 @@ export const starterQuizzes: QuizSeed[] = [
         explanation: "Visiting all n elements takes time proportional to n. Θ(n) expresses both an upper and a lower bound.",
       },
       { id: "analysis-q3", lessonId: "1.10", prompt: "When comparing growth rates as n becomes large, which term dominates n² + 5n + 8?", options: [{ id: "a", text: "8" }, { id: "b", text: "5n" }, { id: "c", text: "n²" }, { id: "d", text: "All terms equally" }], correctAnswer: "c", explanation: "The quadratic term grows faster than the linear and constant terms." },
+      {
+        id: "analysis-sorted-cost", lessonId: "1.6",
+        prompt: "An already sorted array holds 15 distinct values. For a target beyond the largest value, how many keys will an inclusive binary search inspect before reporting absence?",
+        options: [
+          { id: "a", text: "3" },
+          { id: "b", text: "4" },
+          { id: "c", text: "7" },
+          { id: "d", text: "15" },
+        ],
+        correctAnswer: "b",
+        explanation: "The candidate spans have lengths 15, 7, 3, and 1. After the fourth comparison no candidate remains.",
+      },
     ],
   },
   {
@@ -108,6 +120,18 @@ export const starterQuizzes: QuizSeed[] = [
       { id: "sorting-q1", lessonId: "10.9", prompt: "What is the worst-case time complexity of merge sort?", options: [{ id: "a", text: "O(1)" }, { id: "b", text: "O(log n)" }, { id: "c", text: "O(n log n)" }, { id: "d", text: "O(n² log n)" }], correctAnswer: "c", explanation: "Merge sort divides into logarithmically many levels and merges n items per level." },
       { id: "sorting-q2", lessonId: "10.4", prompt: "Which property does a stable sort preserve?", options: [{ id: "a", text: "The original order of equal-key items" }, { id: "b", text: "The original array length only" }, { id: "c", text: "The largest item at index zero" }, { id: "d", text: "Constant auxiliary space" }], correctAnswer: "a", explanation: "Stability preserves relative order among elements with equal sort keys." },
       { id: "sorting-q3", lessonId: "10.11", prompt: "What is a common worst-case time complexity for quicksort with consistently poor pivots?", options: [{ id: "a", text: "O(log n)" }, { id: "b", text: "O(n)" }, { id: "c", text: "O(n log n)" }, { id: "d", text: "O(n²)" }], correctAnswer: "d", explanation: "Highly unbalanced partitions can produce quadratic work." },
+      {
+        id: "sorting-selection-stability", lessonId: "10.6",
+        prompt: "Standard selection sort swaps the suffix minimum into place. Which tags appear after the first swap on [3a, 3b, 1]?",
+        options: [
+          { id: "a", text: "[1, 3a, 3b]" },
+          { id: "b", text: "[3b, 3a, 1]" },
+          { id: "c", text: "[1, 3b, 3a]" },
+          { id: "d", text: "[3a, 1, 3b]" },
+        ],
+        correctAnswer: "c",
+        explanation: "The minimum 1 exchanges with 3a. Even though the keys labeled a and b are equal, the swap reverses their relative order.",
+      },
     ],
   },
   // Move the existing traversal question IDs before assigning their old slots in the Graph Basics check.

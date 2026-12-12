@@ -44,6 +44,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ chal
           <section className={styles.panel} aria-labelledby="challenge-task">
             <h2 id="challenge-task">Task</h2>
             <p>{challenge.description}</p>
+            {challenge.independent && <p>Independent coding check. Passing the hidden test cases records evidence for this skill.</p>}
             {challenge.assessmentOf && <p>Passing this independent check earns mastery for the <Link className="text-link" href={"/practice/" + challenge.assessmentOf}>linked practice challenge</Link>.</p>}
             <h3>Constraints</h3>
             <ul className={styles.bullets}>{challenge.constraints.map((item) => <li key={item}>{item}</li>)}</ul>

@@ -1,0 +1,240 @@
+{
+  "13.1": {
+    "kind": "concept",
+    "prerequisite": "1.4",
+    "prompt": "After product P receives stock 3 and then 8, what should a symbol-table lookup return?",
+    "reasoning": "It returns 8 because one current value is associated with each key. A history log would keep both events and need an explicit latest-event rule.",
+    "transfer": "Describe the effect of deleting P and then reusing the key."
+  },
+  "13.3": {
+    "kind": "concept",
+    "prerequisite": "13.2",
+    "prompt": "Compare adding a key to a sorted-array symbol table and a hash table.",
+    "reasoning": "A sorted array can locate the position quickly but may move linearly many items. A hash table chooses a bucket and usually has short collision paths under distribution and load assumptions.",
+    "transfer": "Choose for rare updates and frequent ordered range queries."
+  },
+  "13.4": {
+    "kind": "reference",
+    "prerequisite": "13.3",
+    "prompt": "When might a balanced tree beat an unordered table despite frequent exact lookups?",
+    "reasoning": "A tree also handles ordered queries and starts a range near its lower bound. An unordered table must inspect entries to discover which belong to a general range.",
+    "transfer": "Choose an implementation for a tiny fixed, read-only table."
+  },
+  "14.1": {
+    "kind": "concept",
+    "prerequisite": "13.2",
+    "prompt": "At capacity 7, where do keys 8, 15 and 22 initially map?",
+    "reasoning": "They all start at bucket 1. Unequal keys are separate entries even when their bucket indices agree.",
+    "transfer": "Use floorMod to add −6 to the same collision group."
+  },
+  "14.2": {
+    "kind": "concept",
+    "prerequisite": "14.1",
+    "prompt": "Why can hashing help 10,000 exact lookups on 10,000 initially unsorted records?",
+    "reasoning": "The construction cost is shared over lookups. A suitable hash and controlled load support short candidate lists; concentrated collisions can bring lookup back to linear work.",
+    "transfer": "Compare with producing sorted results across a numeric interval."
+  },
+  "14.3": {
+    "kind": "concept",
+    "prerequisite": "13.2",
+    "prompt": "A and B both map to 4. What is observable after put(A,9) and remove(B)?",
+    "reasoning": "A maps to 9 and B is absent. Operations use keys to identify entries, even when two payloads were identical.",
+    "transfer": "Specify how missing keys differ from stored null in your contract."
+  },
+  "14.4": {
+    "kind": "concept",
+    "prerequisite": "14.1",
+    "prompt": "Which entries are checked when looking for 17 after chaining 2, 7 and 12 at capacity five?",
+    "reasoning": "All four keys have home bucket 2. The miss inspects its three real entries for equality and stops at chain end.",
+    "transfer": "Compare the miss for key 8, whose home bucket is empty."
+  },
+  "14.5": {
+    "kind": "concept",
+    "prerequisite": "14.1",
+    "prompt": "Describe hashing, mapping to a bucket and checking equality for −1 and 3 at capacity four.",
+    "reasoning": "An integer hash may equal its key. floorMod yields bucket 3 for both, but actual key equality distinguishes them after probing or within the chain.",
+    "transfer": "Explain why changing capacity can change the bucket without changing the key hash."
+  },
+  "14.6": {
+    "kind": "concept",
+    "prerequisite": "14.4",
+    "prompt": "Place hashes 1, 9 and 18 at capacity eight using chaining and linear probing.",
+    "reasoning": "Chaining keeps 1 and 9 at bucket 1, and 18 at bucket 2. Probing puts 1 at slot 1, 9 at 2 and 18 at 3 because slot 2 is occupied.",
+    "transfer": "Give each representation’s failed-search stopping condition."
+  },
+  "14.7": {
+    "kind": "algorithm",
+    "prerequisite": "14.5",
+    "prompt": "Compare key mod 4 with (key/2) mod 4 on keys 2,4,6,8.",
+    "reasoning": "The first uses buckets 2,0,2,0; the second uses 1,2,3,0. This improvement depends on how these keys are distributed.",
+    "transfer": "Find other keys where dividing by two creates collisions absent before."
+  },
+  "14.8": {
+    "kind": "concept",
+    "prerequisite": "14.6",
+    "prompt": "A table has 12 live entries and capacity 16. What changes when capacity doubles?",
+    "reasoning": "Live load falls from 0.75 to 0.375 and entries need placement under the new modulus. Tombstones in a probing table also matter for performance even though they are not live entries.",
+    "transfer": "Compute the load after eight more successful inserts into the resized table."
+  },
+  "14.9": {
+    "kind": "concept",
+    "prerequisite": "14.5",
+    "prompt": "Does a matching character-code sum establish equality of ab and ba?",
+    "reasoning": "Their sums match while their character orders disagree. Collision resolution plus real equality preserves two distinct keys.",
+    "transfer": "Find an additive hash collision between strings that are not anagrams."
+  },
+  "14.10": {
+    "kind": "algorithm",
+    "prerequisite": "14.9",
+    "prompt": "Compare placing 1,6,11 by chaining and linear probing at capacity 5.",
+    "reasoning": "Chaining keeps all in bucket 1. Linear probing puts them at slots 1,2,3. A miss at 16 checks the chain or finds the first never-used probe at slot 4.",
+    "transfer": "Delete 6 and explain how to still find 11 in both structures."
+  },
+  "14.11": {
+    "kind": "algorithm",
+    "prerequisite": "14.9",
+    "prompt": "Remove 7 from the chain 2 → 7 → 12. Which link changes?",
+    "reasoning": "The predecessor 2 now points to 12. If the first node were removed instead, the bucket head would change. A key beyond the removed node remains reachable.",
+    "transfer": "Derive worst-case lookup when all n entries collide in this bucket."
+  },
+  "14.13": {
+    "kind": "reference",
+    "prerequisite": "14.12",
+    "prompt": "Which approach can hold more live entries than buckets in a deletion-heavy workload?",
+    "reasoning": "Chaining stores multiple entries per bucket. Open addressing needs one slot per live entry and tombstones can lengthen probes before the table is full.",
+    "transfer": "Describe what happens to tombstones during a rehash."
+  },
+  "14.14": {
+    "kind": "concept",
+    "prerequisite": "14.8",
+    "prompt": "Why can a small global load factor coexist with a linear-time lookup?",
+    "reasoning": "Average occupancy says little about a single adversarial bucket. A chaining miss there examines every colliding key. Expected constant effort assumes spread and bounded load.",
+    "transfer": "Construct eight keys colliding under modulo-eight bucket selection."
+  },
+  "14.15": {
+    "kind": "algorithm",
+    "prerequisite": "14.10",
+    "prompt": "Show the first three linear-probing locations for a key with home bucket 6 at capacity 7.",
+    "reasoning": "Probe 6, 0, 1. Adding one wraps modulo capacity and visits every slot. A fixed larger step needs to be coprime with capacity for the same coverage.",
+    "transfer": "Give a step and capacity that visit only half the slots."
+  },
+  "14.16": {
+    "kind": "reference",
+    "prerequisite": "14.14",
+    "prompt": "Why is plain hashing weak for finding the next timestamp after a given time?",
+    "reasoning": "Buckets do not encode timestamp order, so a plain table must inspect entries for the least later key. An ordered tree can use its comparisons to find that boundary.",
+    "transfer": "Choose complementary indices for exact ID and next-timestamp lookup."
+  },
+  "14.17": {
+    "kind": "algorithm",
+    "prerequisite": "14.9",
+    "prompt": "Bits 1 and 5 represent A, and bits 3 and 5 represent B in a Bloom filter. Can a key hashed to 1 and 3 be ruled out?",
+    "reasoning": "No. Both bits are set, so this is a possible match despite the key never being inserted. Any unset required bit would prove absence under the same hash functions.",
+    "transfer": "Explain why clearing bit 5 on deleting A can create a false negative for B."
+  },
+  "14.18": {
+    "kind": "practice",
+    "prerequisite": "14.3",
+    "prompt": "Find two distinct positions of [4,1,7,3] summing to 8 using a set.",
+    "reasoning": "When reading 4 first, there is no earlier 4. When reading 7, the needed 1 is present, so those two positions work.",
+    "transfer": "Compare [4] and [4,4], and state how you avoid overflow computing a complement."
+  },
+  "15.1": {
+    "kind": "concept",
+    "prerequisite": "1.2",
+    "prompt": "Find all zero-based Java char offsets of ana in banana.",
+    "reasoning": "The matches start at 1 and 3. They overlap, so the API must state whether it returns all starts or just the first.",
+    "transfer": "Choose an empty-pattern convention for both APIs."
+  },
+  "15.2": {
+    "kind": "concept",
+    "prerequisite": "15.1",
+    "prompt": "Which preprocessing can be reused when many texts are searched for the same pattern?",
+    "reasoning": "A prefix table or pattern automaton depends only on the pattern and can be shared. A text index serves the inverse workload of many patterns on the same text.",
+    "transfer": "Give a small input for which direct comparison is simpler."
+  },
+  "15.3": {
+    "kind": "algorithm",
+    "prerequisite": "15.1",
+    "prompt": "Slide ABA over ABABA and count comparisons when every alignment is checked.",
+    "reasoning": "Starts 0,1,2 use 3,1,3 comparisons. Report matches 0 and 2. Repeated near-matches can drive the general cost to Θ(nm).",
+    "transfer": "Construct a pattern whose final character fails at every alignment."
+  },
+  "15.4": {
+    "kind": "algorithm",
+    "prerequisite": "15.3",
+    "prompt": "When can Rabin–Karp report AB if windows AB and BA share fingerprints?",
+    "reasoning": "Check actual characters before reporting a fingerprint hit. Rolling updates reuse hash computation, but many collisions can still trigger expensive exact checks.",
+    "transfer": "Choose what to return if the pattern is longer than the text."
+  },
+  "15.5": {
+    "kind": "algorithm",
+    "prerequisite": "15.2",
+    "prompt": "For pattern ABA, an automaton has read AB then encounters B. Which prefix length remains?",
+    "reasoning": "The new text suffix ABB has no nonempty suffix that is a prefix of ABA, so the state is zero. The state represents matched prefix length, not total consumed text.",
+    "transfer": "Replace the last B with A. Identify the matched pattern and longest usable proper suffix."
+  },
+  "15.7": {
+    "kind": "algorithm",
+    "prerequisite": "15.3",
+    "prompt": "Align CAT with the first window of DOGCAT. What bad-character shift is safe?",
+    "reasoning": "At the right end G mismatches T. G occurs nowhere in CAT, so shifting the full pattern length three can safely skip to CAT.",
+    "transfer": "Use a bad character present earlier in the pattern to derive a smaller shift."
+  },
+  "15.8": {
+    "kind": "concept",
+    "prerequisite": "15.1",
+    "prompt": "Which structure directly exposes continuations for prefix po in pot, pop and post?",
+    "reasoning": "A trie shares the po path and exposes separate continuations. An exact-key hash table can find a whole word but must inspect entries to enumerate that prefix.",
+    "transfer": "Explain how a prefix that is itself a word remains marked."
+  },
+  "15.9": {
+    "kind": "reference",
+    "prerequisite": "14.9",
+    "prompt": "Why must a string-key hash map verify characters when fingerprints agree?",
+    "reasoning": "A fingerprint can collide. Actual string equality distinguishes the keys; hashing and comparisons themselves may depend on string length.",
+    "transfer": "Compare retrieving an exact string with retrieving all strings beginning with po."
+  },
+  "15.10": {
+    "kind": "algorithm",
+    "prerequisite": "6.11",
+    "prompt": "Search for cow in a tree built by inserting cat, ant and dog.",
+    "reasoning": "cow is greater than cat and smaller than dog, so it reaches dog's missing left child. Key cost includes the length of the compared prefixes as well as the path length.",
+    "transfer": "Construct two different strings that require several comparisons before finding a differing character."
+  },
+  "15.11": {
+    "kind": "algorithm",
+    "prerequisite": "15.8",
+    "prompt": "Insert be, bee and bed, then delete be. Which trie nodes are still needed?",
+    "reasoning": "Clear be's terminal flag while keeping its path and both child branches. The longer words still share and use those nodes.",
+    "transfer": "Delete bee next and identify the branch that can be pruned."
+  },
+  "15.12": {
+    "kind": "algorithm",
+    "prerequisite": "15.8",
+    "prompt": "A ternary-search-tree node stores c. How does searching for ca differ from dog?",
+    "reasoning": "An equal c follows the middle link and consumes one character. For dog, d takes the right link while remaining at the same string index.",
+    "transfer": "Explain how advancing the string index on a left move could hide a mismatch."
+  },
+  "15.13": {
+    "kind": "reference",
+    "prerequisite": "15.8",
+    "prompt": "Compare sparse-child tries, ternary search trees and string-key BSTs for shared prefixes.",
+    "reasoning": "Tries and TSTs navigate character prefixes explicitly. Sparse tries allocate only present child mappings; a TST uses three links per node. A BST compares whole keys along its search path.",
+    "transfer": "Choose between a dense or sparse child structure for a very large alphabet."
+  },
+  "15.14": {
+    "kind": "algorithm",
+    "prerequisite": "15.8",
+    "prompt": "How does a suffix tree decide whether ana occurs in banana?",
+    "reasoning": "Walk from the root following compressed edge labels until the pattern is consumed or a mismatch occurs. The match may end mid-edge. A terminator distinguishes suffix endings.",
+    "transfer": "Explain how source-string intervals avoid copying long edge labels."
+  },
+  "15.15": {
+    "kind": "practice",
+    "prerequisite": "15.6",
+    "prompt": "Search for ABA in chunks AB then ABA. What state supports a cross-chunk match?",
+    "reasoning": "Retain the matched prefix length two and total consumed offset after AB. The next A completes a match at 0; appropriate fallback also finds the overlap at 2.",
+    "transfer": "Predict what a reset at every chunk boundary or every successful match would miss."
+  }
+}

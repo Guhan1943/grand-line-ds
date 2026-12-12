@@ -44,6 +44,12 @@ export function LessonWorkspace({ heading, metadata, curriculum, tools, children
       heading.tabIndex = -1;
       return { id, label, level: Number(heading.tagName.slice(1)) };
     });
+    const guideHeading = reader.querySelector<HTMLElement>("#guided-practice-title");
+    if (guideHeading) {
+      guideHeading.tabIndex = -1;
+      headings.unshift(guideHeading);
+      nextEntries.unshift({ id: guideHeading.id, label: "Guided practice", level: 2 });
+    }
     const appHeader = document.querySelector(".app-header");
     const documentScroller = document.scrollingElement ?? document.documentElement;
     let frame = 0;
@@ -110,6 +116,7 @@ export function LessonWorkspace({ heading, metadata, curriculum, tools, children
       schedule();
     });
     resize.observe(content);
+    if (guideHeading?.parentElement) resize.observe(guideHeading.parentElement);
     resize.observe(lessonHeading);
     resize.observe(reader);
     if (appHeader) resize.observe(appHeader);

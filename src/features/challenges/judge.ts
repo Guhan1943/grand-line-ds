@@ -5,6 +5,7 @@ import { Readable, Writable } from "node:stream";
 import { Sandbox } from "@vercel/sandbox";
 import { javaSandboxImage } from "@/features/java-lab/runner";
 import { getChallengeDefinition } from "./catalog";
+import { independentJudgeCases } from "./independent-judge-cases";
 import type { ChallengeRef, ChallengeVerdict } from "./schemas";
 
 const MAX_OUTPUT_BYTES = 1024;
@@ -23,6 +24,7 @@ exec timeout -s KILL 2 /opt/java/openjdk/bin/java -XX:ActiveProcessorCount=1 -Xm
 
 type JudgeCase = readonly [input: string, expected: string];
 const cases: Readonly<Record<string, readonly JudgeCase[]>> = {
+  ...independentJudgeCases,
   "array-value-at-index:1": [["1 0\n-81\n", "-81"], ["5 4\n8 8 -7 0 42\n", "42"], ["4 1\n-9 0 1 3\n", "0"]],
   "linear-search-first-match:1": [["0 6\n\n", "-1"], ["6 31\n11 9 31 1 31 2\n", "2"], ["4 -20\n7 8 8 3\n", "-1"]],
   "binary-search-insertion-point:1": [["0 4\n\n", "0"], ["7 -4\n-9 -5 -4 -4 -2 0 9\n", "2"], ["4 13\n-2 4 4 9\n", "4"]],

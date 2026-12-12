@@ -1,0 +1,240 @@
+{
+  "10.1": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "Order (Ada,4), (Bo,2), (Cy,4) by score while preserving ties.",
+    "reasoning": "The order is Bo, Ada, Cy. Each record moves as a unit with its score. Stability preserves the relative order of equal keys.",
+    "transfer": "Give a sorted result that reverses an equal pair."
+  },
+  "10.2": {
+    "kind": "concept",
+    "prerequisite": "1.6",
+    "prompt": "When can sorting once before searching repay the setup?",
+    "reasoning": "Many lookups on unchanged input can make Θ(n log n) setup plus logarithmic lookup cheaper than scanning each time. One lookup can cost less as a scan.",
+    "transfer": "Compare both plans if updates follow every lookup."
+  },
+  "10.3": {
+    "kind": "concept",
+    "prerequisite": "10.1",
+    "prompt": "Classify merge sort and counting sort by how they use keys.",
+    "reasoning": "Merge sort compares keys. Counting sort indexes counts by bounded integer keys, so the comparison lower bound does not apply to that model.",
+    "transfer": "Give two same-length arrays with different counting-sort space costs."
+  },
+  "10.4": {
+    "kind": "concept",
+    "prerequisite": "10.1",
+    "prompt": "Which properties matter when sorting an oversized log without reversing equal timestamps?",
+    "reasoning": "External sorting controls memory and I/O by producing runs. Stable merging of the runs preserves original tie order when the earlier run wins each tie.",
+    "transfer": "State how to break ties between two run heads."
+  },
+  "10.5": {
+    "kind": "algorithm",
+    "prerequisite": "10.1",
+    "prompt": "Trace early-exit bubble sort on [2,1,3,4]. Which pass detects completion?",
+    "reasoning": "Pass one swaps 2 and 1. Pass two finds no swaps in its live range, so it stops. An entirely sorted input only needs one pass.",
+    "transfer": "Count comparisons for sorted and reversed arrays of length four."
+  },
+  "10.7": {
+    "kind": "algorithm",
+    "prerequisite": "10.1",
+    "prompt": "Insert tagged key 3c into [1,3a,3b,5] stably.",
+    "reasoning": "Shift only 5 because the loop moves strictly greater keys. Place 3c behind 3a and 3b; the prefix grows by one.",
+    "transfer": "Compare shifts on descending and already sorted inputs."
+  },
+  "10.8": {
+    "kind": "algorithm",
+    "prerequisite": "10.7",
+    "prompt": "Perform the gap-two pass on [9,8,7,6,5,4].",
+    "reasoning": "Sort even indices to 5,7,9 and odd indices to 4,6,8. Interleaving produces [5,4,7,6,9,8]. A gap-one pass is still needed.",
+    "transfer": "Explain why the choice of gap sequence affects the time bound."
+  },
+  "10.9": {
+    "kind": "algorithm",
+    "prerequisite": "10.4",
+    "prompt": "Stably merge [1,4a,6] and [2,4b,9] with the left run occurring first.",
+    "reasoning": "Emit [1,2,4a,4b,6,9]. Taking the left item on equality preserves ties. Each write advances one pointer, giving linear work per merge.",
+    "transfer": "Derive total merge work across all levels."
+  },
+  "10.10": {
+    "kind": "algorithm",
+    "prerequisite": "7.7",
+    "prompt": "Why pass the remaining heap size to siftDown in ascending in-place heapsort?",
+    "reasoning": "The top swap moves the maximum to its final place. Decreasing the live size excludes the sorted suffix; sift-down touches only a descending path in the prefix.",
+    "transfer": "Compare bottom-up construction with repeated insertion."
+  },
+  "10.11": {
+    "kind": "algorithm",
+    "prerequisite": "10.1",
+    "prompt": "Partition [4,1,4,3,4] around pivot 4 using three groups.",
+    "reasoning": "Below are 1 and 3, three entries are equal, and none is above. Only the below group needs more sorting; the equal group is already in rank order.",
+    "transfer": "Trace a two-way partition on an all-equal array."
+  },
+  "10.12": {
+    "kind": "algorithm",
+    "prerequisite": "6.11",
+    "prompt": "How can a BST sort [4,2,6,2] without losing the repeated 2?",
+    "reasoning": "Store a multiplicity at each key and emit it that many times during inorder traversal. Output [2,2,4,6]. A degenerate BST can cost quadratic time to build.",
+    "transfer": "Compare ascending input in ordinary and balanced trees."
+  },
+  "10.13": {
+    "kind": "reference",
+    "prerequisite": "10.4",
+    "prompt": "Pick a stable, low-extra-memory sort for a mostly sorted array.",
+    "reasoning": "Insertion sort is stable under a strict greater-than shift, uses constant extra space, and performs few shifts on nearly sorted input. Worst-case work remains quadratic.",
+    "transfer": "Select an alternative for large adversarial input with available extra memory."
+  },
+  "10.14": {
+    "kind": "concept",
+    "prerequisite": "10.3",
+    "prompt": "How do keys in 0 through 3 allow sorting without key comparisons?",
+    "reasoning": "Use one counter per possible key, then emit each key according to its count. Work is Θ(n+k) for a range of k keys; this exploits the small range.",
+    "transfer": "Explain why two far-apart keys can make this representation impractical."
+  },
+  "10.15": {
+    "kind": "algorithm",
+    "prerequisite": "10.14",
+    "prompt": "Count-sort [−2,1,−2,0] using an offset.",
+    "reasoning": "Subtract the minimum −2 to obtain indices. Counts in order are [2,0,1,1], so output [−2,−2,0,1]. Widen range subtraction for extreme int values.",
+    "transfer": "Explain why bare counts cannot preserve the payload order of equal-key records."
+  },
+  "10.16": {
+    "kind": "algorithm",
+    "prerequisite": "10.14",
+    "prompt": "Assign [0.05,0.9,0.8,0.22,0.21] to four equal buckets on [0,1).",
+    "reasoning": "Use floor(4x). Bucket 0 receives 0.05, 0.22 and 0.21, and bucket 3 receives 0.9 and 0.8. Sort within each bucket.",
+    "transfer": "Choose what to do with input exactly 1 under a closed-range contract."
+  },
+  "10.17": {
+    "kind": "algorithm",
+    "prerequisite": "10.15",
+    "prompt": "Run stable ones and tens passes on [91,12,32,11].",
+    "reasoning": "The ones pass gives [91,11,12,32]. The tens pass gives [11,12,32,91]. Stability preserves lower-digit order inside each common tens bucket.",
+    "transfer": "Show an unstable second pass that would put 12 before 11."
+  },
+  "10.18": {
+    "kind": "reference",
+    "prerequisite": "9.6",
+    "prompt": "For task dependencies A→C and B→C, must A precede B?",
+    "reasoning": "Either A,B,C or B,A,C is valid. Edges constrain endpoints and leave unrelated tasks free. A directed cycle would make any ordering impossible.",
+    "transfer": "Add one dependency that forces B first without introducing a cycle."
+  },
+  "10.19": {
+    "kind": "algorithm",
+    "prerequisite": "10.9",
+    "prompt": "Create length-three runs from [8,2,7,1,5,3] and describe their merge.",
+    "reasoning": "The runs are [2,7,8] and [1,3,5]. Merge heads incrementally for [1,2,3,5,7,8]. External sorting buffers streams instead of retaining every record in memory.",
+    "transfer": "Estimate passes with four runs and space for two input buffers."
+  },
+  "10.20": {
+    "kind": "practice",
+    "prerequisite": "10.9",
+    "prompt": "Count the inversions of [3,1,2,0] by merging halves.",
+    "reasoning": "Each half has one inversion. The cross pairs are (3,2), (3,0), and (1,0), making five total. When a right key wins, count all strictly greater remaining left keys.",
+    "transfer": "Replace 2 with 3 and explain the treatment of equal keys."
+  },
+  "11.1": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "What must a search contract say when a key matches several records?",
+    "reasoning": "Specify whether the result is first, last, any, or all matches, and define the absence result. That choice determines whether an early return is valid.",
+    "transfer": "Specify a Boolean membership-only contract."
+  },
+  "11.2": {
+    "kind": "concept",
+    "prerequisite": "11.1",
+    "prompt": "A playlist keeps arrival order but answers repeated title lookups. How can an index help?",
+    "reasoning": "A separate title index can accelerate queries without reordering the playlist. Renames and inserts must maintain it, and duplicate titles may map to several tracks.",
+    "transfer": "Explain how prefix lookup changes the index choice."
+  },
+  "11.3": {
+    "kind": "concept",
+    "prerequisite": "11.1",
+    "prompt": "Choose a search method for unsorted, sorted, and hash-indexed records.",
+    "reasoning": "Scan unsorted records, binary search a sorted random-access array, and use hash lookup for exact matches under its distribution assumptions.",
+    "transfer": "Which representation naturally emits an ordered range?"
+  },
+  "11.4": {
+    "kind": "algorithm",
+    "prerequisite": "11.1",
+    "prompt": "Find first 8 and missing 3 in [4,8,2,8]. Count comparisons.",
+    "reasoning": "The first match is index 1 after two comparisons. The miss examines all four entries and returns −1.",
+    "transfer": "Trace a search from the right for last-match semantics."
+  },
+  "11.5": {
+    "kind": "algorithm",
+    "prerequisite": "11.4",
+    "prompt": "Using an ordered scan, search [2,5,6,9] for 4.",
+    "reasoning": "Read 2, then 5. Since later keys are at least 5, stop and return absent after two visits. A larger absent target can still cause a full scan.",
+    "transfer": "Explain why this stopping condition fails on [2,5,4,9]."
+  },
+  "11.7": {
+    "kind": "algorithm",
+    "prerequisite": "11.6",
+    "prompt": "Compute the first interpolation probe for target 40 in [10,20,30,40,50].",
+    "reasoning": "The offset is floor((40−10)·4/(50−10)) = 3, so the probe finds 40. An equal endpoint value needs its own case before division.",
+    "transfer": "Compare the first two probes for 4 on [1,2,3,4,1000]."
+  },
+  "11.8": {
+    "kind": "reference",
+    "prerequisite": "11.7",
+    "prompt": "Which search offers a dependable comparison bound on unevenly spaced sorted keys?",
+    "reasoning": "Binary search halves the index interval regardless of key spacing. Interpolation can discard just one candidate at a time when spacing is skewed.",
+    "transfer": "Design a sorted array that makes spacing differ sharply from positional order."
+  },
+  "11.9": {
+    "kind": "reference",
+    "prerequisite": "11.3",
+    "prompt": "Compare indexing exact email lookups with surname ranges.",
+    "reasoning": "Hashing fits exact keys under its assumptions. An ordered table locates the first eligible surname and iterates the range. Duplicate surnames need several entries or an additional key.",
+    "transfer": "Design an index for case-insensitive prefixes."
+  },
+  "11.10": {
+    "kind": "reference",
+    "prerequisite": "11.1",
+    "prompt": "Find every start of ABA in ABABA. Why is skipping past a whole match unsafe?",
+    "reasoning": "The starts are 0 and 2. Length-three advancement after index 0 would skip the overlapping occurrence.",
+    "transfer": "Choose a behavior for an empty pattern and state the matching boundaries."
+  },
+  "11.11": {
+    "kind": "practice",
+    "prerequisite": "11.6",
+    "prompt": "Versions 0–5 are valid and 6–9 are invalid. Form a monotone predicate and state the first result.",
+    "reasoning": "isInvalid(i) changes once, from false to true at index 6. A boundary search can return n when no true value exists.",
+    "transfer": "Trace a collection where the first version is already invalid."
+  },
+  "12.1": {
+    "kind": "concept",
+    "prerequisite": "10.1",
+    "prompt": "Find the fourth smallest item in [7,1,4,4,9,2] when duplicates count.",
+    "reasoning": "Sorting yields [1,2,4,4,7,9], so the one-based fourth rank is 4. Distinct-value selection would use different ranks.",
+    "transfer": "Identify both middle positions for the even input size."
+  },
+  "12.2": {
+    "kind": "algorithm",
+    "prerequisite": "12.1",
+    "prompt": "Find third smallest in [9,3,7,3,5] by sorting. How would you reuse the result?",
+    "reasoning": "Sorted values are [3,3,5,7,9], so rank 3 gives 5. The same array answers any later rank by indexing.",
+    "transfer": "Compare this method with computing minimum and maximum in one pass."
+  },
+  "12.4": {
+    "kind": "algorithm",
+    "prerequisite": "12.1",
+    "prompt": "For 1 through 15, find the medians of three groups of five and their median.",
+    "reasoning": "Group medians are 3, 8 and 13, making 8 the pivot. At least six values are ≤ 8, witnessed by three from each of two groups. Symmetrically at least six are ≥ 8.",
+    "transfer": "Explain why processing constant-sized groups takes linear work."
+  },
+  "12.5": {
+    "kind": "algorithm",
+    "prerequisite": "7.2",
+    "prompt": "Keep four smallest of [8,2,7,1,5,3] in one pass and bounded space.",
+    "reasoning": "A max-heap holds the first four. Replace 8 with 5 and then 7 with 3, retaining {1,2,3,5}. Sorting these candidates or extracting them in reverse produces ascending output.",
+    "transfer": "Compare the operation count when k is 1 or n."
+  },
+  "12.6": {
+    "kind": "practice",
+    "prerequisite": "12.1",
+    "prompt": "Compare second largest by observation and second largest distinct in [7,7,4,9,9,2].",
+    "reasoning": "The second observation is 9 and the second distinct value is 7. A distinct-value method must avoid inserting the same key into both candidates.",
+    "transfer": "Give an all-equal test and state which API has a result."
+  }
+}

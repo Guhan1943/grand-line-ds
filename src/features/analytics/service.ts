@@ -73,13 +73,15 @@ export async function getLearningAnalytics(userId: string, now = new Date()) {
     const next = topic.coreLessonIds.find((lessonId) => !completed?.has(lessonId));
     const challenges = practiceChallenges.filter((entry) => entry.topicId === topic.id);
     const masteredChallenges = challenges.filter(({ id }) => practice.byId[id]?.status === "Mastered");
+    const requiredChallenges = challenges.filter(({ independent }) => !independent);
+    const requiredMastered = masteredChallenges.filter(({ independent }) => !independent);
     const hasQuiz = topicsWithQuiz.has(topic.id);
     const passed = passedTopics.has(topic.id);
     return {
       id: topic.id, title: topic.title, phaseId: topic.domainId,
       lessonCount: topic.coreLessonIds.length, completed: completed?.size ?? 0,
       completedLessonIds: [...(completed ?? [])],
-      nextLessonId: next, mastery: topicEvidence(topic.coreLessonIds.length, completed?.size ?? 0, hasQuiz, passed, challenges.length, masteredChallenges.length),
+      nextLessonId: next, mastery: topicEvidence(topic.coreLessonIds.length, completed?.size ?? 0, hasQuiz, passed, requiredChallenges.length, requiredMastered.length),
       quiz: hasQuiz ? passed ? "Passed" : "Pass needed" : "Unavailable",
       challenges: challenges.length, masteredChallenges: masteredChallenges.length,
     };

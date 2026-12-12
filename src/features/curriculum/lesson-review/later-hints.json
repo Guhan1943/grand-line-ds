@@ -1,0 +1,242 @@
+{
+  "10.5": [
+    "One out-of-order neighbor pair is enough to cause a swap.",
+    "Watch whether an entire pass makes no swap.",
+    "Use early-exit bubble sort.",
+    "Compare each adjacent live pair, swap when decreasing, then reduce the live range and stop after a no-swap pass."
+  ],
+  "10.7": [
+    "The existing prefix is already sorted.",
+    "Search left from the new key's position.",
+    "Use stable insertion sort with a strict shift comparison.",
+    "Save the new key and shift earlier keys only while they are greater, then fill the gap."
+  ],
+  "10.8": [
+    "Gap two groups indices by parity.",
+    "Sort each group without crossing between groups.",
+    "Use a Shell sort gap pass.",
+    "For each index from gap onward, perform insertion sort along previous positions spaced by gap."
+  ],
+  "10.9": [
+    "The next result comes from the head of one run.",
+    "When keys tie, the earlier run has original priority.",
+    "Use a stable two-pointer merge.",
+    "Take the smaller head with left on ties, advance that pointer, then copy the remainder."
+  ],
+  "10.10": [
+    "The suffix has already reached final order.",
+    "A repair must not touch that suffix.",
+    "Use a size-bounded max-heap sift.",
+    "After moving the largest key to the current end, pass the shortened prefix to siftDown."
+  ],
+  "10.11": [
+    "Several keys equal the pivot.",
+    "Delimit three regions instead of two.",
+    "Use Dutch-national-flag partitioning.",
+    "Advance through unknown keys while moving smaller keys left and larger keys right; skip the equal region in recursion."
+  ],
+  "10.12": [
+    "Sorting needs every occurrence of a key.",
+    "Distinguish the key's identity from its multiplicity.",
+    "Use BST insertion with a count per node and inorder output.",
+    "Increment a matching node's count; recurse left, emit its count, then recurse right."
+  ],
+  "10.15": [
+    "Some input values cannot directly index an array.",
+    "Shift the smallest key to index zero.",
+    "Use counting sort with a minimum offset.",
+    "Compute each index as key−min, increment its count, then enumerate counts in increasing order."
+  ],
+  "10.16": [
+    "The bucket interval width is one quarter.",
+    "Scale each value by the number of buckets.",
+    "Use fixed-width bucket sort.",
+    "Place x in floor(4x), sort entries inside each bucket, and concatenate buckets in width order."
+  ],
+  "10.17": [
+    "The lowest digit is processed before the highest.",
+    "Equal digits need to retain their previous ordering.",
+    "Use stable LSD radix sort.",
+    "Stably reorder by ones, then stably reorder that result by tens."
+  ],
+  "10.19": [
+    "You cannot sort all six records in memory simultaneously.",
+    "Make two independently sorted runs.",
+    "Use an external merge.",
+    "Read three at a time to sort each run; compare only the two buffered run heads during the merge."
+  ],
+  "11.4": [
+    "The output asks for the first match.",
+    "Visit positions in their natural order.",
+    "Use a left-to-right linear scan.",
+    "Inspect each key, immediately return its index on equality, otherwise return −1 at end."
+  ],
+  "11.5": [
+    "The input allows an order-dependent early stop.",
+    "A key above the target proves the suffix also exceeds it.",
+    "Use ordered linear search.",
+    "While scanning, return the index on equality or absence on a greater key; also handle array end."
+  ],
+  "11.7": [
+    "The value range and the index range are different.",
+    "Estimate location from the target's fraction of the value range.",
+    "Use a widened interpolation probe calculation.",
+    "Guard equal endpoints; multiply the value offset by index width in long, divide, then offset low."
+  ],
+  "12.2": [
+    "A sorted list defines ranks directly.",
+    "Keep track of whether k is one-based.",
+    "Use sorting followed by indexed selection.",
+    "Sort once and return key at index k−1 after validating the rank."
+  ],
+  "12.4": [
+    "A full group of five has two keys each side of its middle.",
+    "Group medians give lower and upper witnesses around a pivot.",
+    "Use median of medians.",
+    "Find the median of each group, select their median, partition, and continue in the part containing the desired rank."
+  ],
+  "12.5": [
+    "Only four values need be retained.",
+    "Track the weakest retained candidate on top.",
+    "Use a size-k max-heap for smallest values.",
+    "Fill the heap; replace its maximum only for a smaller arrival; sort retained items for final output."
+  ],
+  "14.7": [
+    "All supplied keys have an even low bit.",
+    "Compute actual buckets for both formulas.",
+    "Compare hash distribution on the declared workload.",
+    "Tabulate each key's result under both mappings and count distinct bucket indices."
+  ],
+  "14.10": [
+    "The keys share one starting address.",
+    "One strategy groups entries; the other searches slots.",
+    "Compare separate chaining and linear probing.",
+    "Insert into the home chain, or advance modulo capacity until an acceptable slot exists."
+  ],
+  "14.11": [
+    "A bucket chain is an ordinary linked chain.",
+    "Reconnect the predecessor directly to the deleted entry's successor.",
+    "Use a singly linked splice inside a hash bucket.",
+    "Find predecessor and entry; update bucket head if first, otherwise replace predecessor.next."
+  ],
+  "14.15": [
+    "A probe one past the end must wrap.",
+    "Check whether the step visits the entire table.",
+    "Use linear probing modulo capacity.",
+    "Generate (home + step × i) modulo capacity and examine up to capacity distinct tries when step and capacity are coprime."
+  ],
+  "14.17": [
+    "Two keys can share a bit.",
+    "Setting already-set bits leaves no record of who set them.",
+    "Use a Bloom filter membership predicate.",
+    "Hash to each position, return absent on any zero, otherwise return possibly present."
+  ],
+  "15.3": [
+    "All legal starts fit the full pattern in the text.",
+    "A mismatch ends that alignment only.",
+    "Use the naive substring check.",
+    "For each start through n−m, compare pattern positions until the first mismatch or the whole pattern."
+  ],
+  "15.4": [
+    "Equal fingerprints can represent different strings.",
+    "Use the hash as a candidate filter.",
+    "Use rolling Rabin–Karp with exact verification.",
+    "Compare window and pattern hashes, verify characters on equality, and roll to the next window."
+  ],
+  "15.5": [
+    "A partial match is a length.",
+    "After a mismatch, look at suffixes of what was just consumed.",
+    "Use a finite-state pattern automaton.",
+    "After appending a character, choose the longest suffix of that input whose characters equal a pattern prefix."
+  ],
+  "15.7": [
+    "The mismatch occurs at the right end.",
+    "Find the mismatch character's rightmost pattern position.",
+    "Use Boyer–Moore's bad-character rule.",
+    "At mismatch index j shift by max(1, j minus the last position of the character), using −1 when absent."
+  ],
+  "15.10": [
+    "String comparison follows lexicographic order.",
+    "Compare against a node before deciding which child to follow.",
+    "Use ordered BST lookup with compareTo.",
+    "If compareTo is zero return found; on a negative value move left, otherwise move right."
+  ],
+  "15.11": [
+    "A word can be a prefix of another word.",
+    "The end-of-word flag is independent of whether children exist.",
+    "Use trie deletion with pruning of unused leaves.",
+    "Clear the target terminal flag and walk back pruning only nodes with no children and no terminal flag."
+  ],
+  "15.12": [
+    "Less, equal and greater moves have different meanings.",
+    "Only an equal move consumes the current character.",
+    "Use the ternary search tree's character comparison.",
+    "Compare at the current character index; move left or right with the same index, or middle with index+1 on equality."
+  ],
+  "15.14": [
+    "Every substring begins at a suffix start.",
+    "A compressed edge can store several characters.",
+    "Use prefix lookup in a suffix tree.",
+    "Follow edge labels while consuming matching characters; accept when the full pattern is consumed."
+  ],
+  "17.2": [
+    "Touching endpoints are compatible here.",
+    "Choose the task leaving the earliest free time.",
+    "Use the earliest-finish greedy strategy.",
+    "Sort by end, select compatible intervals in order, and track the end of the last selected one."
+  ],
+  "17.3": [
+    "An optimal schedule has some first meeting.",
+    "Replace that first meeting while preserving all its later choices.",
+    "Use an exchange argument.",
+    "Show the earliest finish ends no later than the chosen optimum's first end, then repeat on the compatible remainder."
+  ],
+  "18.2": [
+    "You can split the range without copying any values.",
+    "Use half-open boundaries to avoid overlap.",
+    "Use recursive division followed by addition.",
+    "Return zero when empty, the element for a singleton, otherwise sum [lo,mid) and [mid,hi)."
+  ],
+  "18.4": [
+    "The sorted values are created as calls return.",
+    "Mark split and merge events separately.",
+    "Use the merge-sort recurrence tree.",
+    "Split to singleton leaves and combine pairs of adjacent sorted ranges on the way back."
+  ],
+  "18.5": [
+    "Each subproblem needs two values in its result.",
+    "A single pair comparison orders both pair extrema.",
+    "Use recursive min-max combination.",
+    "Return a pair from each half, select the smaller minimum and the larger maximum."
+  ],
+  "19.2": [
+    "The last coin leaves a strictly smaller amount.",
+    "Identify which smaller total each coin can reach.",
+    "Use a minimum-coin DP state by amount.",
+    "Set dp[0] = 0; for each amount take min(1 + dp[a−coin]) over valid reachable states."
+  ],
+  "19.5": [
+    "Both implementations use the same dependency relation.",
+    "Compare choosing evaluation order on demand versus building all states.",
+    "Use memoization or bottom-up tabulation.",
+    "Cache recursive answers when first needed, or fill increasing amounts so every dependency is already available."
+  ],
+  "19.6": [
+    "Each cell can only be entered from above or left.",
+    "Initialize the boundaries before the interior.",
+    "Use a grid DP with local predecessor costs.",
+    "Start at the first cell; for each other cell add its cost to the least reachable predecessor."
+  ],
+  "19.7": [
+    "The item choice consumes both weight and its one allowed use.",
+    "Keep the previous item layer available.",
+    "Use 0/1 knapsack with an item-index state.",
+    "For item i choose max(skip, value plus the previous layer at remaining capacity) when it fits."
+  ],
+  "20.4": [
+    "A decision procedure returns one of two answers.",
+    "Make early success and exhaustion explicit.",
+    "Use a terminating existential scan.",
+    "For each entry return yes if negative; if the loop ends, return no."
+  ]
+}

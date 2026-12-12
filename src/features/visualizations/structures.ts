@@ -5,6 +5,10 @@ export const structureSpecs = {
   stackPush: { title: "Stack push and pop", example: "4, 8, 12", value: "15", lessonId: "4.3" },
   queueCycle: { title: "Queue enqueue and dequeue", example: "4, 8, 12", value: "15", lessonId: "5.3" },
   recursionSum: { title: "Recursive sum", example: "3, 8, 5", lessonId: "2.2" },
+  recursionWalk: { title: "Recursive calls and returns", example: "3", valuesLabel: "Starting depth", lessonId: "2.5" },
+  heapExtract: { title: "Min-heap extraction", example: "1, 3, 5, 7", valuesLabel: "Min-heap in level order", lessonId: "7.6" },
+  disjointFind: { title: "Disjoint-set path compression", example: "0, 0, 0, 2", valuesLabel: "Parent indices", argument: "3", argumentLabel: "Element", lessonId: "8.9" },
+  lcsTable: { title: "Longest common subsequence table", example: "ABC", valuesLabel: "First string", argument: "AC", argumentLabel: "Second string", lessonId: "19.8" },
   treePreorder: { title: "Tree preorder traversal", example: "8, 5, 11, 3, 6, 9, 13", lessonId: "6.6" },
   bstSearch: { title: "Binary search tree lookup", example: "8, 5, 11, 3, 6, 9, 13", argument: "6", argumentLabel: "Target", lessonId: "6.11" },
   heapInsert: { title: "Min-heap insertion", example: "2, 6, 4, 9, 8", value: "1", lessonId: "7.6" },
@@ -211,7 +215,125 @@ function graph(input: VisualizationInput, breadthFirst: boolean) {
   return trace;
 }
 
+function walkRecursion(input: VisualizationInput) {
+  const depth = integer(input.values);
+  if (depth < 0 || depth > 12) throw new Error("Use a starting depth from 0 to 12.");
+  const stack: number[] = [];
+  const { trace, step } = createTrace(["Enter walk(remaining)", "Return when remaining is zero", "Call walk(remaining − 1)", "Resume and return"], stack);
+  const describe = () => "Stack from bottom to top: " + (stack.join(" → ") || "empty");
+  function walk(remaining: number) {
+    stack.push(remaining);
+    step(`Enter walk(${remaining}).`, 0, [stack.length - 1], [stack.length - 1], describe());
+    if (remaining === 0) {
+      stack.pop();
+      step("The base case returns immediately.", 1, [], [], describe());
+      return;
+    }
+    step(`Print enter ${remaining}, then call walk(${remaining - 1}).`, 2, [stack.length - 1], [], describe());
+    walk(remaining - 1);
+    stack.pop();
+    step(`Resume walk(${remaining}), print return ${remaining}, and pop its frame.`, 3, [], [], describe());
+  }
+  walk(depth);
+  return trace;
+}
+
+function heapExtract(input: VisualizationInput) {
+  const state = values(input.values);
+  if (!state.length || state.some((value, i) => i > 0 && state[Math.floor((i - 1) / 2)] > value)) {
+    throw new Error("Start with a nonempty min-heap in level order.");
+  }
+  const { trace, step } = createTrace(["Save the minimum", "Replace the root with the last value", "Compare with the smaller child", "Swap downward", "Return the saved minimum"], state);
+  const minimum = state[0];
+  step(`Save the minimum ${minimum} at the root.`, 0, [0]);
+  const last = state.pop()!;
+  if (state.length) {
+    state[0] = last;
+    step(`Move the last value ${last} to the root.`, 1, [0], [0]);
+  } else {
+    step("Removing the only value leaves an empty heap.", 1);
+  }
+  for (let i = 0; 2 * i + 1 < state.length;) {
+    let child = 2 * i + 1;
+    if (child + 1 < state.length && state[child + 1] < state[child]) child++;
+    step(`Compare ${state[i]} to its smaller available child ${state[child]}.`, 2, [i, child]);
+    if (state[i] <= state[child]) break;
+    [state[i], state[child]] = [state[child], state[i]];
+    step("Swap with that child and continue from its position.", 3, [i, child], [i, child]);
+    i = child;
+  }
+  step(`Return ${minimum}. Heap order holds in the remaining array.`, 4);
+  return trace;
+}
+
+function disjointFind(input: VisualizationInput) {
+  const parents = values(input.values);
+  const start = integer(input.argument);
+  if (start < 0 || start >= parents.length || parents.some((parent) => parent < 0 || parent >= parents.length)) {
+    throw new Error("Every element and parent must be a valid zero-based position.");
+  }
+  for (let i = 0; i < parents.length; i++) {
+    let cursor = i;
+    let hops = 0;
+    while (parents[cursor] !== cursor && hops < parents.length) {
+      cursor = parents[cursor];
+      hops++;
+    }
+    if (hops === parents.length) throw new Error("Parent links must end at a root that points to itself.");
+  }
+  const { trace, step } = createTrace(["Follow parent links", "Identify the root", "Compress links on return", "Return the root"], parents);
+  const path = [start];
+  while (parents[path[path.length - 1]] !== path[path.length - 1]) {
+    const cursor = path[path.length - 1];
+    step(`From element ${cursor}, follow its parent ${parents[cursor]}.`, 0, [cursor, parents[cursor]]);
+    path.push(parents[cursor]);
+  }
+  const root = path.pop()!;
+  step(`Element ${root} points to itself and is the representative.`, 1, [root]);
+  for (const element of path.reverse()) {
+    const changes = parents[element] !== root;
+    parents[element] = root;
+    step(`Return from find(${element}) with parent ${root}.`, 2, [element], changes ? [element] : []);
+  }
+  step(`Return ${root}. The same elements still share this representative.`, 3, [root]);
+  return trace;
+}
+
+function lcsTable(input: VisualizationInput) {
+  const a = input.values;
+  const b = input.argument;
+  if (a.length > 8 || b.length > 8) throw new Error("Use at most 8 Java char units per string.");
+  const grid = {
+    rows: ["∅", ...a.split("")],
+    columns: ["∅", ...b.split("")],
+  };
+  const width = grid.columns.length;
+  const state = Array<number | null>(grid.rows.length * width).fill(null);
+  for (let i = 0; i < grid.rows.length; i++) state[i * width] = 0;
+  for (let j = 0; j < width; j++) state[j] = 0;
+  const { trace, step } = createTrace(["Set empty-prefix boundaries to zero", "On a match, add one to the diagonal", "On a mismatch, take the larger above or left value", "Return the bottom-right cell"], state);
+  step("An empty prefix has common subsequence length zero.", 0);
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cell = i * width + j;
+      if (a[i - 1] === b[j - 1]) {
+        const diagonal = cell - width - 1;
+        state[cell] = 1 + state[diagonal]!;
+        step(`Prefixes of lengths ${i} and ${j} end in matching characters. Add one to the diagonal value.`, 1, [diagonal], [cell]);
+      } else {
+        const above = cell - width;
+        const left = cell - 1;
+        state[cell] = Math.max(state[above]!, state[left]!);
+        step(`Prefixes of lengths ${i} and ${j} end in different characters. Take the larger of above and left.`, 2, [above, left], [cell]);
+      }
+    }
+  }
+  step(`Return length ${state[state.length - 1]}.`, 3, [state.length - 1]);
+  return { ...trace, grid };
+}
+
 const build: Record<StructureId, Operation> = {
+  recursionWalk: walkRecursion, heapExtract, disjointFind, lcsTable,
   listTraversal: (input) => linear(input, "list"),
   stackPush: (input) => linear(input, "stack"),
   queueCycle: (input) => linear(input, "queue"),

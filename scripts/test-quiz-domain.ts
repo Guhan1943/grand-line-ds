@@ -1,3 +1,4 @@
+import { guidedPractice } from "../src/features/curriculum/guided-practice/content";
 import assert from "node:assert/strict";
 import manifest from "../content/dsa/manifest.json";
 import { buildQuizAnswerFeedback, gradeQuiz, isCompleteValidSubmission, type GradedQuestion } from "../src/features/quizzes/domain";
@@ -32,11 +33,14 @@ assert.equal(quizSubmissionSchema.safeParse({ quizId: "quiz", answers }).success
 assert.equal(quizSubmissionSchema.safeParse({ quizId: "quiz", answers: [answers[0], answers[0]] }).success, false);
 assert.equal(quizSubmissionSchema.safeParse({ quizId: "quiz", answers: [] }).success, false);
 assert.equal(isCompleteValidSubmission([{ ...questions[0], correctAnswer: "missing" }], [{ questionId: "q1", selectedAnswer: "a" }]), false);
-const originalQuestionCounts: Record<string, number> = {
-  "algorithm-analysis": 3,
+const expectedQuestionCounts: Record<string, number> = {
+  "algorithm-analysis": 4,
   arrays: 5,
   recursion: 3,
-  sorting: 3,
+  sorting: 4,
+  stacks: 4,
+  greedy: 4,
+  "divide-and-conquer": 4,
   graphs: 3,
   "graph-algorithms": 3,
   "dynamic-programming": 3,
@@ -47,7 +51,7 @@ const questionIds = new Set<string>();
 for (const quiz of starterQuizzes) {
   const topic = manifest.topics.find(({ id }) => id === quiz.topicId);
   assert(topic, quiz.topicId);
-  assert.equal(quiz.questions.length, originalQuestionCounts[quiz.topicId] ?? 3, quiz.id);
+  assert.equal(quiz.questions.length, expectedQuestionCounts[quiz.topicId] ?? 3, quiz.id);
   for (const question of quiz.questions) {
     assert(!questionIds.has(question.id), question.id);
     questionIds.add(question.id);
@@ -59,6 +63,8 @@ for (const quiz of starterQuizzes) {
   assert(isCompleteValidSubmission(quiz.questions, correctSubmission), quiz.id);
   assert.equal(gradeQuiz(quiz.questions, correctSubmission).score, quiz.questions.length, quiz.id);
 }
+const directReviewIds = new Set(starterQuizzes.flatMap(({ questions }) => questions.map(({ lessonId }) => lessonId)));
+for (const lessonId of Object.keys(guidedPractice)) assert(directReviewIds.has(lessonId), "Missing knowledge check for " + lessonId);
 const traversal = starterQuizzes.find(({ id }) => id === "graph-algorithms-check");
 assert.deepEqual(traversal?.questions.slice(1).map(({ id }) => id), ["graphs-q2", "graphs-q3"]);
 for (const changedId of ["analysis-q2", "arrays-q1"]) {

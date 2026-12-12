@@ -23,5 +23,6 @@ export async function revealChallengeSolutionAction(input: unknown) {
   const userId = await getCurrentUserId();
   if (!userId) return signedOut;
   const guidance = await releaseChallengeGuidance(userId, validated.data, "solution");
-  return guidance ? { ok: true as const, ...guidance } : unavailable;
+  return guidance ? { ok: true as const, ...guidance }
+    : { ok: false as const, message: "Submit a program that compiles before reviewing the full solution." };
 }

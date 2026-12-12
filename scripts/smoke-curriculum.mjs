@@ -37,6 +37,7 @@ await Promise.all(Array.from({ length: 6 }, async (_, worker) => {
       assert.equal(heading, escapeHtml(route.title));
       if (route.lesson) {
         assert.match(html, /id="lesson-body"/);
+        assert.match(html, /id="(?:lesson-reasoning-check|guided-practice-title)"/);
         assert.match(html, /aria-label="Java lab"/);
         assert(html.includes(`href="/visualizer?lesson=${route.path.slice("/learn/".length)}"`));
       }

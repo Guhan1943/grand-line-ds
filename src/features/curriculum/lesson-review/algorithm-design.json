@@ -1,0 +1,261 @@
+{
+  "16.1": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "Why does finding one maximum usually need less work than sorting the entire array?",
+    "reasoning": "A maximum tracker needs one compare per remaining item; the task never asks for their relative order. Sorting establishes more information than the output contract requires.",
+    "transfer": "Choose the work required if the next request needs arbitrary percentile queries."
+  },
+  "16.2": {
+    "kind": "concept",
+    "prerequisite": "16.1",
+    "prompt": "Can merge sort be both a comparison algorithm and a divide-and-conquer algorithm?",
+    "reasoning": "Yes. Comparison describes how it orders keys, while divide and conquer describes how it decomposes the task and combines results.",
+    "transfer": "Classify another algorithm by both representation and design strategy."
+  },
+  "16.3": {
+    "kind": "concept",
+    "prerequisite": "2.6",
+    "prompt": "Compare iteration and recursion for summing n integer values.",
+    "reasoning": "Both process each term once. A basic loop needs a running total, while a simple recursive version saves one frame per remaining subproblem. Use a sufficiently wide result type.",
+    "transfer": "Design an input where the result overflows int even though each element fits."
+  },
+  "16.5": {
+    "kind": "reference",
+    "prerequisite": "16.2",
+    "prompt": "Why might two O(n log n) sorts make different choices worthwhile for large disk-backed records?",
+    "reasoning": "The growth bound describes a selected computation model. Disk access pattern, extra space, stability, and comparisons on long keys can determine the actual best choice.",
+    "transfer": "State requirements for sorting a file larger than memory and classify a method under two criteria."
+  },
+  "17.1": {
+    "kind": "concept",
+    "prerequisite": "16.1",
+    "prompt": "Give a small scheduling example where taking the earliest start fails to maximize the number of appointments.",
+    "reasoning": "With [0,4), [1,2), and [2,3), earliest start takes just [0,4); the two shorter appointments can both fit because their boundaries touch.",
+    "transfer": "Test whether choosing the shortest duration always works."
+  },
+  "17.2": {
+    "kind": "algorithm",
+    "prerequisite": "17.1",
+    "prompt": "Apply earliest finish to [0,2), [1,3), [2,4), [4,5).",
+    "reasoning": "Take [0,2), skip [1,3), then take [2,4) and [4,5). Under half-open intervals, equality at a boundary is compatible.",
+    "transfer": "Change to closed intervals and revisit each compatibility test."
+  },
+  "17.3": {
+    "kind": "algorithm",
+    "prerequisite": "17.2",
+    "prompt": "Why can one replace the first interval of an optimal schedule by the earliest-finishing available interval?",
+    "reasoning": "The replacement ends no later than the original first interval, so every later interval still fits. This exchange preserves the count and lets the argument repeat on the remainder.",
+    "transfer": "Explain why this exchange need not preserve total weight in weighted scheduling."
+  },
+  "17.4": {
+    "kind": "concept",
+    "prerequisite": "17.1",
+    "prompt": "Use coins 1, 3, and 4 for amount 6. Compare largest-first with the true minimum.",
+    "reasoning": "Largest-first chooses 4+1+1, using three coins. Choosing 3+3 uses two, refuting the greedy rule for these denominations.",
+    "transfer": "Test denominations [1,2,4] on amount 6, then explain why one passing amount proves little."
+  },
+  "17.5": {
+    "kind": "concept",
+    "prerequisite": "17.4",
+    "prompt": "Compare selecting by value per unit weight when objects are divisible versus indivisible.",
+    "reasoning": "Fractional knapsack can replace unused capacity with part of the most valuable remaining unit weight. In 0/1 knapsack, fractions are forbidden; taking a high-ratio item can leave unusable capacity.",
+    "transfer": "Give a capacity and two items where ratio order is suboptimal for 0/1 selection."
+  },
+  "17.6": {
+    "kind": "reference",
+    "prerequisite": "17.3",
+    "prompt": "Compare the local choices in interval scheduling, Huffman coding and Kruskal's algorithm.",
+    "reasoning": "Respectively choose the compatible earliest finish, merge the two smallest available frequencies, and choose a light edge joining different components. Each choice needs its own correctness argument.",
+    "transfer": "Describe the invalid outcome of omitting Kruskal's component check."
+  },
+  "17.8": {
+    "kind": "practice",
+    "prerequisite": "17.2",
+    "prompt": "Choose the maximum count from [0,4), [0,2), [2,4), and [4,6).",
+    "reasoning": "Earliest finish takes [0,2), then [2,4), then [4,6), for three. Choosing the longest interval first permits only two. The answer assumes half-open intervals.",
+    "transfer": "Add a weight of 10 to [0,4), giving the other intervals weight 1, and maximize total weight instead."
+  },
+  "18.1": {
+    "kind": "concept",
+    "prerequisite": "16.1",
+    "prompt": "Find a maximum of [4,9,1,7] by splitting and combining.",
+    "reasoning": "The left maximum is 9 and the right maximum is 7. The whole maximum is max(9,7) = 9. Each merge needs just the two results.",
+    "transfer": "State the base case for a nonempty array and compare with a linear scan."
+  },
+  "18.2": {
+    "kind": "algorithm",
+    "prerequisite": "2.2",
+    "prompt": "Derive a divide-and-conquer sum for the half-open range [lo, hi).",
+    "reasoning": "Return 0 for an empty range, the element for a singleton, otherwise split at mid, sum the two disjoint halves, and add. The two recursive outputs jointly cover every input position exactly once.",
+    "transfer": "Trace three values using floor midpoint and show why both subranges get smaller."
+  },
+  "18.3": {
+    "kind": "concept",
+    "prerequisite": "18.2",
+    "prompt": "Why can recursively splitting in half still give quadratic work?",
+    "reasoning": "If the combine step at size n takes Θ(n²) and there are two half-size subcalls, the root alone costs Θ(n²). Later level costs halve, so the total is still quadratic.",
+    "transfer": "Replace the combine work by Θ(n) and explain how the sum across levels changes."
+  },
+  "18.4": {
+    "kind": "algorithm",
+    "prerequisite": "18.2",
+    "prompt": "Draw the merge-sort recursion tree for [4,3,2,1]. Where do visits and merging happen?",
+    "reasoning": "Split into [4,3] and [2,1], then into singletons. During unwinding merge to [3,4] and [1,2], then [1,2,3,4]. Work occurs on both descent and ascent, with comparisons concentrated in merges.",
+    "transfer": "Trace an odd length and verify the two half-open ranges are disjoint and exhaustive."
+  },
+  "18.5": {
+    "kind": "algorithm",
+    "prerequisite": "18.2",
+    "prompt": "Compute min and max of [3,1,7,2] with pair subproblems. Count comparisons.",
+    "reasoning": "Compare the two members of each pair once to obtain (1,3) and (2,7), then compare minima and maxima separately. Four comparisons give (1,7).",
+    "transfer": "Design the base case for an odd final singleton and compare with two separate full scans."
+  },
+  "18.6": {
+    "kind": "concept",
+    "prerequisite": "18.2",
+    "prompt": "Which merge-sort operations can run in parallel and which must wait?",
+    "reasoning": "Sorting the two disjoint halves can proceed independently if their working storage is safe. The parent's merge must wait for both sorted halves.",
+    "transfer": "Compare total work with the longest dependency chain in a parallel execution."
+  },
+  "18.7": {
+    "kind": "concept",
+    "prerequisite": "18.2",
+    "prompt": "What memory can a recursive array-copying implementation retain along one active path?",
+    "reasoning": "For depth-first balanced splitting, arrays of sizes n, n/2, n/4, … can sum to O(n) live space, plus logarithmic frames. Copying at every level creates more cumulative allocation than representing subranges by indices.",
+    "transfer": "Explain how keeping every copied subproblem alive until the end would alter peak space."
+  },
+  "18.9": {
+    "kind": "reference",
+    "prerequisite": "18.2",
+    "prompt": "How do binary search and merge sort divide a size-16 problem differently?",
+    "reasoning": "Binary search follows one half with constant compare work. Merge sort follows both halves and combines records in linear time per level. Their different recurrences explain logarithmic versus n log n time.",
+    "transfer": "Name a divide-and-conquer algorithm whose combine step is constant."
+  },
+  "18.10": {
+    "kind": "practice",
+    "prerequisite": "18.4",
+    "prompt": "Count the cross inversions when merging [1,3] and [0,2].",
+    "reasoning": "Taking 0 first accounts for two remaining left keys, then taking 1 adds none, and taking 2 before 3 adds one. There are three cross inversions.",
+    "transfer": "Trace a merge with equal keys and explain how the tie rule excludes them."
+  },
+  "19.1": {
+    "kind": "concept",
+    "prerequisite": "2.2",
+    "prompt": "Count paths up four stairs taking one or two at a time. Which results repeat in recursion?",
+    "reasoning": "Use ways(0)=1 and ways(1)=1. Then ways(2)=2, ways(3)=3 and ways(4)=5. Computing ways(4) and ways(3) recursively repeats ways(2).",
+    "transfer": "Describe how two variables can replace the full table."
+  },
+  "19.2": {
+    "kind": "algorithm",
+    "prerequisite": "19.1",
+    "prompt": "For coins [1,3,4], what states can be used to find minimum coins for amount 6?",
+    "reasoning": "Let dp[a] be the minimum coins for a, with dp[0]=0. At 6 consider 1+dp[5], 1+dp[3], and 1+dp[2]. The best uses two 3 coins.",
+    "transfer": "Define a sentinel for an unreachable amount when coin 1 is absent."
+  },
+  "19.3": {
+    "kind": "concept",
+    "prerequisite": "19.2",
+    "prompt": "Two right/down routes meet at the same grid cell. When may they share the same best suffix computation?",
+    "reasoning": "If future costs and legal moves depend only on the cell, either route faces the same remaining problem. If a route may turn at most twice, history matters and the state must store direction and remaining turns.",
+    "transfer": "Explain which previous details can be dropped when a local cost is additive."
+  },
+  "19.4": {
+    "kind": "concept",
+    "prerequisite": "19.2",
+    "prompt": "Why is a DP state storing only the count of assigned colors insufficient when earlier color choices affect legality?",
+    "reasoning": "Two partial assignments with the same count can leave different colors available. A mask or another representation of available colors captures the distinction, at a potentially exponential number of states.",
+    "transfer": "Give an instance where a compact count is sufficient because all colors are interchangeable."
+  },
+  "19.5": {
+    "kind": "algorithm",
+    "prerequisite": "19.2",
+    "prompt": "Compare memoization and tabulation for minimum coin change on amount 6.",
+    "reasoning": "Memoization evaluates reachable amounts on demand and caches them; ascending tabulation builds values so each smaller dependency is ready. They can share the same recurrence but differ in work order and call-stack use.",
+    "transfer": "Find a coin set where recursion reaches only a subset of amounts up to the target."
+  },
+  "19.6": {
+    "kind": "algorithm",
+    "prerequisite": "19.2",
+    "prompt": "Compute minimum path cost through [[1,3,2],[4,1,1]] using only right or down moves.",
+    "reasoning": "The first row costs [1,4,6]. The second row costs [5,5,6] by adding its cell cost to the smaller reachable predecessor. A minimum path costs 6.",
+    "transfer": "Reconstruct one minimum path, then explain how equal predecessors affect reconstruction."
+  },
+  "19.7": {
+    "kind": "algorithm",
+    "prerequisite": "19.2",
+    "prompt": "For 0/1 knapsack with two items, what state prevents selecting an item twice?",
+    "reasoning": "dp[i][c] uses only the first i items at capacity c. Either skip the item or add it to a state in row i−1. In a one-row implementation iterate capacity downward so a fresh value cannot be reused for the same item.",
+    "transfer": "Give an example where scanning capacity upward selects an item twice."
+  },
+  "19.9": {
+    "kind": "practice",
+    "prerequisite": "19.7",
+    "prompt": "For weights [2,3,4], values [4,5,7], capacity 5, find the optimum and list chosen items.",
+    "reasoning": "The first two fit together, yielding 4+5=9, while weight 4 alone gives 7 and cannot pair with another. Reconstruct by checking whether each DP row improved the value above it at the remaining capacity.",
+    "transfer": "Add a second optimal item combination and define how reconstruction chooses ties."
+  },
+  "20.1": {
+    "kind": "concept",
+    "prerequisite": "1.5",
+    "prompt": "Turn finding a shortest route into a decision question.",
+    "reasoning": "Ask whether a path exists of total cost at most a supplied threshold B. Yes or no is the output; reporting the actual path has a different contract.",
+    "transfer": "Turn a maximum independent set search into a comparable decision form."
+  },
+  "20.2": {
+    "kind": "concept",
+    "prerequisite": "1.10",
+    "prompt": "When the input size is a binary integer's bit count, is running a loop up to the integer polynomial in input size?",
+    "reasoning": "A b-bit integer can be as large as 2ᵇ−1, so counting to its numeric value can take exponential time in b. Distinguish numeric magnitude from encoding length.",
+    "transfer": "Identify the analogous issue for a knapsack table with one entry per capacity."
+  },
+  "20.3": {
+    "kind": "concept",
+    "prerequisite": "20.1",
+    "prompt": "State a yes/no decision version of maximum independent set.",
+    "reasoning": "Given a graph and k, answer whether at least k vertices can be chosen with no edge connecting any selected pair.",
+    "transfer": "Explain how checking a proposed set differs from finding one."
+  },
+  "20.4": {
+    "kind": "algorithm",
+    "prerequisite": "20.3",
+    "prompt": "Specify a terminating decision procedure for “does the input contain a negative value?”",
+    "reasoning": "Scan finite input, returning yes at the first negative value. At the end return no; an empty list therefore returns no immediately. The number of remaining entries decreases on each step.",
+    "transfer": "Count operations when the only negative value is first, last, or absent."
+  },
+  "20.5": {
+    "kind": "concept",
+    "prerequisite": "20.3",
+    "prompt": "Give a decision problem in P and justify the input-size bound.",
+    "reasoning": "Undirected reachability can use BFS on an adjacency-list graph. It inspects each vertex and adjacency entry at most a fixed number of times, so run time is polynomial in the encoded graph size.",
+    "transfer": "Name the candidate certificate for a yes answer and describe how to verify it."
+  },
+  "20.7": {
+    "kind": "concept",
+    "prerequisite": "20.6",
+    "prompt": "To prove problem X is NP-hard using known NP-complete Y, which direction must a reduction take?",
+    "reasoning": "Map instances Y → X in polynomial time while preserving yes and no. An algorithm for X could then solve Y. The reverse direction does not provide that implication.",
+    "transfer": "State what extra evidence is needed to conclude X is NP-complete."
+  },
+  "20.8": {
+    "kind": "practice",
+    "prerequisite": "20.7",
+    "prompt": "A proposed clique certificate lists four vertices, and the decision input asks whether a clique of size at least three exists. What can a verifier check?",
+    "reasoning": "Check valid and distinct labels, the minimum size, and that every selected pair has an edge. Accepting a valid certificate proves yes; one failing candidate does not settle the decision.",
+    "transfer": "Use a triangle with an isolated vertex to give both a valid and invalid certificate."
+  },
+  "21.1": {
+    "kind": "concept",
+    "prerequisite": "1.2",
+    "prompt": "Give one task where inspecting bit patterns is useful and one where numeric comparisons suffice.",
+    "reasoning": "Permission flags pack several independent Boolean values into one word and use masks to inspect bits. Selecting the minimum integer uses numeric ordering and needs no manual bit manipulation.",
+    "transfer": "Distinguish the meaning of bit 31 in a mask from the meaning of a negative Java int."
+  },
+  "21.3": {
+    "kind": "practice",
+    "prerequisite": "21.2",
+    "prompt": "Trace spiral order for a rectangular matrix with rows [1,2,3] and [4,5,6]. Which boundary shrinks after each strip?",
+    "reasoning": "Read the top row 1,2,3 and increase top. Read 6 at the right edge and decrease right. Read 5,4 in reverse across the bottom row and decrease bottom. The remaining rectangle has no rows, so no left edge is visited.",
+    "transfer": "Test a one-column matrix and explain why checking ranges before reverse passes prevents duplicate output."
+  }
+}

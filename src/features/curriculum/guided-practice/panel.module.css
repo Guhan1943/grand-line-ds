@@ -1,0 +1,129 @@
+.panel {
+  min-width: 0;
+  margin-block-end: 1.75rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.panel h2 {
+  margin: 0 0 .5rem;
+  font-size: 1.25rem;
+}
+
+.panel p {
+  max-inline-size: 72ch;
+  margin: .35rem 0;
+}
+
+.panel a {
+  color: var(--accent-teal);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.prerequisites {
+  margin-block: .75rem 1rem;
+}
+
+.panel summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.prerequisites ul {
+  margin-block: .25rem 0;
+  padding-inline-start: 1.25rem;
+}
+
+.prerequisites li {
+  margin-block: .35rem;
+}
+
+.prerequisites li span {
+  display: block;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.form {
+  display: grid;
+  gap: .55rem;
+}
+
+.form label {
+  max-inline-size: 72ch;
+  font-weight: 600;
+}
+
+.form textarea {
+  min-width: 0;
+  padding: .7rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font: inherit;
+  resize: vertical;
+}
+
+.form textarea:focus-visible,
+.panel summary:focus-visible {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .25rem;
+}
+
+.hintCount {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.hints {
+  padding-inline-start: 1.5rem;
+}
+
+.hints li {
+  margin-block: .5rem;
+}
+
+.walkthrough,
+.transfer {
+  margin-block-start: 1rem;
+  border-top: 1px solid var(--border);
+  padding-block-start: .75rem;
+}
+
+.panel h3 {
+  margin: .9rem 0 .35rem;
+  font-size: 1rem;
+}
+
+.transfer h3 {
+  margin-block-start: 0;
+}
+
+.trace {
+  padding: .75rem;
+  border-radius: .5rem;
+  background: var(--surface-raised);
+}
+
+.assessments {
+  margin-block: .75rem 0;
+  padding-inline-start: 1.25rem;
+}
+
+.assessments li + li {
+  margin-block-start: .4rem;
+}

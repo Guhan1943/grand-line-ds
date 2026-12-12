@@ -7,6 +7,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getPracticeLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { lessonContentModules } from "@/lib/lesson-content.generated";
+import { guidedPractice } from "@/features/curriculum/guided-practice/content";
+import { GuidedPracticePanel } from "@/features/curriculum/guided-practice/panel";
+import { LessonReview } from "@/features/curriculum/lesson-review/panel";
 import { LessonNotes } from "@/features/curriculum/lesson-notes";
 import { LessonWorkspace } from "@/features/curriculum/lesson-toc";
 import { LessonCurriculum } from "@/features/curriculum/lesson-curriculum";
@@ -17,6 +20,8 @@ import { RecordLessonView } from "@/features/progress/record-lesson-view";
 import { getTopicNote, getTopicProgressStatus } from "@/features/progress/service";
 import { TopicLearningControls } from "@/features/progress/topic-learning-controls";
 import { TopicNoteEditor } from "@/features/progress/topic-note-editor";
+import { starterQuizzes } from "@/features/quizzes/content";
+import { challengeDefinitions, isIndependentCheck } from "@/features/challenges/catalog";
 import { getQuizzesForTopic } from "@/features/quizzes/service";
 import { getCurrentUserId } from "@/lib/current-user";
 import { readOptionalLearningData } from "@/lib/prisma";
@@ -71,8 +76,19 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       ? { href: "/quizzes/" + nextCheck.id, label: "Take " + nextCheck.title, text: "Quiz" }
       : { href: nextTopicHref, label: nextTopic ? "Next topic: " + nextTopic.title : "Back to curriculum", text: nextTopic ? "Next topic" : "Curriculum" }
     : null;
+  const practice = guidedPractice[lesson.id];
+  const prerequisites = practice?.prerequisites.flatMap(({ id, skill }) => {
+    const prerequisite = getLesson(id);
+    return prerequisite ? [{ href: getLessonHref(id), title: prerequisite.title, skill }] : [];
+  }) ?? [];
+  const guidedQuiz = starterQuizzes.find((quiz) => quiz.questions.some(({ lessonId }) => lessonId === lesson.id));
+  const topicQuiz = guidedQuiz ?? starterQuizzes.find((quiz) => quiz.topicId === topicId);
+  const quizLink = topicQuiz ? { href: "/quizzes/" + topicQuiz.id, title: topicQuiz.title } : undefined;
+  const independentCheck = challengeDefinitions.find((challenge) =>
+    isIndependentCheck(challenge) && challenge.relatedLessonIds.includes(lesson.id));
+  const independentLink = independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
-  const visualization = Object.entries(visualizations).find(([, entry]) => entry.lessonId === lesson.id);
+  const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
   const heading = (
     <>
@@ -165,11 +181,22 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     <>
       {userId && isCoreLesson && <><RecordLessonView lessonId={lesson.id} topicId={topicId} /><StudyClock /></>}
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
-        <div className="lesson-content" id="lesson-body"><Content /></div>
-        {visualization && (
-          <Link className="button-secondary" href={`/visualizations?operation=${visualization[0]}`}>
-            Visualize {visualization[1].title}
-          </Link>
+        {practice && (
+          <GuidedPracticePanel practice={practice} prerequisites={prerequisites}
+            quiz={quizLink} independent={independentLink} />
+        )}
+        <div className="lesson-content" id="lesson-body">
+          <Content />
+          {!practice && <LessonReview id={lesson.id} quiz={quizLink} independent={independentLink} />}
+        </div>
+        {lessonVisualizations.length > 0 && (
+          <nav className="lesson-pagination" aria-label="Lesson visualizations">
+            {lessonVisualizations.map(([operation, visualization]) => (
+              <Link className="button-secondary" key={operation} href={`/visualizations?operation=${operation}`}>
+                {visualization.title}
+              </Link>
+            ))}
+          </nav>
         )}
         {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
 

@@ -121,6 +121,14 @@ export async function releaseChallengeGuidance(userId: string, reference: Challe
       return null;
     }
 
+    if (request === "solution" && !solutionRevealed) {
+      const attempted = await tx.challengeAttempt.findFirst({
+        where: { ...key, status: { in: ["ACCEPTED", "WRONG_ANSWER", "RUNTIME_ERROR", "TIMED_OUT"] } },
+        select: { id: true },
+      });
+      if (!attempted) return null;
+    }
+
     const next = {
       hintsRevealed: request === "solution" ? hintsRevealed : Math.max(request, hintsRevealed),
       solutionRevealed: request === "solution" || solutionRevealed,

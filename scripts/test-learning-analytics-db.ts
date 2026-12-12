@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { completeLesson, getLearningAnalytics, recordStudyInterval } from "../src/features/analytics/service";
+import { getLessonsForTopic } from "../src/lib/curriculum";
+import { claimChallengeAttempt, finishChallengeAttempt, getPracticeSummary, releaseChallengeGuidance } from "../src/features/challenges/service";
 import { getPrisma } from "../src/lib/prisma";
 
 async function main() {
@@ -51,6 +53,23 @@ async function main() {
     assert.equal(analytics.studySeconds, 60);
     assert.equal(analytics.sessions, 2);
     assert.equal(analytics.quizCount, 2);
+    const queueTopic = "queues";
+    for (const { id } of getLessonsForTopic(queueTopic)) assert(await completeLesson(userId, queueTopic, id));
+    const queueQuiz = await prisma.quiz.findFirstOrThrow({ where: { topicId: queueTopic }, select: { id: true } });
+    await prisma.quizAttempt.create({ data: { userId, quizId: queueQuiz.id, score: 3, totalQuestions: 3, completedAt: now } });
+    const currentQueue = async () => (await getLearningAnalytics(userId)).topics.find(({ id }) => id === queueTopic);
+    assert.equal((await currentQueue())?.mastery, "Mastered", "Supplemental coding does not revoke existing topic mastery");
+    assert.equal((await currentQueue())?.masteredChallenges, 0);
+    const reference = { challengeId: "bounded-fifo", revision: 1 };
+    assert.equal(await releaseChallengeGuidance(userId, reference, 1), null);
+    const claim = await claimChallengeAttempt(userId, { ...reference, requestKey: randomUUID(), source: "class Main {}" });
+    assert.equal(claim.outcome, "claimed");
+    if (claim.outcome !== "claimed") throw new Error("Missing independent challenge attempt");
+    await finishChallengeAttempt(userId, claim.attempt.id, "ACCEPTED");
+    assert.equal((await getPracticeSummary(userId)).byId[reference.challengeId]?.status, "Mastered");
+    assert.equal((await currentQueue())?.masteredChallenges, 1);
+    assert.equal((await currentQueue())?.mastery, "Mastered");
+
     console.log("Local analytics fixtures passed: legacy data, related reading, duplicate completion/interval, rolling window, 0-score, assisted vs independent evidence, and account isolation.");
   } finally {
     await prisma.user.deleteMany({ where: { id: { in: [learner.id, other.id] } } });
