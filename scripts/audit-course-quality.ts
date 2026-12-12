@@ -18,7 +18,7 @@ assert.equal(lessonIds.size, manifest.lessons.length, "Duplicate lesson IDs");
 assert.equal(topicIds.size, manifest.topics.length, "Duplicate topic IDs");
 for (const topic of manifest.topics) {
   assert.equal(topic.coreLessonIds[0], topic.entryLessonId, topic.id);
-  for (const id of [...topic.coreLessonIds, ...topic.relatedLessonIds, ...("practiceLessonIds" in topic ? topic.practiceLessonIds : [])]) {
+  for (const id of [...topic.coreLessonIds, ...topic.relatedLessonIds, ...(topic.practiceLessonIds ?? [])]) {
     assert(lessonIds.has(id), id);
   }
 }
@@ -57,7 +57,7 @@ const rows = manifest.lessons.map((lesson) => {
     duplicatePrompts.set(prompt, [...(duplicatePrompts.get(prompt) ?? []), id]);
   }
   const text = plain(html);
-  const prerequisites = Array.from(html.matchAll(/<h[23][^>]*>[^<]*(?:Prerequisites|Before you start)[^<]*<\/h[23]>(.*?)(?=<h[23]|<\/section>|$)/gis), ([, section]) =>
+  const prerequisites = Array.from(html.matchAll(/<h[23][^>]*>[^<]*(?:Prerequisites|Before you start)[^<]*<\/h[23]>([\s\S]*?)(?=<h[23]|<\/section>|$)/gi), ([, section]) =>
     Array.from(section.matchAll(/href="\/learn\/(\d+\.\d+)/g), ([, link]) => link)).flat();
   const exercises = Array.from(problem.matchAll(/data-practice-problem="\d+"/g)).length;
   return {

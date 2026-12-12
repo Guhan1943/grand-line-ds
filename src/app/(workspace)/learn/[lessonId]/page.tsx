@@ -7,6 +7,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getPracticeLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { lessonContentModules } from "@/lib/lesson-content.generated";
+import { guidedPractice } from "@/features/curriculum/guided-practice/content";
+import { GuidedPracticePanel } from "@/features/curriculum/guided-practice/panel";
 import { LessonNotes } from "@/features/curriculum/lesson-notes";
 import { LessonWorkspace } from "@/features/curriculum/lesson-toc";
 import { LessonCurriculum } from "@/features/curriculum/lesson-curriculum";
@@ -71,6 +73,11 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       ? { href: "/quizzes/" + nextCheck.id, label: "Take " + nextCheck.title, text: "Quiz" }
       : { href: nextTopicHref, label: nextTopic ? "Next topic: " + nextTopic.title : "Back to curriculum", text: nextTopic ? "Next topic" : "Curriculum" }
     : null;
+  const practice = guidedPractice[lesson.id];
+  const prerequisites = practice?.prerequisites.flatMap(({ id, skill }) => {
+    const prerequisite = getLesson(id);
+    return prerequisite ? [{ href: getLessonHref(id), title: prerequisite.title, skill }] : [];
+  }) ?? [];
   const javaExample = getLessonJavaExample(lesson.id);
   const visualization = Object.entries(visualizations).find(([, entry]) => entry.lessonId === lesson.id);
 
@@ -165,6 +172,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     <>
       {userId && isCoreLesson && <><RecordLessonView lessonId={lesson.id} topicId={topicId} /><StudyClock /></>}
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
+        {practice && <GuidedPracticePanel practice={practice} prerequisites={prerequisites} />}
         <div className="lesson-content" id="lesson-body"><Content /></div>
         {visualization && (
           <Link className="button-secondary" href={`/visualizations?operation=${visualization[0]}`}>
