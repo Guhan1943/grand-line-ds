@@ -21,7 +21,7 @@ import { getTopicNote, getTopicProgressStatus } from "@/features/progress/servic
 import { TopicLearningControls } from "@/features/progress/topic-learning-controls";
 import { TopicNoteEditor } from "@/features/progress/topic-note-editor";
 import { starterQuizzes } from "@/features/quizzes/content";
-import { challengeDefinitions } from "@/features/challenges/catalog";
+import { challengeDefinitions, isIndependentCheck } from "@/features/challenges/catalog";
 import { getQuizzesForTopic } from "@/features/quizzes/service";
 import { getCurrentUserId } from "@/lib/current-user";
 import { readOptionalLearningData } from "@/lib/prisma";
@@ -85,7 +85,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
   const topicQuiz = guidedQuiz ?? starterQuizzes.find((quiz) => quiz.topicId === topicId);
   const quizLink = topicQuiz ? { href: "/quizzes/" + topicQuiz.id, title: topicQuiz.title } : undefined;
   const independentCheck = challengeDefinitions.find((challenge) =>
-    challenge.assessmentOf && challenge.relatedLessonIds.includes(lesson.id));
+    isIndependentCheck(challenge) && challenge.relatedLessonIds.includes(lesson.id));
   const independentLink = independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
   const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);

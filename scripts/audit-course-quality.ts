@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import manifest from "../content/dsa/manifest.json";
 import { guidedPractice } from "../src/features/curriculum/guided-practice/content";
-import { challengeDefinitions } from "../src/features/challenges/catalog";
+import { challengeDefinitions, isIndependentCheck } from "../src/features/challenges/catalog";
+import { lessonReviews } from "../src/features/curriculum/lesson-review/content";
 import { getLessonJavaExample } from "../src/features/java-lab/lesson-example";
 import { starterQuizzes } from "../src/features/quizzes/content";
 import { visualizations } from "../src/features/visualizations/trace";
@@ -12,7 +13,7 @@ const topicIds = new Set(manifest.topics.map(({ id }) => id));
 const guidedIds = new Set(manifest.topics.flatMap(({ coreLessonIds }) => coreLessonIds));
 const quizTopicIds = new Set(starterQuizzes.map(({ topicId }) => topicId));
 const quizLessonIds = new Set(starterQuizzes.flatMap(({ questions }) => questions.map(({ lessonId }) => lessonId)));
-const independentIds = new Set(challengeDefinitions.flatMap(({ assessmentOf, relatedLessonIds }) => assessmentOf ? relatedLessonIds : []));
+const independentIds = new Set(challengeDefinitions.filter(isIndependentCheck).flatMap(({ relatedLessonIds }) => relatedLessonIds));
 const interactiveIds = new Set(Object.values(visualizations).map(({ lessonId }) => lessonId));
 
 assert.equal(lessonIds.size, manifest.lessons.length, "Duplicate lesson IDs");
@@ -61,8 +62,11 @@ const rows = manifest.lessons.map((lesson) => {
   const prerequisites = Array.from(html.matchAll(/<h[23][^>]*>[^<]*(?:Prerequisites|Before you start)[^<]*<\/h[23]>([\s\S]*?)(?=<h[23]|<\/section>|$)/gi), ([, section]) =>
     Array.from(section.matchAll(/href="\/learn\/(\d+\.\d+)/g), ([, link]) => link)).flat();
   const exercises = Array.from(problem.matchAll(/data-practice-problem="\d+"/g)).length;
+  const review = lessonReviews[id];
+  if (review?.prerequisite) prerequisites.push(review.prerequisite);
   return {
     id, chapterNumber, title,
+    lessonReview: Boolean(review),
     guided: guidedIds.has(id),
     snippet: Boolean(prop(file, "javaCode")),
     lab: Boolean(getLessonJavaExample(id)),
@@ -79,7 +83,7 @@ const rows = manifest.lessons.map((lesson) => {
     edgeCase: /\b(?:edge cases?|empty (?:array|list|input|tree|queue|stack|string)|zero[- ]length|single (?:element|node|item)|null (?:input|root|reference)|out.of.bounds|overflow|duplicate (?:keys|values|elements))\b/i.test(text),
   };
 });
-const keys = ["guided", "guidedPractice", "snippet", "lab", "inlineTrace", "visualization", "exercise", "directQuiz", "topicQuiz", "independent", "complexity", "edgeCase"] as const;
+const keys = ["guided", "guidedPractice", "lessonReview", "snippet", "lab", "inlineTrace", "visualization", "exercise", "directQuiz", "topicQuiz", "independent", "complexity", "edgeCase"] as const;
 const metrics = Object.fromEntries(keys.map((key) => [key, rows.filter((row) => row[key]).length]));
 const duplicates = Array.from(duplicatePrompts).filter(([, ids]) => ids.length > 1).map(([prompt, ids]) => ({ prompt, ids }));
 const result = {

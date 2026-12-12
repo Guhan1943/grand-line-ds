@@ -31,6 +31,7 @@ jobs:
         run: |
           node --import tsx scripts/test-guided-practice.mts
           node --import tsx scripts/test-lesson-review.ts
+          node --conditions=react-server --import tsx scripts/test-independent-coding.mts --catalog-only
       - name: Validate workspace shell structure and behavior hooks
         run: npm run test:workspace
       - name: Validate deterministic Array execution and history

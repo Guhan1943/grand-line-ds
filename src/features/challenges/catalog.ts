@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { getLesson, getTopic } from "@/lib/curriculum";
+import { independentCodingChecks } from "./independent-checks";
 
 const challengeDefinitionSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]{0,79}$/),
   revision: z.number().int().positive(),
   assessmentOf: z.string().optional(),
+  independent: z.literal(true).optional(),
   topicId: z.string().min(1),
   title: z.string().min(1),
   description: z.string().min(1),
@@ -116,6 +118,7 @@ export const challengeDefinitions = z.array(challengeDefinitionSchema).parse([
     constraints: ["The first line is n, m, start and target, with 1 ≤ n ≤ 50 and 0 ≤ m ≤ 200.","The next m lines are undirected edges a b. Vertex labels run from 0 to n − 1."],
     examples: [{"input":"6 4 0 4\n0 1\n1 3\n3 4\n0 3","output":"2"}], relatedLessonIds: ["9.5"],
   },
+  ...independentCodingChecks,
 ]);
 
 const byId = new Map<string, ChallengeDefinition>();
@@ -134,14 +137,19 @@ export function getChallengeDefinition(id: string, revision: number) {
 
 export const practiceChallenges = challengeDefinitions.filter(({ assessmentOf }) => !assessmentOf);
 
+export function isIndependentCheck(challenge: ChallengeDefinition) {
+  return challenge.independent === true || Boolean(challenge.assessmentOf);
+}
+
 export function getIndependentCheck(id: string) {
   return challengeDefinitions.find(({ assessmentOf }) => assessmentOf === id);
 }
 
 for (const entry of challengeDefinitions) {
   if (!entry.assessmentOf) continue;
+  if (entry.independent) throw new Error("Independent check cannot also be paired: " + entry.id);
   const original = byId.get(entry.assessmentOf);
-  if (!original || original.assessmentOf || original.topicId !== entry.topicId) {
+  if (!original || isIndependentCheck(original) || original.topicId !== entry.topicId) {
     throw new Error("Invalid linked independence check: " + entry.id);
   }
 }
