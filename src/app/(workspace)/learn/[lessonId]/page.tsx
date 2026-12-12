@@ -88,6 +88,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     isIndependentCheck(challenge) && challenge.relatedLessonIds.includes(lesson.id));
   const independentLink = independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
+  const javaToolkit = getLesson("1.29");
+  const needsJavaToolkit = Boolean(javaToolkit && javaExample && lesson.id !== javaToolkit.id
+    && /\b(HashMap|HashSet|TreeMap|ArrayDeque|PriorityQueue|Comparator|StringBuilder|ArrayList|LinkedList)\b/.test(javaExample.source));
   const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
   const heading = (
@@ -197,6 +200,11 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
               </Link>
             ))}
           </nav>
+        )}
+        {needsJavaToolkit && javaToolkit && (
+          <p className="lesson-java-refresher">
+            Unsure about the Java collections in this example? <Link href={getLessonHref(javaToolkit.id)}>{javaToolkit.title}</Link> covers them.
+          </p>
         )}
         {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
 

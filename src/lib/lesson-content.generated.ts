@@ -225,6 +225,11 @@ import LessonContent223 from "../../content/dsa/chapters/20/20.8.mdx";
 import LessonContent224 from "../../content/dsa/chapters/21/21.1.mdx";
 import LessonContent225 from "../../content/dsa/chapters/21/21.2.mdx";
 import LessonContent226 from "../../content/dsa/chapters/21/21.3.mdx";
+import LessonContent227 from "../../content/dsa/chapters/21/21.4.mdx";
+import LessonContent228 from "../../content/dsa/chapters/21/21.5.mdx";
+import LessonContent229 from "../../content/dsa/chapters/21/21.6.mdx";
+import LessonContent230 from "../../content/dsa/chapters/21/21.7.mdx";
+import LessonContent231 from "../../content/dsa/chapters/21/21.8.mdx";
 
 export const lessonContentModules: Record<string, ComponentType> = {
   "1.1": LessonContent1,
@@ -453,4 +458,9 @@ export const lessonContentModules: Record<string, ComponentType> = {
   "21.1": LessonContent224,
   "21.2": LessonContent225,
   "21.3": LessonContent226,
+  "21.4": LessonContent227,
+  "21.5": LessonContent228,
+  "21.6": LessonContent229,
+  "21.7": LessonContent230,
+  "21.8": LessonContent231,
 };

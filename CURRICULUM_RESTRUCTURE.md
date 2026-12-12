@@ -133,3 +133,6 @@ Learning records are browser-local. Use **Settings → Reset learning progress**
 ## Supplements outside the book
 
 - **1.29 Java Toolkit for the Rest of the Course.** Added after the book's Chapter 1 sections as a labelled supplement. It is on the guided path in Programming Basics after 1.2 and teaches the Java language and library features that later lessons assume: array and object references, strings, the main collection classes with their costs, numeric pitfalls and exceptions. It is not attributed to the textbook.
+
+- **21.4–21.8 Interview Patterns (Supplement).** Two pointers and sliding window, prefix sums and difference arrays, monotonic stack and grid BFS, tree interview problems (LCA, right view, diameter), and how to choose a technique. They form the `interview-patterns` topic in Programming Techniques, with a three-question check. They are interview additions, not textbook content, and each title says so.
+- **Java refresher link.** Lessons whose Java example uses the common collection classes link to 1.29 above the lab. The per-lesson "Review if needed" prerequisite already existed for every lesson except 1.1.

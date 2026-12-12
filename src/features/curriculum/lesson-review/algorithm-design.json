@@ -257,5 +257,40 @@
     "prompt": "Trace spiral order for a rectangular matrix with rows [1,2,3] and [4,5,6]. Which boundary shrinks after each strip?",
     "reasoning": "Read the top row 1,2,3 and increase top. Read 6 at the right edge and decrease right. Read 5,4 in reverse across the bottom row and decrease bottom. The remaining rectangle has no rows, so no left edge is visited.",
     "transfer": "Test a one-column matrix and explain why checking ranges before reverse passes prevents duplicate output."
+  },
+  "21.4": {
+    "kind": "concept",
+    "prerequisite": "3.4",
+    "prompt": "A sorted array is [1, 3, 4, 6, 9] and the target sum is 7. Which index does the two-pointer search move first, and why can it never move backward?",
+    "reasoning": "Start with left=0 and right=4: 1 + 9 = 10 is too big, so right must move down, because every pair that uses index 4 with a value at or after left is at least this large. After the move, 1 + 6 = 7 is found. Each move permanently rules out one index, so no pointer ever needs to return.",
+    "transfer": "Why does the shrinking-window method for the shortest subarray with sum at least k fail on [5, -3, 4] with k = 6, and which technique replaces it?"
+  },
+  "21.5": {
+    "kind": "concept",
+    "prerequisite": "3.4",
+    "prompt": "In {3, 1, 4, 1, 5, 9} you must answer a million queries for the sum of a range. What do you build once, and what does each query cost afterwards?",
+    "reasoning": "Build prefix[i] = the sum of the first i values: [0, 3, 4, 8, 9, 14, 23]. A query for indices from to to is prefix[to + 1] − prefix[from], which is two lookups and one subtraction, O(1). The one-time cost is O(n).",
+    "transfer": "Add 4 to every position in [2, 5] of a length-8 array 100,000 times. Which structure makes each update O(1), and when do you read the result?"
+  },
+  "21.6": {
+    "kind": "concept",
+    "prerequisite": "4.1",
+    "prompt": "For {5, 4, 3, 2} what does the next-greater method return, and what does the stack hold at the end?",
+    "reasoning": "It returns [-1, -1, -1, -1]. Every new value is smaller than the one on top, so nothing is popped and the stack ends holding all four indices, which are the elements still waiting for a greater value.",
+    "transfer": "A maze grid has walls and weighted cells where some moves cost 5. Explain why plain BFS no longer gives the shortest path and name what replaces it."
+  },
+  "21.7": {
+    "kind": "concept",
+    "prerequisite": "6.6",
+    "prompt": "On the tree with root 3, children 5 and 1, which node is the lowest common ancestor of 5 and 7 (7 below 5), and what do the two recursive calls return at that node?",
+    "reasoning": "The answer is 5. The call at 5 matches the value 5 and returns immediately, so it never looks further; a node counts as its own descendant, so returning it is correct when the other value lies below it.",
+    "transfer": "Why must the diameter method record the best path in a field instead of returning it, and what happens if the longest path avoids the root?"
+  },
+  "21.8": {
+    "kind": "concept",
+    "prerequisite": "16.1",
+    "prompt": "A greedy rule picks the largest non-adjacent house each time. Show a three-house input where it loses, and name the technique that fixes it.",
+    "reasoning": "With houses {4, 5, 4} greedy takes 5 and blocks both neighbours for a total of 5, while taking the two 4s gives 8. Dynamic programming with state best-total-if-last-skipped and best-total-if-last-taken considers both options at each house and returns 8.",
+    "transfer": "Pick a technique for counting the ways to make 10 from coins {2, 5} in any order, and justify it with the state you would store."
   }
 }

@@ -64,7 +64,7 @@ window.GRAND_LINE_CURRICULUM = [
 ["20.1","Introduction"],["20.2","Polynomial/Exponential Time"],["20.3","What is a Decision Problem?"],["20.4","Decision Procedure"],["20.5","What is a Complexity Class?"],["20.6","Types of Complexity Classes"],["20.7","Reductions"],["20.8","Complexity Classes: Problems & Solutions"]
 ]},
 {number:21,title:"Miscellaneous Concepts",sections:[
-["21.1","Introduction"],["21.2","Hacks on Bit-wise Programming"],["21.3","Other Programming Questions"]
+["21.1","Introduction"],["21.2","Hacks on Bit-wise Programming"],["21.3","Other Programming Questions"],["21.4","Two Pointers and Sliding Window (Supplement)"],["21.5","Prefix Sums and Difference Arrays (Supplement)"],["21.6","Monotonic Stack and Grid BFS (Supplement)"],["21.7","Tree Interview Problems: LCA, Right View and Diameter (Supplement)"],["21.8","How to Choose a Technique (Supplement)"]
 ]}
 ];
 

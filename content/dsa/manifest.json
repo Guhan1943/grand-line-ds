@@ -698,6 +698,21 @@
         "21.3"
       ],
       "relatedLessonIds": []
+    },
+    {
+      "id": "interview-patterns",
+      "title": "Interview Patterns (Supplement)",
+      "domainId": "programming-techniques",
+      "entryLessonId": "21.4",
+      "contentPath": "content/dsa/chapters/21/21.4.mdx",
+      "coreLessonIds": [
+        "21.4",
+        "21.5",
+        "21.6",
+        "21.7",
+        "21.8"
+      ],
+      "relatedLessonIds": []
     }
   ],
   "chapters": [
@@ -804,7 +819,7 @@
     {
       "number": 21,
       "title": "Miscellaneous Concepts",
-      "lessonCount": 3
+      "lessonCount": 8
     }
   ],
   "lessons": [
@@ -3369,6 +3384,61 @@
       "contentPath": "content/dsa/chapters/21/21.3.mdx",
       "topicIds": [
         "general-programming"
+      ]
+    },
+    {
+      "id": "21.4",
+      "title": "Two Pointers and Sliding Window (Supplement)",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 4,
+      "contentPath": "content/dsa/chapters/21/21.4.mdx",
+      "topicIds": [
+        "interview-patterns"
+      ]
+    },
+    {
+      "id": "21.5",
+      "title": "Prefix Sums and Difference Arrays (Supplement)",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 5,
+      "contentPath": "content/dsa/chapters/21/21.5.mdx",
+      "topicIds": [
+        "interview-patterns"
+      ]
+    },
+    {
+      "id": "21.6",
+      "title": "Monotonic Stack and Grid BFS (Supplement)",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 6,
+      "contentPath": "content/dsa/chapters/21/21.6.mdx",
+      "topicIds": [
+        "interview-patterns"
+      ]
+    },
+    {
+      "id": "21.7",
+      "title": "Tree Interview Problems: LCA, Right View and Diameter (Supplement)",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 7,
+      "contentPath": "content/dsa/chapters/21/21.7.mdx",
+      "topicIds": [
+        "interview-patterns"
+      ]
+    },
+    {
+      "id": "21.8",
+      "title": "How to Choose a Technique (Supplement)",
+      "chapterNumber": 21,
+      "chapterTitle": "Miscellaneous Concepts",
+      "order": 8,
+      "contentPath": "content/dsa/chapters/21/21.8.mdx",
+      "topicIds": [
+        "interview-patterns"
       ]
     }
   ]

@@ -894,3 +894,5 @@ button, input, select { font: inherit; }
 }
 .lesson-completion > p { display: flex; align-items: center; gap: 6px; color: var(--accent-teal); }
 @media (max-width: 360px) { .app-header-tools .app-nav-link { min-width: 34px; } }
+
+.lesson-java-refresher { margin: 16px 0 8px; font-size: 0.9rem; color: var(--muted, inherit); }

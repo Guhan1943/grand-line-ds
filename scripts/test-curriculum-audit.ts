@@ -34,7 +34,7 @@ for (const lesson of manifest.lessons) {
   assert(modules.includes('"../../' + lesson.contentPath + '"'), lesson.contentPath);
   assert(lesson.topicIds.every((topicId) => getTopic(topicId)));
 }
-assert.equal(mdx.size, 226);
+assert.equal(mdx.size, 231);
 for (const [topic, id] of Object.entries(entries)) {
   const [entry] = getLessonsForTopic(topic);
   assert.equal(entry.id, id, topic);
@@ -78,7 +78,7 @@ assert.match(firstLinkedListProblems[2], /<article id="practice-problem-3"[^>]*>
 for (const [id, code] of Object.entries(source.GRAND_LINE_PROBLEM_CODE)) {
   assert(mdx.get(id)?.includes("problemJavaCode={" + JSON.stringify(code) + "}"), id);
 }
-console.log("Verified 226 lesson files, core and related lesson order, 15 topic entries, and 692 numbered problems.");
+console.log("Verified 231 lesson files, core and related lesson order, 15 topic entries, and 692 numbered problems.");
 
 function lessonProperty(id: string, attribute: "traceHtml" | "javaCode") {
   const value = mdx.get(id)?.match(new RegExp(String.raw` ${attribute}=\{("(?:[^"\\]|\\.)*")\}`))?.[1];
