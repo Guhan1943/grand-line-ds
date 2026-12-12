@@ -1,5 +1,7 @@
 # Course quality final report
 
+Completed backlog and later verification are recorded in the [course quality follow-up](COURSE_QUALITY_FOLLOWUP.md).
+
 The curriculum baseline and textbook heading audit cover all 225 lessons. This implementation pass changed 167 lessons and added the full guided-practice sequence to 22 lessons across all 21 chapters. The remaining lessons still need individual teaching-quality sign-off against the [lesson standard](LESSON_QUALITY_STANDARD.md). The implementation is on `codex/course-quality`. The local production build uses `2357d31`.
 
 ## Before and after
