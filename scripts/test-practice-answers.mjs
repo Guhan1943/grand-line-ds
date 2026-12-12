@@ -83,4 +83,33 @@ assert.deepEqual([2, 4, 6, 8].map((k) => Math.floor(k / 2) % 4), [1, 2, 3, 0]);
 assert.deepEqual([1, 6, 11, 16].map((k) => k % 5), [1, 1, 1, 1]);
 assert.equal("ab".charCodeAt(0) + "ab".charCodeAt(1), "ba".charCodeAt(0) + "ba".charCodeAt(1));
 
+// Chapters 11-21 additions: recompute the numbers quoted in the answers.
+{ const lower = (a, t) => { let lo = 0, hi = a.length; const probes = []; while (lo < hi) { const mid = (lo + hi) >>> 1; probes.push(mid); if (a[mid] < t) lo = mid + 1; else hi = mid; } return [lo, probes]; };
+  assert.deepEqual([0, 3, 4, 9].map((t) => lower([1, 3, 3, 8], t)[0]), [0, 1, 3, 4]); assert.deepEqual(lower([1, 3, 3, 8], 0)[1], [2, 1, 0]); has("11.6", "practice", "returns 0"); }
+{ const interp = (a, t) => { let lo = 0, hi = a.length - 1, n = 0; while (lo <= hi && t >= a[lo] && t <= a[hi]) { n++; const pos = a[hi] === a[lo] ? lo : lo + Math.floor((t - a[lo]) * (hi - lo) / (a[hi] - a[lo])); if (a[pos] === t) return n; if (a[pos] < t) lo = pos + 1; else hi = pos - 1; } return -n; };
+  assert.equal(interp([10, 20, 30, 40, 50, 60, 70], 60), 1); assert.equal(interp([1, 2, 3, 4, 1000], 4), 4); has("11.7", "practice", "4 probes"); }
+{ let inspected = 0; const ordered = (a, t) => { inspected = 0; for (const v of a) { inspected++; if (v === t) return true; if (v > t) return false; } return false; };
+  const a = [1, 3, 3, 5, 8]; assert.deepEqual([0, 3, 4, 10].map((t) => (ordered(a, t), inspected)), [1, 2, 4, 5]); has("11.5", "practice", "4 elements"); }
+assert.equal("Aa".split("").reduce((h, c) => h * 31 + c.charCodeAt(0), 0), "BB".split("").reduce((h, c) => h * 31 + c.charCodeAt(0), 0));
+assert.equal(Math.ceil(Math.log2(1_000_000)), 20);
+{ const lps = (p) => { const t = [0]; for (let i = 1, k = 0; i < p.length; i++) { while (k && p[i] !== p[k]) k = t[k - 1]; if (p[i] === p[k]) k++; t.push(k); } return t; };
+  assert.deepEqual(lps("ababaca"), [0, 0, 1, 2, 3, 0, 1]); has("15.6", "practice", "[0, 0, 1, 2, 3, 0, 1]"); }
+{ const starts = (t, p) => { const r = []; for (let i = 0; i + p.length <= t.length; i++) if (t.startsWith(p, i)) r.push(i); return r; };
+  assert.deepEqual(starts("aaaa", "aa"), [0, 1, 2]); assert.deepEqual(starts("ababa", "aba"), [0, 2]); assert.deepEqual(starts("ABABA", "ABA"), [0, 2]); }
+{ const inv = (a) => { let c = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (a[i] > a[j]) c++; return c; };
+  assert.equal(inv([3, 1, 2, 0]), 5); assert.equal(inv([3, 1]) + inv([2, 0]), 2); has("18.10", "practice", "1 + 1 + 3 = 5"); }
+{ const calls = (n) => (n <= 1 ? 1 : 1 + calls(n - 1) + calls(n - 2)); assert.equal(calls(3), 5); assert.equal(calls(4), 9); assert.equal(calls(5), 15);
+  const ways = [1, 1]; for (let i = 2; i <= 4; i++) ways[i] = ways[i - 1] + ways[i - 2]; assert.equal(ways[4], 5); }
+{ const dp = [0, ...Array(6).fill(Infinity)]; for (let a = 1; a <= 6; a++) for (const c of [1, 3, 4]) if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1); assert.deepEqual([dp[2], dp[3], dp[5], dp[6]], [2, 1, 2, 2]); }
+{ const w = [2, 3, 4], v = [4, 5, 7]; let row = Array(6).fill(0); const rows = []; for (let i = 0; i < 3; i++) { const next = row.slice(); for (let c = w[i]; c <= 5; c++) next[c] = Math.max(row[c], row[c - w[i]] + v[i]); row = next; rows.push(row.join(", ")); }
+  assert.deepEqual(rows, ["0, 0, 4, 4, 4, 4", "0, 0, 4, 5, 5, 9", "0, 0, 4, 5, 7, 9"]); has("19.9", "practice", "[0, 0, 4, 5, 7, 9]"); }
+{ const huff = [1, 2, 4, 8]; let total = 0; const q = huff.slice(); while (q.length > 1) { q.sort((a, b) => a - b); const m = q.shift() + q.shift(); total += m; q.push(m); } assert.equal(total, 25); assert.equal(1 * 3 + 2 * 3 + 4 * 2 + 8 * 1, 25); }
+assert.equal(60 + 100, 160); assert.equal(100 + 120, 220); assert.equal(60 + 100 + (30 / 30) * 80, 240);
+{ const sorted = [[0, 2], [1, 3], [2, 4], [4, 5]]; let end = -Infinity; const taken = []; for (const [s, e] of sorted) if (s >= end) { taken.push([s, e]); end = e; } assert.equal(taken.length, 3); }
+{ const lines = (n) => n; assert.equal(Math.pow(8, 3) < Math.pow(2, 8), false); assert.equal(8 ** 3, 512); assert.equal(2 ** 8, 256); assert.equal(32 ** 3, 32768); assert.equal(2 ** 32, 4294967296); void lines; }
+assert.equal(6 ^ 11, 13); assert.equal(13 ^ 11, 6); assert.equal(6 ^ 0, 6);
+{ const x = 0b00101101; assert.equal(x & (1 << 3), 8); assert.equal((x & ~(1 << 2)).toString(2).padStart(8, "0"), "00101001"); assert.equal(((x & ~(1 << 2)) ^ 1).toString(2).padStart(8, "0"), "00101000"); }
+assert.equal((2_000_000_000 + 2_000_000_000) | 0, -294967296);
+assert.equal(1 << 32, 1);
+
 console.log(`Practice answers: ${Object.keys(answers).length} lessons exported; traces recomputed.`);

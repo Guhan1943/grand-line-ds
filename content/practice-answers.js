@@ -430,4 +430,208 @@ window.GRAND_LINE_PRACTICE_ANSWERS = {
   "14.10": {
     practice: "Keys 1, 6, 11 in five slots all start at slot 1. Chaining: slot 1 holds [1, 6, 11]. Linear probing: 1 in slot 1, 6 in slot 2, 11 in slot 3. Searching for the missing 16 (slot 1): chaining scans the chain 1, 6, 11 and finds nothing; probing checks slots 1, 2 and 3, compares keys, then reaches empty slot 4 and stops: not found.",
   },
+  "6.10": {
+    practice: "The left field is 6 XOR 11 = 13 (0110 XOR 1011 = 1101). The absent right child is stored as 0, so the right field is 6 XOR 0 = 6. Decoding the right field with parent 6 gives 6 XOR 6 = 0, the reserved \"no child\" ID. To recover the parent from left child 11, XOR the left field with that child: 13 XOR 11 = 6.",
+  },
+  "11.5": {
+    practice: "Ordered linear search on [1, 3, 3, 5, 8]. Target 0: the first element 1 is already greater, so it stops after inspecting 1 element and returns −1. Target 3: inspects 1 and then 3, returns index 1 after 2 elements. Target 4: inspects 1, 3, 3 and 5, then stops because 5 &gt; 4, so 4 elements and −1. Target 10: every element is smaller, so all 5 are inspected and the result is −1. An unsorted test: <code>search(new int[] {5, 1, 3}, 3)</code> stops at index 0 because 5 &gt; 3 and returns −1, even though 3 is present at index 2. The method is only correct when the array is sorted.",
+  },
+  "11.6": {
+    practice: "Lower bound on [1, 3, 3, 8] with the half-open interval [low, high). Target 0: probes indices 2, 1, 0 (all values are at least 0) and returns 0. Target 3: probes 2, 1 (values 3, not smaller) then 0 (value 1 is smaller, so low becomes 1) and returns 1. Target 4: probes index 2 (3 is smaller, low becomes 3) then index 3 (8 is not smaller, high becomes 3) and returns 3. Target 9: probes 2 and 3, both smaller, so low reaches 4 and the result is 4, which equals n and means no element is large enough. For upper bound (the first index whose value is greater than the target), change the test to <code>a[mid] &lt;= target</code> and keep the rest; for target 3 it returns 3.",
+  },
+  "11.7": {
+    practice: "[10, 20, 30, 40, 50, 60, 70] for target 60: pos = 0 + (60 − 10) × 6 / (70 − 10) = 5, and a[5] = 60, so interpolation finds it with 1 probe. Binary search probes index 3 (40, too small) and then index 5, so 2 probes. [1, 2, 3, 4, 1000] for target 4: the estimates are index 0, 1, 2 and then 3, so interpolation needs 4 probes because the large value 1000 skews the estimate. Binary search probes index 2 (3) and then index 3, so 2 probes. Interpolation wins on evenly spread values and loses on skewed ones.",
+  },
+  "11.8": {
+    practice: "For a sorted array of one million values, a scan inspects about 500,000 elements on average when the target is present and up to 1,000,000 in the worst case. Binary search needs at most ⌈log₂ 1,000,000⌉ = 20 probes. Interpolation's O(log log n) expected cost assumes values are spread roughly evenly. For skewed sorted values (for example 1, 2, 3, …, 999,999, then a huge outlier) each estimate may advance only one position, so the worst case is Θ(n), and it offers no guarantee for arbitrary sorted data.",
+  },
+  "11.9": {
+    practice: "put(A, 1) gives {A=1}. put(B, 2) gives {A=1, B=2}. put(A, 9) replaces the value for the existing key, giving {A=9, B=2}. get(A) returns 9. remove(B) leaves {A=9}. Two unequal keys can share a hash code (in Java, \"Aa\" and \"BB\" both hash to 2112). That is safe because the map uses the hash only to pick a bucket and then compares keys with <code>equals</code>, so both keys can sit in the same bucket and still be told apart.",
+  },
+  "11.10": {
+    practice: "Overlapping matches of \"aa\" in \"aaaa\" start at 0, 1 and 2. Naive matching of \"aba\" in \"ababa\": at alignment 0 all three characters match, so there is a match at 0. At alignment 1 the first comparison (b against a) fails. At alignment 2 all three match, so there is a match at 2. The matches cover indices 0–2 and 2–4, so they overlap at index 2, the shared \"a\".",
+  },
+  "14.13": {
+    practice: "Chaining deletes by unlinking a node, needs no special markers, and still works when there are more live keys than buckets: chains simply grow, so storage is one node per key plus the bucket array and expected probes stay near the load factor. Open addressing cannot hold more keys than slots, and each deletion must leave a tombstone so later probes continue past it. Tombstones accumulate, lengthen probe sequences and force periodic rehashing. For many deletions and occasional overload, chaining is the better fit.",
+  },
+  "14.14": {
+    practice: "Keys 0, 8, 16, 24, 32, 40, 48 and 56 all map to bucket 0 at capacity 8. An unsuccessful lookup for 64 (also bucket 0) compares against all 8 keys in the chain, so 8 comparisons. An expected constant bound needs the assumption that the hash function spreads keys uniformly and the load factor is kept bounded by resizing, so the expected chain length is a constant.",
+  },
+  "14.15": {
+    practice: "After the split, directory entries 00 and 10 point to separate buckets [0, 4] and [2], while 01 and 11 share the odd bucket [1]. Key 6 is 110 in binary, so its low two bits are 10, which routes it to bucket [2]. That bucket holds one record and its capacity is two, so it has room and becomes [2, 6].",
+  },
+  "14.16": {
+    practice: "A plain hash table keeps no key order, so a time-interval query has to inspect every bucket and entry, O(buckets + n), and then sort the k matches in O(k log k). Use an ordered structure keyed by time, such as a balanced search tree (<code>TreeMap</code> with <code>subMap</code>) or a B-tree. It finds the start in O(log n) and returns the k keys in order in O(log n + k).",
+  },
+  "14.17": {
+    practice: "The first key sets bits 0, 2 and 4 and the second sets 2, 3 and 5. They share bit 2. If you delete the first key by clearing 0, 2 and 4, bit 2 becomes 0. A lookup for the second key needs bits 2, 3 and 5 all set, so it finds bit 2 clear and answers \"definitely absent\" for a key that was added. That is a false negative, which a Bloom filter must never produce, so plain Bloom filters do not support deletion.",
+  },
+  "14.18": {
+    practice: "[4, 1, 7, 3] with target 8. Index 0 (value 4): needs 4, the set is empty, so no; add 4, set {4}. Index 1 (value 1): needs 7, not present; set {4, 1}. Index 2 (value 7): needs 1, which is in the set, so the pair is (1, 7). Checking before inserting matters when the target is twice a value: for [4] with target 8, inserting 4 first would let 4 find itself and report a pair that uses one element twice.",
+  },
+  "15.1": {
+    try: "Count code points when the function should treat a user-visible character as one unit, and UTF-16 units when it only walks the string. A distinguishing test is \"😀\": it has <code>length()</code> 2 but <code>codePointCount</code> 1.",
+    practice: "Contract: return the start index of every match, overlapping matches allowed. The empty pattern is rejected with <code>IllegalArgumentException</code> (or documented as matching at every index). A distinguishing input: pattern \"aa\" in \"aaaa\" returns starts 0, 1, 2 with overlaps allowed and only 0 and 2 if overlaps were not allowed.",
+  },
+  "15.2": {
+    try: "For \"abab\" and pattern \"ab\": a first-match contract returns 0, while an all-matches contract returns [0, 2]. For an empty pattern, either reject it with an exception or define it to match at index 0 as <code>String.indexOf(\"\")</code> does; document the choice.",
+    practice: "For one search on a short string, naive matching in O(nm) is fine and preprocessing would not pay off. For repeated searches on a long unchanged text, build an index once (such as a suffix array or suffix tree) so each query costs about O(m) or O(m log n). In either workload, pattern preprocessing (a KMP table, a bad-character table or a pattern hash) can be reused when the same pattern is searched in many texts.",
+  },
+  "15.3": {
+    practice: "Pattern ABA over ABABA has three alignments. Start 0: A=A, B=B, A=A, 3 comparisons, a match. Start 1: B against A fails at once, 1 comparison. Start 2: A=A, B=B, A=A, 3 comparisons, a match. Total 7 comparisons, with matches at start positions 0 and 2.",
+  },
+  "15.4": {
+    practice: "If AB and BA have the same rolling-hash value, a window \"BA\" looks like a match for the pattern \"AB\" even though it is not. Before reporting a match the algorithm must compare the window with the pattern character by character. B against A fails, so the hit is rejected as a spurious collision. Only a successful character comparison proves a match.",
+  },
+  "15.6": {
+    practice: "The prefix table (lps) for <code>ababaca</code> is [0, 0, 1, 2, 3, 0, 1]. A first-match search stops at the first full match. An all-occurrences variant continues: after a match of length m, set the matched length to lps[m − 1] so the overlap is kept. For \"aba\" in \"ababa\" (lps [0, 0, 1]) the match at 0 sets the length to lps[2] = 1, then b and a extend it to a second match starting at 2. Without the reset that overlapping match would be missed.",
+  },
+  "15.7": {
+    practice: "Aligning CAT with the first window of DOGCAT: compare the last pattern character T with the text character G. They differ, and G does not occur in CAT, so no alignment that still covers that G can match. Shift the pattern past G by 3 positions, so it starts at index 3. There T, A and C match from the right, so CAT is found at index 3.",
+  },
+  "15.8": {
+    try: "Spell-check membership: a hash set (expected O(L) per word) or a trie. Prefix suggestions: a trie or ternary search tree, where you walk to the prefix node and enumerate its subtree. The alphabet matters for memory: a trie node with an array of 26 child slots wastes the empty slots, and a Unicode alphabet makes that unaffordable, so use maps per node or a ternary search tree.",
+    practice: "Words pot, pop and post. A whole-word index (hash set) answers membership in O(L) but a prefix query such as \"po\" has to scan every word. A shared-prefix trie stores p → o once, then t (end of pot), p (end of pop) and s → t (end of post). Prefix enumeration walks to the node for \"po\" and collects pot, pop and post, and common prefixes are stored only once.",
+  },
+  "15.9": {
+    try: "A string's hash is not unique: \"Aa\" and \"BB\" both hash to 2112, so using a hash as a database key could merge distinct records. A lookup costs the O(L) time to hash the string plus O(L) to compare it against a candidate, so it is expected O(L), not O(1).",
+    practice: "With a sum-of-characters hash, \"ab\" and \"ba\" both give 97 + 98 = 195, so <code>equals</code> must compare the characters in order to tell them apart. A hash of the whole key says nothing about its prefixes (the hash of \"ab\" is unrelated to that of \"abc\"), so a prefix query cannot use it; it needs an ordered structure such as a trie.",
+  },
+  "15.10": {
+    practice: "Insert cat as the root, ant to its left (a &lt; c) and dog to its right (d &gt; c). Searching for cow: compare with cat, where c = c and then o &gt; a, so go right; compare with dog, where c &lt; d, so go left; that child is empty, so cow is absent after 2 node comparisons. Each string comparison can cost up to the length of the shared prefix plus one, so string length multiplies the cost: O(L log n) for a balanced tree.",
+  },
+  "15.11": {
+    try: "Delete apple by clearing the terminal flag on its last e. The nodes for l and e now serve no key, so they can be freed, which removes the links p → l and l → e: 2 links. The walk stops at the second p because app is still stored.",
+    practice: "Insert be, bee and bed: root → b → e (terminal for be), with children e (terminal for bee) and d (terminal for bed). Removing be only clears the terminal flag on the first e. No nodes can be freed, because that node and its two children are still needed for bee and bed.",
+  },
+  "15.12": {
+    practice: "After cat and car, the node for a has t as its middle child and r as a left sibling of t. Inserting cab follows c, a, then compares b with t (go left), then with r (go left again), and creates a new node b as the left child of r. That left link of r is the one that changes. The path for ca already exists, but ca is not a stored key because the node for a is not marked as the end of a key.",
+  },
+  "15.13": {
+    practice: "For a large alphabet with many shared prefixes, choose the ternary search tree: shared prefixes are stored once and each node keeps just three links, so it has no wasted slots. A standard trie keeps an array of child slots per node (up to 65,536 for Unicode), and most are unused in that version. A string-key BST stores whole keys and repeats the cost of comparing shared prefixes.",
+  },
+  "15.15": {
+    practice: "The joined text is ABABA, and ABA starts at 0 and 2. The first match (indices 0–2) crosses the join between the chunks, and the second lies in the second chunk. A streaming matcher must retain its current matched-prefix length (the KMP state) and a running offset, or equivalently the last m − 1 characters, between chunks.",
+  },
+  "16.1": {
+    try: "Example: find the maximum key. Objective: return the largest value. Inputs: an int array, possibly empty or with negatives. Constraints: n up to 10⁶ and no sorting required. Verification evidence: compare against a brute-force maximum on random small arrays and test empty, single-element and all-negative inputs.",
+    practice: "Enumerating sorted permutations costs n! work, sorting once costs O(n log n), and a single scan costs O(n). The output is only one value, so no ordering of the other elements is needed; a single scan does exactly the necessary work and anything more is wasted.",
+  },
+  "16.2": {
+    try: "Merge sort: divide and conquer by design, recursive by implementation, uses O(n) extra space. Insertion sort: incremental by design, iterative, in place. Iterative binary search: decrease and conquer (it discards half), iterative by implementation. Use at least two axes, for example design technique and implementation style, rather than one label.",
+    practice: "By input rearrangement, merge sort is a sorting algorithm that rearranges the input into order (using an auxiliary array). By design technique it is divide and conquer. Both classifications describe the same implementation because each one answers a different question about it.",
+  },
+  "16.3": {
+    practice: "The loop keeps one index and one accumulator, so it needs O(1) extra space. The recursive method <code>sum(i) = a[i] + sum(i + 1)</code> keeps each pending addition in its own stack frame, so it holds O(n) frames. Both take O(n) time, but the recursion saves one pending operation per call.",
+  },
+  "16.5": {
+    practice: "Sorting on a memory-limited device: merge sort uses about n log n comparisons but needs O(n) extra space, while heap sort uses O(1) extra space with somewhat more comparisons (about 2n log n) and is not stable. If memory is the scarce resource, heap sort wins; if comparisons are expensive (for example, comparing long strings), merge sort wins.",
+  },
+  "17.1": {
+    try: "Exchange argument: take any optimal schedule and let f be the interval that finishes earliest overall. Replace the optimal schedule's first interval with f. Because f finishes no later, it overlaps none of the later intervals, so the schedule stays valid with the same size. Define intervals as half-open [start, end) so touching endpoints are compatible.",
+    practice: "Use earliest finish time. A counterexample for earliest start: meetings [0, 10), [1, 2) and [3, 4). Earliest start picks [0, 10) and blocks the other two, giving 1 meeting, while the two short ones fit together.",
+  },
+  "17.2": {
+    try: "A greedy proof needs the greedy-choice property: for every amount, the largest coin that fits belongs to some optimal solution. That holds for systems like 1, 5, 10, 25 but fails for {1, 3, 4}, where amount 6 gives 4 + 1 + 1 (3 coins) against 3 + 3 (2 coins). State and prove the property for the actual coin system.",
+    practice: "Sort by finish: [0,2), [1,3), [2,4), [4,5). Take [0,2). [1,3) starts at 1, before 2, so skip it. [2,4) starts at 2, which touches the end 2, so take it. [4,5) starts at 4, touching the end of [2,4), so take it. Result: [0,2), [2,4), [4,5), 3 intervals. This treats [start, end) as half-open, so touching endpoints do not overlap. If touching counted as overlap, only [0,2) and [4,5) would be selected.",
+  },
+  "17.3": {
+    practice: "Let g be the interval with the earliest finish and let O be any optimal schedule, sorted by finish time, with first interval o₁. Since g finishes no later than o₁, replacing o₁ with g cannot overlap any later interval in O, because they all start at or after o₁'s finish. The new schedule has the same size, so it is optimal and contains g. Repeat the argument on the intervals that start after g ends.",
+  },
+  "17.4": {
+    try: "With capacity 50 and items of weight 10 (value 60), weight 20 (value 100), weight 30 (value 120): the density rule (6, 5, 4 per unit) takes the first two, weight 30 and value 160, and the third does not fit as an indivisible item, so 160. The best pair is the second and third items: weight 50 and value 220. The density rule loses when items cannot be split.",
+    practice: "Coins [1, 3, 4], amount 6: largest-first gives 4 + 1 + 1 = 3 coins, while the optimum is 3 + 3 = 2 coins. The broken assumption is the greedy-choice property: the largest coin is not part of any optimal solution for 6.",
+  },
+  "17.5": {
+    try: "For coins {1, 3, 4} and amount 6, greedy returns 3 coins and dynamic programming returns 2. Greedy's failure is silent: it returns a valid but non-minimal answer, with no error. Dynamic programming considers every possible last coin, so it finds the optimum.",
+    practice: "Taking the highest-value item first is not the right rule even for fractional knapsack: with capacity 10, item A (value 10, weight 10) and items B and C (value 9, weight 1 each), value-first takes A for 10 while the best is B, C and 0.8 of A for 26. The correct rule is value per unit weight. Divisibility changes the outcome with items (value, weight) = (60, 10), (100, 20), (120, 30) and capacity 50: fractional gives 240, but 0/1 gives only 220.",
+  },
+  "17.7": {
+    practice: "Weights 1, 2, 4, 8. Merge the two smallest: 1 + 2 = 3 (cost 3). Now 3, 4, 8: merge 3 + 4 = 7 (cost 7). Now 7, 8: merge 7 + 8 = 15 (cost 15). The sum of merge weights is 3 + 7 + 15 = 25, which equals the weighted path cost 1·3 + 2·3 + 4·2 + 8·1 = 25.",
+  },
+  "17.8": {
+    practice: "Appointments [0,4), [0,2), [2,4), [4,6). By earliest finish, take [0,2), then [2,4), then [4,6): 3 appointments, the maximum. A counterexample to taking the longest compatible appointment first: [0,4) is the longest, and choosing it leaves only [4,6), a total of 2.",
+  },
+  "18.1": {
+    try: "Each subproblem returns the maximum of its half. The stopping conditions: an empty input has no maximum (throw or return a documented value), and a singleton returns its only element.",
+    practice: "Split [4, 9, 1, 7] into [4, 9] and [1, 7]. The left half returns 9 and the right half returns 7. The combine step takes max(9, 7) = 9.",
+  },
+  "18.2": {
+    try: "Binary search discards one half and has no merge stage, so T(n) = T(n/2) + 1. Merge sort solves both halves and merges them, so T(n) = 2T(n/2) + n.",
+    practice: "<code>sum(lo, hi)</code>: base case, if <code>hi - lo == 1</code> return <code>a[lo]</code>. Divide: <code>mid = lo + (hi - lo) / 2</code>, solve <code>[lo, mid)</code> and <code>[mid, hi)</code>. Combine: add the two partial sums. For 8 values the depth is 3 and there are 7 additions.",
+  },
+  "18.3": {
+    try: "Picking the half with the larger endpoint can miss the target: in sorted [1, 5, 9, 12] searching for 5, the right half [9, 12] has the larger endpoint, but 5 lives in the left half.",
+    practice: "The recurrence is T(n) = 2T(n/2) + 5n. Dividing the input halves each subproblem, but each call still scans its whole input five times, so every level of the recursion costs 5n. With log n levels that is Θ(n log n). Splitting alone does not remove combine work.",
+  },
+  "18.4": {
+    practice: "Merge sort on four keys: on the way down the root splits 4 keys into 2 + 2, then each pair splits into 1 + 1, which is 3 split events. On the way up, the two pairs of single keys are merged into two sorted pairs (2 merges), and those are merged into one sorted run of four (1 merge). That is 3 merge events in total.",
+  },
+  "18.5": {
+    practice: "[3, 1, 7, 2]. Left half [3, 1] returns (min 1, max 3) using 1 comparison. Right half [7, 2] returns (min 2, max 7) using 1 comparison. The pairwise combine takes min(1, 2) = 1 and max(3, 7) = 7, which is 2 comparisons. In total 4 comparisons.",
+  },
+  "18.6": {
+    try: "Sorted input with the first element as pivot puts nothing on the left and n − 1 on the right every time, so the recursion depth is n and the total cost is T(n) = T(n − 1) + n = Θ(n²).",
+    practice: "At the second level of merge sort the two half-size sorts are independent, so they can run in parallel. The merge of the two sorted halves must wait until both halves are finished.",
+  },
+  "18.7": {
+    try: "Buffered merge sort uses an O(n) auxiliary buffer plus O(log n) recursion stack. In-place partitioning (quicksort) needs no buffer and uses O(log n) expected stack, O(n) in the worst case.",
+    practice: "Copying both halves at every call keeps copies of n + n/2 + n/4 + … ≈ 2n elements alive at the deepest point, on top of the caller's array. Passing index ranges with one reusable merge buffer needs only that n-element buffer plus O(log n) stack, so about half the memory and no repeated copying.",
+  },
+  "18.9": {
+    try: "Compare elements in pairs first, which takes n/2 comparisons. The larger of each pair goes to the maximum candidates and the smaller to the minimum candidates. Finding the maximum among n/2 winners takes n/2 − 1 comparisons and the minimum among n/2 losers takes another n/2 − 1, so the total is 3n/2 − 2 for even n.",
+    practice: "On a sorted 16-element array, binary search divides into one half and discards the other: 16 → 8 → 4 → 2 → 1, so 4 steps, T(n) = T(n/2) + 1. Merge sort divides into both halves and processes both: 4 levels with about 16 elements merged per level, T(n) = 2T(n/2) + n. Branching into one half gives a logarithmic recurrence, and branching into both halves with linear combine work gives n log n.",
+  },
+  "18.10": {
+    practice: "[3, 1, 2, 0] has 5 inversions: (3,1), (3,2), (3,0), (1,0), (2,0). The left half [3, 1] has 1 and the right half [2, 0] has 1. Merging the sorted halves [1, 3] and [0, 2]: taking 0 from the right adds the 2 left elements still waiting (+2); taking 1, then taking 2 from the right with only 3 waiting adds +1; then 3 is taken. The crossing count is 3, and 1 + 1 + 3 = 5.",
+  },
+  "19.1": {
+    try: "For fib(5), fib(3) is computed 2 times and fib(2) 3 times, so the plain recursion tree has 15 nodes while there are only 6 distinct states (fib(0) through fib(5)). Dynamic programming pays for the number of states, not the number of tree nodes.",
+    practice: "Ways to climb with steps 1 or 2: ways(0) = 1, ways(1) = 1, ways(2) = 2, ways(3) = 3, ways(4) = 5. So there are 5 ways to climb four stairs. Plain recursion makes 5 calls for height 3 and 9 calls for height 4, because ways(4) calls ways(3) and ways(2), and ways(3) calls ways(2) again. The subproblems of height 3 are all reused inside height 4.",
+  },
+  "19.2": {
+    practice: "Let <code>dp[a]</code> be the fewest coins that make exactly a. Base case: <code>dp[0] = 0</code>. For a = 6 with coins [1, 3, 4], <code>dp[6] = 1 + min(dp[5], dp[3], dp[2])</code>, one term per coin that fits. Since dp[5] = 2, dp[3] = 1 and dp[2] = 2, dp[6] = 2.",
+  },
+  "19.3": {
+    practice: "When two routes enter the same cell, the cost of the rest of the path from that cell depends only on the cell and not on how you arrived, so the best suffix can be reused: that is optimal substructure. A rule that needs extra state: \"you may turn at most twice\" or \"never move right twice in a row\". Then the best suffix depends on the turns used or the last move, so the state must include them.",
+  },
+  "19.4": {
+    try: "A one-dimensional prefix state (the best answer for the first i items or amount i) is enough when a decision depends only on position or amount, as in coin change. A visited-subset state is necessary when feasibility depends on which items have been used, as in the travelling salesman problem, where the set of visited cities must be remembered.",
+    practice: "If the constraint depends on which colors have been used, the count alone cannot distinguish the sets {red, green} and {red, blue}: both have 2 colors used, but the colors still allowed differ. The state must record the set of used colors.",
+  },
+  "19.9": {
+    practice: "Weights [2, 3, 4], values [4, 5, 7], capacity 5; one row per item over capacities 0–5. After item 1 (w 2, v 4): [0, 0, 4, 4, 4, 4]. After item 2 (w 3, v 5): [0, 0, 4, 5, 5, 9], where capacity 5 is dp[2] + 5 = 9. After item 3 (w 4, v 7): [0, 0, 4, 5, 7, 9], where capacity 5 gives max(9, dp[1] + 7 = 7) = 9. The best value is 9, from items 1 and 2 (weights 2 + 3 = 5). Each item is used at most once.",
+  },
+  "20.1": {
+    try: "Take the independent-set problem on a graph. Decision: is there an independent set of size at least k? Search: produce such a set. Optimization: find the largest independent set. They are different questions, and a solver for one can be used to help answer the others, but this says nothing about how hard any of them is.",
+    practice: "\"Find a shortest route\" asks for a route (or its length), so its output is a path or number: a search or optimization contract. \"Is a route of length at most ten possible?\" has a yes/no output, so it is the decision contract.",
+  },
+  "20.2": {
+    try: "The capacity W is written with about log₂ W bits. A running time of O(W) is therefore O(2^b) for an encoding of b bits, which is exponential in the input length even though it is polynomial in the number W itself. This is called pseudo-polynomial time.",
+    practice: "At n = 8, n³ = 512 and 2ⁿ = 256; at n = 32, n³ = 32,768 and 2ⁿ = 4,294,967,296. Increasing n by one multiplies 2ⁿ by 2, but only multiplies n³ by about (1 + 1/n)³, a tiny increase. At n = 8 the exponential is smaller, which is why tiny instances can mislead.",
+  },
+  "20.3": {
+    try: "With integer edge weights up to a bound W, ask the decision question \"is there a solution of cost at most k?\" and binary search k between 0 and n·W. That takes O(log(nW)) decision calls and gives the optimum value. The solution itself can be recovered by testing edges one at a time.",
+    practice: "Decision problem: given a graph G and an integer k, does G contain an independent set of at least k vertices? \"Yes\" means there are k vertices, no two of which are joined by an edge. \"No\" means no such set exists.",
+  },
+  "20.4": {
+    try: "Enumerate every subset of the given size (at most 2ⁿ subsets) and test each one for the required property in polynomial time. It terminates because there are finitely many subsets. It answers yes as soon as one passes and answers no only after every subset has failed, so it is correct, though exponential in time.",
+    practice: "Scan the list. If an element is less than 0, answer yes. If the scan ends without finding one, answer no. It terminates after at most n elements. For an empty list the loop body never runs, so the answer is no: there is no negative number.",
+  },
+  "20.5": {
+    practice: "Graph reachability: given a graph and vertices s and t, run BFS from s and mark visited vertices; answer yes if t is marked. It runs in O(V + E) time. The graph's encoding has at least V + E symbols, so the time is polynomial in the actual input size, which puts the problem in P.",
+  },
+  "20.8": {
+    practice: "To show A is NP-hard you must reduce a known NP-hard problem B to A, writing B ≤ₚ A: a polynomial-time transformation of B-instances into A-instances with the same answer, so a solver for A would solve B. The colleague's argument reduces A to B (A ≤ₚ B), which only shows A is no harder than B. The direction matters.",
+  },
+  "21.1": {
+    try: "In Java, <code>1 &lt;&lt; 32</code> is 1, because an int shift count is masked to its low 5 bits and 32 &amp; 31 = 0. <code>1L &lt;&lt; 32</code> is 4,294,967,296. Check the bit index before shifting: 0 ≤ i &lt; 32 for an int (0 ≤ i &lt; 64 for a long).",
+    practice: "Binary representation matters when you keep flags in a bitmask, test whether a number is a power of two, or count set bits. It does not matter when you sort names or add prices. Inspecting the bits of a mask lets you calculate how many options are on (the population count) and which ones.",
+  },
+  "21.2": {
+    practice: "Positions are counted from the right, starting at 0, so 00101101 has bits 0, 2, 3 and 5 set. Test bit 3: <code>00101101 &amp; 00001000 = 00001000</code>, which is non-zero, so bit 3 is set; the value is unchanged. Clear bit 2: <code>00101101 &amp; 11111011 = 00101001</code>. Toggle bit 0: <code>00101001 ^ 00000001 = 00101000</code>.",
+  },
+  "21.3": {
+    practice: "Take a = 2,000,000,000 and b = 2,000,000,000. The int sum is 4,000,000,000 − 4,294,967,296 = −294,967,296. Widen at an operand: <code>(long) a + b</code>. Casting the result, <code>(long) (a + b)</code>, is too late because the int addition has already overflowed before the cast happens.",
+  },
 };
