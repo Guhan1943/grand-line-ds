@@ -4,24 +4,60 @@ import type { ChallengeRef } from "./schemas";
 
 const guidance = {
   "array-value-at-index:1": {
-    hints: ["Use the supplied index directly.", "Java arrays start at index zero.",
-      "Read the array and print the value at the supplied index."],
-    solution: "Read n, i, and the array. Print values[i]. Reading the input takes O(n) time. Once the array is available, the lookup uses O(1) time and O(1) additional space.",
+    hints: [
+      "The input already tells you the position of the requested value.",
+      "The first valid position in a Java array is zero.",
+      "Use direct indexed access.",
+      "Read n and i, fill values with n integers, then print values[i].",
+    ],
+    solution: "Read n, i, and the array. Print values[i]. Reading the input takes Θ(n) time. Once the array exists, accessing a position takes constant time and extra space.",
   },
   "linear-search-first-match:1": {
-    hints: ["Visit the elements in input order.", "Stop as soon as the current value equals the target.",
-      "Return the current zero-based index on a match. Use -1 when the scan finishes without one."],
-    solution: "Scan from index zero to n − 1. On equality, print that index and return. Print -1 after an unsuccessful scan. The scan performs O(n) comparisons in the worst case and uses O(1) additional space.",
+    hints: [
+      "The same key can appear more than once.",
+      "An earlier matching position always wins.",
+      "Use a left-to-right linear scan with an early return.",
+      "For i from 0 through n − 1, print i and return if values[i] equals target. After the loop print −1.",
+    ],
+    solution: "Scan in increasing index order. The first equality is the smallest matching index. Return −1 when the scan finishes without a match. At worst each of n values is compared once, and only an index is needed beyond the input.",
   },
   "binary-search-insertion-point:1": {
-    hints: ["The sorted order makes values below the target a prefix.", "Maintain a half-open candidate interval [low, high). When values[mid] is smaller, move low past mid.",
-      "Otherwise set high to mid, so an equal value remains a candidate. At termination print low."],
-    solution: "Start with low = 0 and high = n. While low < high, compare values[low + (high − low) / 2] to the target. Advance low past a smaller middle value, otherwise move high to the middle. The final low is the insertion index. The search takes O(log n) comparisons and O(1) additional space.",
+    hints: [
+      "The sorted order makes the values below the target a prefix.",
+      "An equal middle value could have another equal value to its left.",
+      "Use a half-open lower-bound binary search.",
+      "Set low = 0 and high = n. While low < high, compute mid. If values[mid] < target, set low = mid + 1. Otherwise set high = mid. Print low.",
+    ],
+    solution: "Keep all positions before low strictly smaller than the target and all positions from high onward at least as large. When low and high meet, that shared index is the insertion point. Each comparison halves the unresolved span, so the search uses O(log n) comparisons and a fixed number of indices.",
   },
-  "balanced-parentheses:1": {"hints":["Track how many openings are waiting for their closing parentheses.","On a closing parenthesis, check that the count is positive before decreasing it.","The count must be zero after processing the final character."],"solution":"Start with zero openings. Increment for (, decrement for ), and stop with false if the count becomes negative. Print true only when the final count is zero. One type of bracket needs only a counter."},
-  "selection-sort-ascending:1": {"hints":["Use one pass for each position to fill.","Scan the remaining suffix to find its minimum index.","Swap its value into the current position before starting the next pass."],"solution":"For each i, find the smallest value in indices i through n − 1 and swap it with a[i]. The prefix through i is now sorted and contains the smallest i + 1 values. Print the array in order."},
-  "graph-reachable-count:1": {"hints":["Build an adjacency list and add each undirected edge in both directions.","Mark the start and add it to a queue. Mark each new neighbor before adding it.","Count removals from the queue until it is empty."],"solution":"Use a queue for breadth-first search. Mark each vertex as soon as it is scheduled, so cycles and repeated edges cannot add it twice. Increment the count for each vertex removed. The time is O(V + E) with adjacency lists."},
-} satisfies Record<string, { hints: string[]; solution: string }>;
+  "balanced-parentheses:1": {
+    hints: [
+      "A close can only match an opening that appeared earlier.",
+      "A negative balance would show an impossible prefix.",
+      "Use a counter for unmatched openings of this one bracket type.",
+      "Start depth = 0. Add one for each opening and subtract one for each closing. Print false immediately if depth is negative. At the end print whether depth is zero.",
+    ],
+    solution: "The counter is the number of currently unmatched openings. A negative value proves a premature closing parenthesis, and a positive final count leaves openings unmatched. A single pass uses Θ(n) time in the worst case and one counter.",
+  },
+  "selection-sort-ascending:1": {
+    hints: [
+      "The first sorted position needs the smallest available value.",
+      "Once a position is filled, leave that prefix alone.",
+      "Use selection sort on each remaining suffix.",
+      "For each i before the last position, find minimumIndex in i through n − 1. Swap a[i] and a[minimumIndex]. Print the array.",
+    ],
+    solution: "For every position, place the remaining minimum there. The fixed prefix contains the smallest values in sorted order. Summing n − 1 through 1 comparisons gives n(n − 1)/2, and the in-place swaps use constant extra space.",
+  },
+  "graph-reachable-count:1": {
+    hints: [
+      "An undirected edge permits movement in both directions.",
+      "In a cycle, multiple frontier vertices can discover the same neighbor.",
+      "Use breadth-first search with an adjacency list and visited flags.",
+      "Add both directions of every edge. Mark and enqueue start. While the queue is nonempty, dequeue a vertex, increment count, and mark each unseen neighbor before enqueuing it.",
+    ],
+    solution: "Use a queue and mark vertices at discovery so each is enqueued once. Every reached vertex is counted on removal. In the worst case, the algorithm processes V vertices and 2E adjacency entries, so time and adjacency storage are O(V + E). The queue and flags require O(V) beyond the adjacency lists.",
+  },
+} satisfies Record<string, { hints: [string, string, string, string]; solution: string }>;
 
 export function getChallengeGuidance({ challengeId, revision }: ChallengeRef) {
   const key = `${challengeId}:${revision}`;

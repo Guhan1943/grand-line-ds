@@ -28,7 +28,7 @@ type Frame = {
   id: string; values: (number | null)[]; active: number[]; changed: number[];
   explanation: string; line: number; details?: string; graph?: GraphStep;
 };
-export type VisualizationTrace = { frames: Frame[]; code: string[] };
+export type VisualizationTrace = { frames: Frame[]; code: string[]; grid?: { rows: string[]; columns: string[] } };
 
 export function isVisualizationId(value: string): value is VisualizationId {
   return Object.hasOwn(visualizations, value);

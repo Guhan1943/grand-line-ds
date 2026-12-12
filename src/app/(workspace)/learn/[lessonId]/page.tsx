@@ -79,7 +79,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
     return prerequisite ? [{ href: getLessonHref(id), title: prerequisite.title, skill }] : [];
   }) ?? [];
   const javaExample = getLessonJavaExample(lesson.id);
-  const visualization = Object.entries(visualizations).find(([, entry]) => entry.lessonId === lesson.id);
+  const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
   const heading = (
     <>
@@ -174,10 +174,14 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       <LessonWorkspace key={`${lesson.id}:${topicId}`} hasJavaLab={Boolean(javaExample)} heading={heading} metadata={metadata} curriculum={curriculum} tools={tools}>
         {practice && <GuidedPracticePanel practice={practice} prerequisites={prerequisites} />}
         <div className="lesson-content" id="lesson-body"><Content /></div>
-        {visualization && (
-          <Link className="button-secondary" href={`/visualizations?operation=${visualization[0]}`}>
-            Visualize {visualization[1].title}
-          </Link>
+        {lessonVisualizations.length > 0 && (
+          <nav className="lesson-pagination" aria-label="Lesson visualizations">
+            {lessonVisualizations.map(([operation, visualization]) => (
+              <Link className="button-secondary" key={operation} href={`/visualizations?operation=${operation}`}>
+                {visualization.title}
+              </Link>
+            ))}
+          </nav>
         )}
         {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
 

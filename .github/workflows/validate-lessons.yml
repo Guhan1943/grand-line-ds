@@ -27,6 +27,8 @@ jobs:
         run: npm run typecheck
       - name: Validate curriculum and lesson data
         run: node scripts/validate-lessons.js
+      - name: Validate guided practice and prerequisite references
+        run: node --import tsx scripts/test-guided-practice.mts
       - name: Validate workspace shell structure and behavior hooks
         run: npm run test:workspace
       - name: Validate deterministic Array execution and history

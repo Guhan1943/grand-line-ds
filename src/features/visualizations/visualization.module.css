@@ -31,3 +31,41 @@
 .graphNode[data-active="true"] circle { stroke: var(--accent-teal); stroke-width: 3; stroke-dasharray: none; }
 .graphNode text { fill: var(--foreground); font: 600 13px ui-monospace, monospace; pointer-events: none; }
 .headingLinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+.tableScroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.stateTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stateTable caption {
+  padding-block: .25rem .75rem;
+  color: var(--muted);
+  text-align: start;
+}
+
+.stateTable :is(th, td) {
+  min-inline-size: 2.75rem;
+  padding: .45rem;
+  border: 1px solid var(--border);
+}
+
+.stateTable th {
+  background: var(--surface-raised);
+}
+
+.stateTable td[data-active="true"] {
+  background: color-mix(in srgb, var(--accent-teal) 14%, var(--surface));
+}
+
+.stateTable td[data-changed="true"] {
+  outline: 2px solid var(--accent-teal);
+  outline-offset: -2px;
+  font-weight: 700;
+}

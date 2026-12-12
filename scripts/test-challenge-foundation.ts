@@ -28,6 +28,7 @@ async function main() {
     assert(!challengeSubmissionSchema.safeParse({ ...unassisted, source: "💻".repeat(6001) }).success);
     assert(!challengeHintSchema.safeParse({ ...reference, level: 0 }).success);
     assert.equal(await releaseChallengeGuidance(owner, reference, 3), null);
+    assert.equal(await releaseChallengeGuidance(owner, reference, "solution"), null);
     assert.deepEqual(await getRevealedChallengeGuidance(owner, reference), { hints: [], solution: null });
 
     const claims = await Promise.all([
@@ -51,6 +52,10 @@ async function main() {
     assert.equal(hint?.solution, null);
     assert.deepEqual(await releaseChallengeGuidance(owner, reference, 1), hint);
     assert.deepEqual(await getRevealedChallengeGuidance(other, reference), { hints: [], solution: null });
+    assert.equal(await releaseChallengeGuidance(owner, reference, 4), null);
+    for (const level of [2, 3, 4]) {
+      assert.equal((await releaseChallengeGuidance(owner, reference, level))?.hints.length, level);
+    }
     const solution = await releaseChallengeGuidance(owner, reference, "solution");
     assert(solution?.solution);
 
@@ -59,7 +64,7 @@ async function main() {
     if (assisted.outcome !== "claimed") throw new Error("Claim missing");
     const assistedAccepted = await finishChallengeAttempt(owner, assisted.attempt.id, "ACCEPTED");
     assert(assistedAccepted && !wasIndependent(assistedAccepted));
-    assert.equal(assistedAccepted.hintsRevealed, 1);
+    assert.equal(assistedAccepted.hintsRevealed, 4);
     assert.equal(assistedAccepted.solutionRevealed, true);
 
     const stale = await claimChallengeAttempt(owner, { ...unassisted, requestKey: randomUUID() });

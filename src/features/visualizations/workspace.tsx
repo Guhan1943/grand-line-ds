@@ -29,6 +29,7 @@ export function VisualizationWorkspace({ initial, artifact, topics, signedIn, in
   const spec = visualizations[operation];
   const last = trace.frames.length - 1;
   const frame = trace.frames[index];
+  const grid = trace.grid;
   const nextFrame = trace.frames[index + 1];
   const autoplay = playing && index < last;
   const expectedChange = frame.graph && nextFrame?.graph
@@ -103,7 +104,37 @@ export function VisualizationWorkspace({ initial, artifact, topics, signedIn, in
               <h2 id="current-step">Execution state</h2>
               <span className={styles.meta}>Step {index + 1} of {trace.frames.length}</span>
             </div>
-            {frame.graph ? <GraphDiagram graph={frame.graph} nodes={frame.values} active={frame.active} /> : frame.values.length ? (
+            {grid ? (
+              <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Scrollable prefix table">
+                <table className={styles.stateTable}>
+                  <caption>Longest common subsequence length by prefix</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">A / B</th>
+                      {grid.columns.map((letter, column) => <th scope="col" key={column}>{column} ({letter})</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {grid.rows.map((letter, row) => (
+                      <tr key={row}>
+                        <th scope="row">{row} ({letter})</th>
+                        {grid.columns.map((_, column) => {
+                          const cell = row * grid.columns.length + column;
+                          const active = frame.active.includes(cell);
+                          const changed = frame.changed.includes(cell);
+                          return (
+                            <td key={column} data-active={active} data-changed={changed}>
+                              {frame.values[cell] ?? "—"}
+                              {(active || changed) && <span className="sr-only"> {changed ? "updated" : "referenced"}</span>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : frame.graph ? <GraphDiagram graph={frame.graph} nodes={frame.values} active={frame.active} /> : frame.values.length ? (
               <ol className={styles.cells} role="list" aria-label="Current state">
                 {frame.values.map((value, cell) => <li key={cell} data-active={frame.active.includes(cell)} data-changed={frame.changed.includes(cell)}>
                   <span className={styles.meta}>{cell}</span>

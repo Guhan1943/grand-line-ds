@@ -31,3 +31,26 @@ const triangle = buildVisualization("graphDfs", { values: "0-1,0-2,1-2,1-0,2-2",
 assert.equal(triangle.frames.filter(({ explanation }) => explanation === "Schedule unseen neighbor 2.").length, 1);
 assert(triangle.frames.every(({ graph }) => graph && new Set(graph.frontier).size === graph.frontier.length));
 assert.deepEqual(triangle.frames.at(-1)?.graph?.visited, [0, 1, 2]);
+
+const walk = buildVisualization("recursionWalk", defaultVisualizationInput("recursionWalk"));
+assert(walk.frames.some(({ values }) => values.join(",") === "3,2,1,0"));
+assert.deepEqual(walk.frames.filter(({ line }) => line === 3).map(({ values }) => values), [[3, 2], [3], []]);
+assert.throws(() => buildVisualization("recursionWalk", { values: "-1", argument: "", value: "" }), /depth/);
+
+const extract = buildVisualization("heapExtract", defaultVisualizationInput("heapExtract"));
+assert.deepEqual(extract.frames.at(-1)?.values, [3, 7, 5]);
+assert.match(extract.frames.at(-1)?.explanation ?? "", /Return 1/);
+assert.deepEqual(buildVisualization("heapExtract", { values: "9", argument: "", value: "" }).frames.at(-1)?.values, []);
+assert.throws(() => buildVisualization("heapExtract", { values: "", argument: "", value: "" }), /nonempty/);
+
+const compression = buildVisualization("disjointFind", defaultVisualizationInput("disjointFind"));
+assert.deepEqual(compression.frames.at(-1)?.values, [0, 0, 0, 0]);
+assert.deepEqual(compression.frames.filter(({ changed }) => changed.length).map(({ changed }) => changed), [[3]]);
+assert.throws(() => buildVisualization("disjointFind", { values: "1,0", argument: "0", value: "" }), /root/);
+assert.throws(() => buildVisualization("disjointFind", { values: "0,2", argument: "0", value: "" }), /valid/);
+
+const lcs = buildVisualization("lcsTable", defaultVisualizationInput("lcsTable"));
+assert.deepEqual(lcs.grid?.columns, ["∅", "A", "C"]);
+assert.deepEqual(lcs.frames.at(-1)?.values, [0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1, 2]);
+assert.equal(lcs.frames.filter(({ changed }) => changed.length).length, 6);
+assert.deepEqual(buildVisualization("lcsTable", { values: "", argument: "AB", value: "" }).frames.at(-1)?.values, [0, 0, 0]);

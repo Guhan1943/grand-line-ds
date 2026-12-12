@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import manifest from "../content/dsa/manifest.json";
+import { guidedPractice } from "../src/features/curriculum/guided-practice/content";
 import { challengeDefinitions } from "../src/features/challenges/catalog";
 import { getLessonJavaExample } from "../src/features/java-lab/lesson-example";
 import { starterQuizzes } from "../src/features/quizzes/content";
@@ -72,12 +73,13 @@ const rows = manifest.lessons.map((lesson) => {
     directQuiz: quizLessonIds.has(id),
     topicQuiz: lesson.topicIds.some((topicId) => quizTopicIds.has(topicId)),
     independent: independentIds.has(id),
-    prerequisites: [...new Set(prerequisites)],
+    prerequisites: [...new Set([...prerequisites, ...(guidedPractice[id]?.prerequisites.map(({ id }) => id) ?? [])])],
+    guidedPractice: Boolean(guidedPractice[id]),
     complexity: /(?:\b[OΘΩ]\s*\(|Θ\(|Ω\(|\bconstant (?:time|space)|\b(?:time|space) complexity)/i.test(text),
     edgeCase: /\b(?:edge cases?|empty (?:array|list|input|tree|queue|stack|string)|zero[- ]length|single (?:element|node|item)|null (?:input|root|reference)|out.of.bounds|overflow|duplicate (?:keys|values|elements))\b/i.test(text),
   };
 });
-const keys = ["guided", "snippet", "lab", "inlineTrace", "visualization", "exercise", "directQuiz", "topicQuiz", "independent", "complexity", "edgeCase"] as const;
+const keys = ["guided", "guidedPractice", "snippet", "lab", "inlineTrace", "visualization", "exercise", "directQuiz", "topicQuiz", "independent", "complexity", "edgeCase"] as const;
 const metrics = Object.fromEntries(keys.map((key) => [key, rows.filter((row) => row[key]).length]));
 const duplicates = Array.from(duplicatePrompts).filter(([, ids]) => ids.length > 1).map(([prompt, ids]) => ({ prompt, ids }));
 const result = {
