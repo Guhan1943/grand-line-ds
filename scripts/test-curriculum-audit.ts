@@ -6,6 +6,7 @@ import { join } from "node:path";
 import vm from "node:vm";
 import { getLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "../src/lib/curriculum";
 import manifest from "../content/dsa/manifest.json";
+import { getLessonJavaExample } from "../src/features/java-lab/lesson-example";
 
 const entries = {
   recursion: "2.2", arrays: "3.4", "symbol-tables": "13.1", "hash-tables": "14.1",
@@ -267,7 +268,17 @@ try {
   writeFileSync(file, java);
   execFileSync("javac", ["-encoding", "UTF-8", "-d", temporary, file], { stdio: "inherit", timeout: 30_000 });
   execFileSync("java", ["-cp", temporary, "CurriculumAudit"], { stdio: "inherit", timeout: 30_000 });
+  const unevenSplit = getLessonJavaExample("1.25");
+  assert(unevenSplit);
+  const labFile = join(temporary, "LessonLab.java");
+  writeFileSync(labFile, unevenSplit.source);
+  const output = execFileSync("java", [labFile], { encoding: "utf8", timeout: 30_000 }).trim();
+  assert.deepEqual(output.split(/\r?\n/), [
+    "Depth 0: [64], total=64",
+    "Depth 1: [16, 48], total=64",
+    "Depth 2: [4, 12, 12, 36], total=64",
+  ]);
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }
-console.log("Executed the corrected Arrays and LCS examples, the three P0 examples, ten core algorithm examples, and examples from five practice sets.");
+console.log("Executed the corrected Arrays and LCS examples, the three P0 examples, ten core algorithm examples, examples from five practice sets, and the unequal-split Java Lab.");
