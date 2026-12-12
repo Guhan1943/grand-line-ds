@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CurriculumBrowser } from "@/features/curriculum/curriculum-browser";
 import { getTopicProgressStatuses } from "@/features/progress/service";
 import { getCurrentUserId } from "@/lib/current-user";
-import { curriculumManifest, getLessonHref, getLessonsForTopic, getRelatedLessonsForTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLessonHref, describeRelatedLesson, getLessonsForTopic, getRelatedLessonsForTopic } from "@/lib/curriculum";
 import { readOptionalLearningData } from "@/lib/prisma";
 
 export const metadata = { title: "Curriculum · Grand Line DSA" };
@@ -29,7 +29,7 @@ export default async function CurriculumPage() {
         coreLessonCount: coreLessons.length,
         lessons: [
           ...coreLessons.map(lessonLink),
-          ...relatedLessons.map((lesson) => ({ ...lessonLink(lesson), related: true })),
+          ...relatedLessons.map((lesson) => ({ ...lessonLink(lesson), related: true, relatedLabel: describeRelatedLesson(lesson.id, topic.id).label })),
         ],
       };
     }),
@@ -41,7 +41,7 @@ export default async function CurriculumPage() {
         <div className="curriculum-title">
           <header className="page-heading">
             <h1>Curriculum</h1>
-            <p>Follow a structured path through DSA, with Java explanations and worked examples in every chapter.</p>
+            <p>Follow a structured path through DSA, with Java explanations and worked examples in every chapter. Each topic lists its core lessons first; related reading after them is optional.</p>
           </header>
           <Link className="button-secondary" href="/visualizer"><CodeXml aria-hidden="true" size={17} />Open Java lab</Link>
         </div>

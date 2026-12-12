@@ -2,7 +2,7 @@ import { practiceChallenges } from "@/features/challenges/catalog";
 import { ArrowRight, CircleHelp } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { curriculumManifest, getLessonHref, getLessonsForTopic, getPracticeLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, getLessonHref, getLessonsForTopic, describeRelatedLesson, getPracticeLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { TopicPractice } from "@/features/curriculum/topic-practice";
 import { getCurrentUserId } from "@/lib/current-user";
 import { getTopicLearningState } from "@/features/progress/service";
@@ -27,14 +27,14 @@ export async function generateMetadata({ params }: TopicPageProps) {
 
 type TopicLesson = ReturnType<typeof getLessonsForTopic>[number];
 
-function TopicLessonRows({ lessons, topicId }: { lessons: TopicLesson[]; topicId: string }) {
+function TopicLessonRows({ lessons, topicId, related = false }: { lessons: TopicLesson[]; topicId: string; related?: boolean }) {
   return lessons.map((lesson) => (
     <li key={lesson.id}>
       <Link className="lesson-row" href={getLessonHref(lesson.id, topicId)}>
         <span className="lesson-row-id">{lesson.id}</span>
         <span className="lesson-row-copy">
           <strong>{lesson.title}</strong>
-          <small>From Chapter {lesson.chapterNumber} · {lesson.chapterTitle}</small>
+          <small>{related ? `${describeRelatedLesson(lesson.id, topicId).label} · ` : ""}From Chapter {lesson.chapterNumber} · {lesson.chapterTitle}</small>
         </span>
         <ArrowRight aria-hidden="true" size={17} />
       </Link>
@@ -67,6 +67,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
         <p className="page-context">{domain?.title ?? "Learning topic"}</p>
         <h1>{topic.title}</h1>
         <p>{coreLessons.length} {coreLessons.length === 1 ? "core lesson" : "core lessons"}</p>
+        <p className="topic-path-note">Core lessons are the path for this topic. They count toward your progress, the knowledge check and mastery. Related reading is extra: an optional deep dive, or a lesson that is taught in another topic and connects to this one.</p>
       </header>
       <section className="topic-lesson-section" aria-labelledby="core-lessons-heading">
         <h2 id="core-lessons-heading">Core lessons</h2>
@@ -99,8 +100,9 @@ export default async function TopicPage({ params }: TopicPageProps) {
       {relatedLessons.length > 0 && (
         <section className="topic-lesson-section" aria-labelledby="related-reading-heading">
           <h2 id="related-reading-heading">Related reading</h2>
+          <p className="student-feature-prompt">You can skip these without missing anything the knowledge check covers. Each is marked as an optional deep dive or as a core lesson of another topic.</p>
           <ul className="lesson-list" role="list">
-            <TopicLessonRows lessons={relatedLessons} topicId={topicId} />
+            <TopicLessonRows lessons={relatedLessons} topicId={topicId} related />
           </ul>
         </section>
       )}

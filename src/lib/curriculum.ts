@@ -22,6 +22,15 @@ export function getRelatedLessonsForTopic(topicId: string) {
   return (getTopic(topicId)?.relatedLessonIds ?? []).map(getLesson).filter((lesson) => lesson !== undefined);
 }
 
+/** Why a lesson appears as related reading in a topic: taught as core elsewhere, or an optional deep dive. */
+export function describeRelatedLesson(lessonId: string, contextTopicId: string) {
+  const ownerId = coreTopicIds.get(lessonId);
+  const owner = ownerId && ownerId !== contextTopicId ? getTopic(ownerId) : undefined;
+  return owner
+    ? { kind: "taught-elsewhere" as const, label: `Core lesson in ${owner.title}`, owner }
+    : { kind: "optional" as const, label: "Optional deep dive", owner: undefined };
+}
+
 export function getPracticeLessonsForTopic(topicId: string) {
   return (getTopic(topicId)?.practiceLessonIds ?? []).map(getLesson).filter((lesson) => lesson !== undefined);
 }

@@ -11,6 +11,7 @@ type CurriculumLesson = {
   title: string;
   href: string;
   related?: boolean;
+  relatedLabel?: string;
 };
 
 type CurriculumTopic = {
@@ -152,7 +153,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
                             <span className="lesson-row-id">{lesson.id}</span>
                             <span className="lesson-row-copy">
                               <strong>{lesson.title}</strong>
-                              {lesson.related && <small>Related reading</small>}
+                              {lesson.related && <small>{lesson.relatedLabel ?? "Related reading"}</small>}
                             </span>
                             <ArrowRight aria-hidden="true" size={16} />
                           </Link>
