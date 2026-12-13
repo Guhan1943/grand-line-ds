@@ -15,7 +15,7 @@ export function PhaseLanes({ topics }: { topics: LaneTopic[] }) {
         const done = phaseTopics.reduce((sum, entry) => sum + entry.completed, 0);
         const total = phaseTopics.reduce((sum, entry) => sum + entry.lessonCount, 0);
         return (
-          <li className={styles.lane} key={phase.id} style={{ "--lane": `var(--ch${index + 1})` } as CSSProperties}>
+          <li className={styles.lane} key={phase.id} style={{ "--lane": `var(--ch${index + 1})`, "--lane-index": index } as CSSProperties}>
             <Link className={styles.laneName} href={`/curriculum#domain-${phase.id}`}>
               <span className={styles.channel}>CH{index + 1}</span>{phase.title}
             </Link>

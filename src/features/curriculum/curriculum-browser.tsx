@@ -1,5 +1,7 @@
 "use client";
 
+import { getPhaseShortTitle } from "@/lib/curriculum";
+
 import type { CSSProperties } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
@@ -90,13 +92,16 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
 
         <nav aria-label="Jump to phase" className="phase-shortcuts">
           <h2>Jump to phase</h2>
-          <ul>
-            {phases.map((phase) => (
-              <li key={phase.id}>
-                <a href={`#domain-${phase.id}`} onClick={() => {
+          <ul className="segmented">
+            {phases.map((phase, index) => (
+              <li className="segmented-li" key={phase.id}>
+                <a className="segmented-item" href={`#domain-${phase.id}`} onClick={() => {
                   // Restore the anchor target before the browser follows the fragment.
                   if (searching) flushSync(() => setQuery(""));
-                }}>{phase.title}</a>
+                }} style={{ "--lane": `var(--ch${index + 1})` } as CSSProperties} title={phase.title}>
+                  <span aria-hidden="true" className="segmented-dot" />
+                  <span aria-hidden="true">{getPhaseShortTitle(phase.id)}</span><span className="sr-only">{phase.title}</span>
+                </a>
               </li>
             ))}
           </ul>

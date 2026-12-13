@@ -22,6 +22,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const summary = userId ? await readOptionalLearningData(() => getPracticeSummary(userId)) : null;
   const searchText = value(query, "q");
   const search = searchText.toLowerCase();
+  const difficulties = [...new Set(practiceChallenges.map((entry) => entry.difficulty))];
   const filters = [
     { key: "topic", name: "Topic", entries: [...new Set(practiceChallenges.map((entry) => entry.topicId))]
       .map((id) => ({ value: id, label: getTopic(id)?.title ?? id })) },
@@ -47,22 +48,26 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
   const filtered = Object.values(query).some(Boolean);
 
   return (
-    <div className={`page-stack ${styles.page}`}>
+    <div className="page-stack page-wide">
       <header className="page-heading">
         <h1>Practice</h1>
         <p>Write Java against real tests. Each challenge runs in the judge and shows which cases pass.</p>
       </header>
-      {summary ? (
-        <dl className={styles.stats} aria-label="Challenge progress">
-          <div><dt className="legend">Completed</dt><dd className="readout">{summary.completed}<small>/{practiceChallenges.length}</small></dd></div>
-          <div><dt className="legend">Mastered</dt><dd className="readout">{summary.mastered}</dd></div>
-          <div><dt className="legend">Submissions</dt><dd className="readout">{summary.attempts}</dd></div>
-          <div className={styles.statsLink}><Link className="text-link" href="/visualizations">Explore visualizations <ArrowRight aria-hidden="true" size={14} /></Link></div>
-        </dl>
-      ) : userId ? <p className={styles.meta}>Saved challenge progress is temporarily unavailable.</p> : null}
+      <div className="page-grid">
+      <div className="page-main">
+      <section aria-label="Filters" className="card">
       <LiveFilterForm className={styles.filters} label="Filter challenges">
         <label className={styles.search}>Search<input type="search" name="q" defaultValue={searchText} maxLength={100} placeholder="Title, pattern or topic" /></label>
-        {filters.map(({ key, name, entries }) => (
+        <fieldset className={styles.segmentedField}>
+          <legend>Difficulty</legend>
+          <div className="segmented">
+            <label className="segmented-item"><input defaultChecked={!value(query, "difficulty")} name="difficulty" type="radio" value="" />All</label>
+            {difficulties.map((level) => (
+              <label className="segmented-item" key={level}><input defaultChecked={value(query, "difficulty") === level} name="difficulty" type="radio" value={level} />{level[0].toUpperCase() + level.slice(1)}</label>
+            ))}
+          </div>
+        </fieldset>
+        {filters.filter(({ key }) => key !== "difficulty").map(({ key, name, entries }) => (
           <label key={key}>{name}<select name={key} defaultValue={value(query, key)}>
             <option value="">All</option>
             {entries.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
@@ -71,7 +76,9 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
         <button className="button-secondary live-filter-submit" type="submit">Apply filters</button>
         {filtered && <Link className={styles.clear} href="/practice">Clear filters</Link>}
       </LiveFilterForm>
-      <section aria-label="Challenge catalog" className={styles.catalog}>
+      </section>
+      <section aria-labelledby="catalog-heading" className="card">
+        <header className="card-header"><h2 id="catalog-heading">Challenges</h2></header>
         <p aria-live="polite" className="filter-count">{rows.length} of {practiceChallenges.length} {practiceChallenges.length === 1 ? "challenge" : "challenges"}</p>
         {rows.length > 0 ? (
           <ul className={styles.list}>
@@ -98,6 +105,50 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
           </ul>
         ) : <p className={styles.meta}>No challenges match these filters. <Link className="text-link" href="/practice">Clear filters</Link></p>}
       </section>
+      </div>
+      <aside aria-label="Practice progress" className="page-rail">
+        <section aria-labelledby="practice-progress-heading" className="card">
+          <header className="card-header"><h2 id="practice-progress-heading">Your progress</h2></header>
+          {summary ? (
+            <>
+              <p className="big-figure">
+                <span className="big-number">{summary.completed}<small>/{practiceChallenges.length}</small></span>
+                <span className="big-label">challenges<br />completed</span>
+              </p>
+              <dl className="meter-grid">
+                <div className="meter-tile"><dt>Mastered</dt><dd className="readout">{summary.mastered}</dd></div>
+                <div className="meter-tile"><dt>Submissions</dt><dd className="readout">{summary.attempts}</dd></div>
+              </dl>
+            </>
+          ) : userId ? <p className="card-note">Saved challenge progress is temporarily unavailable.</p> : (
+            <p className="card-note"><Link className="text-link" href="/login?callbackUrl=%2Fpractice">Sign in</Link> to save submissions and track which challenges you have mastered.</p>
+          )}
+        </section>
+        <section aria-labelledby="difficulty-heading" className="card">
+          <header className="card-header"><h2 id="difficulty-heading">By difficulty</h2></header>
+          <ul className="tile-list">
+            {difficulties.map((level) => {
+              const all = practiceChallenges.filter((entry) => entry.difficulty === level);
+              const done = all.filter((entry) => summary?.byId[entry.id] && summary.byId[entry.id].status !== "Not started").length;
+              return (
+                <li key={level}>
+                  <Link className="tile" href={`/practice?difficulty=${level}`}>
+                    <span className="tile-copy"><strong>{level[0].toUpperCase() + level.slice(1)}</strong><small>{all.length} {all.length === 1 ? "challenge" : "challenges"}</small></span>
+                    {summary && <span className="count-pill">{done}/{all.length}</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section aria-labelledby="viz-heading" className="card">
+          <header className="card-header">
+            <div><h2 id="viz-heading">Visualizations</h2><p>See the patterns behind these challenges step by step.</p></div>
+            <Link aria-label="Explore visualizations" className="round-button" href="/visualizations"><ArrowRight aria-hidden="true" size={16} /></Link>
+          </header>
+        </section>
+      </aside>
+      </div>
     </div>
   );
 }

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, StepBack, X } from "lucide-react";
+import { CountUp } from "@/components/count-up";
 import { isTypingTarget } from "@/lib/keyboard";
 import { useBrowserDraft } from "@/lib/use-browser-draft";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { submitQuizAction, type QuizActionResult } from "@/features/quizzes/actions";
 import type { QuizOption } from "@/features/quizzes/domain";
 
@@ -34,6 +35,7 @@ export function QuizRunner({ userId, quizId, questions }: { userId: string; quiz
   const answers = parseAnswers(draft, questions);
   const answered = questions.filter(({ id }) => answers[id]).length;
   const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [reviewing, setReviewing] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [message, setMessage] = useState("");
@@ -57,7 +59,8 @@ export function QuizRunner({ userId, quizId, questions }: { userId: string; quiz
   }
 
   function go(next: number) {
-    if (next >= questions.length) { setReviewing(true); return; }
+    setDirection(reviewing || next < index ? "back" : "forward");
+    if (next >= questions.length) { setDirection("forward"); setReviewing(true); return; }
     setReviewing(false);
     setIndex(Math.max(0, next));
   }
@@ -127,13 +130,13 @@ export function QuizRunner({ userId, quizId, questions }: { userId: string; quiz
       <div className="quiz-runner">
         <section aria-labelledby="quiz-result-heading" className="display-window quiz-result">
           <div>
-            <h2 id="quiz-result-heading" ref={resultHeading} tabIndex={-1}>{result.score} of {result.totalQuestions} correct</h2>
+            <h2 id="quiz-result-heading" ref={resultHeading} tabIndex={-1}><CountUp duration={600} value={result.score} /> of {result.totalQuestions} correct</h2>
             <p>{percent}% · {passed ? "Passed: 80% or more counts toward mastery." : "Not passed yet: mastery needs 80%."} Attempt saved.</p>
           </div>
           <span className="quiz-stamp" data-pass={passed}>{passed ? "Pass" : "Retry"}</span>
           <ol aria-label="Results by question" className="quiz-tape">
             {questions.map(({ id }, position) => (
-              <li data-correct={byId.get(id)?.isCorrect ? "true" : "false"} key={id}>
+              <li data-correct={byId.get(id)?.isCorrect ? "true" : "false"} key={id} style={{ "--i": position } as CSSProperties}>
                 <a href={`#reviewed-${id}`}>{position + 1}<span className="sr-only">{byId.get(id)?.isCorrect ? " correct" : " incorrect"}</span></a>
               </li>
             ))}
@@ -202,7 +205,7 @@ export function QuizRunner({ userId, quizId, questions }: { userId: string; quiz
       </nav>
 
       {reviewing ? (
-        <section aria-labelledby="quiz-review-heading" className="quiz-stage">
+        <section aria-labelledby="quiz-review-heading" className="quiz-stage" data-direction="forward">
           <h2 className="quiz-stage-title" id="quiz-review-heading" ref={stage} tabIndex={-1}>Check your answers</h2>
           <ol className="quiz-summary">
             {questions.map((entry, position) => {
@@ -226,7 +229,7 @@ export function QuizRunner({ userId, quizId, questions }: { userId: string; quiz
           </div>
         </section>
       ) : (
-        <section aria-labelledby="quiz-stage-heading" className="quiz-stage">
+        <section aria-labelledby="quiz-stage-heading" className="quiz-stage" data-direction={direction} key={index}>
           <fieldset disabled={isPending}>
             <legend className="sr-only">Question {index + 1} of {questions.length}</legend>
             <h2 className="quiz-stage-title" id="quiz-stage-heading" ref={stage} tabIndex={-1}>

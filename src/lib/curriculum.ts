@@ -10,6 +10,17 @@ export function getLesson(lessonId: string) {
   return lessonsById.get(lessonId);
 }
 
+const phaseShortTitles: Record<string, string> = {
+  "design-paradigms": "Design Paradigms",
+  "complexity-theory": "Complexity",
+  "programming-techniques": "Techniques",
+};
+
+/** A compact phase label for tabs and chips; use the full title as the accessible name. */
+export function getPhaseShortTitle(phaseId: string) {
+  return phaseShortTitles[phaseId] ?? curriculumManifest.domains.find(({ id }) => id === phaseId)?.title ?? phaseId;
+}
+
 export function getTopic(topicId: string) {
   return curriculumManifest.topics.find((topic) => topic.id === topicId);
 }

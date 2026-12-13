@@ -12,8 +12,8 @@ export function AccountForms({ profile, preferences }: { profile: Profile; prefe
   const [preferenceResult, preferenceAction, savingPreferences] = useActionState(savePreferencesAction, null);
 
   return (
-    <div className={styles.workspace}>
-      <form className={styles.panel} action={profileAction} aria-labelledby="profile-heading">
+    <div className="page-grid-even">
+      <form className={`card ${styles.panel}`} action={profileAction} aria-labelledby="profile-heading">
         <h2 id="profile-heading">Profile</h2>
         <div className={styles.filters}>
           <label>Display name<input name="name" defaultValue={profile.name ?? ""} required maxLength={80} autoComplete="name" /></label>
@@ -24,7 +24,7 @@ export function AccountForms({ profile, preferences }: { profile: Profile; prefe
         {profileResult && <p role="status">{profileResult.message}</p>}
       </form>
 
-      <form className={styles.panel} action={preferenceAction} aria-labelledby="preferences-heading">
+      <form className={`card ${styles.panel}`} action={preferenceAction} aria-labelledby="preferences-heading">
         <h2 id="preferences-heading">Preferences</h2>
         <div className={styles.filters}>
           <label>Theme<select name="theme" defaultValue={preferences.theme}>

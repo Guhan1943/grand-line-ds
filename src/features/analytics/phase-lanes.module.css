@@ -47,3 +47,10 @@
   .segments { grid-column: 1 / -1; grid-row: 2; }
   .laneReadout { grid-row: 1; grid-column: 2; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each topic segment fills from the left; later phases start a beat later. */
+  .segments a > span { transform-origin: left center; animation: grow 760ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(160ms + var(--lane-index, 0) * 70ms); }
+  .segments a { transition: background-color 120ms ease, translate 120ms ease; }
+}
+@keyframes grow { from { scale: 0 1; } }

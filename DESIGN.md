@@ -237,11 +237,26 @@ A warm neutral instrument palette with one yellow key, amber ink, a cyan signal 
 
 The page sits in a `--workspace-max` (108rem) frame with a `--workspace-gutter` margin. Content pages center a `--page-max` (76rem) stack with a 34px gap (27px at 760px and below). Lesson and Java Lab pages widen the frame to 132rem.
 
-The dashboard opens with a front panel: the display window takes 2fr and the readout column 1fr (min 16rem). Below it come full-width panels: the activity trace, then the phase lanes, then two equal panels. At 1080px the readouts become a 2×2 grid under the display, and at 760px the two-up panels stack.
+The dashboard layout follows a reference dashboard chosen by the product owner (layout only; the palette stays Bench Instrument). It runs at most 84rem wide:
+
+- **Greeting:** a two-tone h1, with "Welcome back," at weight 300 in muted ink and the name at 720.
+- **Grid:** a main column beside a right rail, `minmax(0, 1fr) minmax(280px, 340px)`.
+- **Main column:** two equal columns. A full-width phase segmented tab row switches the two cards under it, Your course and Mastery. Your course is a hero tile in the phase lane tint plus up to three follow-on rows. Mastery is a big light-weight figure plus a 2×2 grid of meter tiles and a dashed "next check" tile. Below them is a full-width Recently opened table.
+- **Rail:** Activity (a big figure plus a 7-day strip of square day tiles, with active days on the yellow key colour), Today's plan (three task rows with round icons, count chips and a full-width primary key), then a Java Lab card.
+- **Breakpoints:** at 1180px the rail drops below the main column, and at 760px the main column becomes one column.
+
+The 12-week trace and the phase lanes live on the Activity page.
+
+Every other content page uses the same layout through shared classes in `globals.css`:
+
+- **`.page-wide` + `.page-grid`:** the 84rem page with a main column (`.page-main`) and a 340px right rail (`.page-rail`). The rail drops below at 1180px and becomes an auto-fit grid of cards.
+- **Main column:** the page's real work: the phase cards on Curriculum, core lessons and challenges on a topic, the trace and mastery on Activity, filters and catalog cards on Practice and Quizzes, the quiz stepper, saved experiments, notifications, bookmarks, notes and account forms.
+- **Rail:** a summary card led by a `.big-figure` (lessons done, challenges completed, checks passed, best score, unread count), then `.meter-grid` / `.meter-tile` readouts and one or two follow-up cards (Continue, Knowledge check, By difficulty, Templates, More).
+- **Not changed:** the lesson reader and the Java Lab keep their own tool layouts; they only take the card radius and tile rows. The practice challenge page keeps its task-beside-editor workspace.
 
 Lessons use three columns at ≥1040×520: an outline rail (clamp 171–248px), a reading column that scrolls inside its own panel, and a companion rail (clamp 224–308px). Below that, the heading becomes sticky and the rails collapse behind disclosure toggles. Below 768px it becomes a single column with no panel chrome.
 
-The header is sticky at 64px. At 960px and below it is static and stacks into two rows. At 560px and below the primary nav becomes a tab bar of 54px keys with the icon above the label.
+The header is sticky at 64px. Above 960px it is a three-column grid: the brand on the left, the primary navigation centred as a pill tray whose active tab is a filled foreground pill (it slides to the new tab during page transitions), and round 42px icon buttons on the right. At 960px and below it is static and stacks into two rows. At 560px and below the primary nav becomes a tab bar of 54px keys with the icon above the label.
 
 Spacing is set per component rather than from a fixed scale. Panel padding is clamp(14px, 1.6vw, 22px), the gap between panels is clamp(14px, 1.5vw, 22px), and rows are 48–64px tall, separated by hairlines. All touch targets are at least 44px.
 
@@ -260,9 +275,18 @@ Depth comes from physical metaphor rather than float. Panels are flat with a hai
 
 ## Shapes
 
-Corners are tight and machined, in three steps. Panels and display windows use 6px. Keys, fields, rows and inline chips use 4px. Stamps, channel tags and segments use 3px or less. Nothing is pill-shaped or circular except status lamps and the notification dot. Borders are 1px hairlines; stamps and channel tags use a 1.5px rule so they read as printed marks. The quiz result stamp is rotated -4deg like a rubber stamp.
+Corners are tight and machined, in three steps. Panels and display windows use 6px. Keys, fields, rows and inline chips use 4px. Stamps, channel tags and segments use 3px or less.
+
+Exceptions come from the dashboard layout:
+- Dashboard cards use 18px (14px on mobile), with 12px inner tiles.
+- The nav tray and segmented tabs are pills.
+- Card actions and task icons are circles.
+- Status lamps and the notification dot are also round. Borders are 1px hairlines; stamps and channel tags use a 1.5px rule so they read as printed marks. The quiz result stamp is rotated -4deg like a rubber stamp.
 
 ## Components
+
+**Segmented tabs** (`.segmented` / `.segmented-item`, in globals.css) are a pill tray of equal options. The selected option is a raised surface pill. They work as `role="tab"` buttons (the dashboard phase switcher, with arrow, Home and End keys), as anchor links (curriculum "Jump to phase") and as radio labels inside a live filter form (Quizzes phase, Practice difficulty), where they apply at once. Phase options carry a `--lane` dot and use `getPhaseShortTitle()` for the label, with the full title as the accessible name.
+
 
 ### Buttons (front-panel keys)
 - **Shape:** 4px radius, min-height 42px (46px for the dashboard RUN key), 13px/700 label, 9px gap for an icon.
@@ -302,8 +326,12 @@ One question at a time sits on a faceplate stage (6px, stage-in motion). Above i
 ### Navigation
 The faceplate header carries a hairline bottom shadow. Links are 44px, 13px/550 and muted, with a 4px radius. On hover and on the current page a link gets the raised faceplate, a hairline and ink. The current link also shows a 2px yellow underline and an amber icon. Secondary destinations sit behind a "More" key. On phones the nav becomes a 5–6 column tab bar.
 
-### Lists and Panels
-Lists are rows separated by hairlines (48–64px) that get the raised faceplate on hover, and a trailing amber chevron nudges 2–3px on hover. Panels are a faceplate with a hairline, a 6px radius and a header row: a title `h2` on the left and an amber action link with an arrow on the right.
+### Cards and Tiles
+- **Card (`.card`):** the faceplate with a hairline and an 18px radius (14px at 760px and below). Its header (`.card-header`) has a 20px title on the left and, on the right, a 38px `.round-button`, a `.pill-button` or a `.count-pill`.
+- **Tile (`.tile`, and the existing `.topic-row` / `.lesson-row`):** a filled 12px-radius row on the raised faceplate, 54–58px tall, with the title and a muted caption on the left and a round end icon on the right. There are no hairlines between tiles; an 8px gap separates them.
+- **Big figure (`.big-figure`):** a weight-300 number, 40–56px, beside a two-line muted label. A denominator is set in `<small>`.
+- **Meter tile (`.meter-tile`):** a filled tile holding a label, a readout and a 6px rounded bar in the phase lane colour. A `.dashed-tile` marks something upcoming or a comparison.
+- **Soft tag (`.soft-tag`, `.topic-stamp`):** a pill status with a tinted fill (key tint for in progress, ok tint for done). It replaces the outlined stamps in lists.
 
 ## Do's and Don'ts
 

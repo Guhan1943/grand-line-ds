@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpenText, Bookmark, ChartNoAxesColumn, ChevronDown, CircleHelp, CodeXml, LayoutDashboard, LogIn, LogOut, SquareTerminal, StickyNote } from "lucide-react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -21,6 +21,21 @@ const libraryLinks = [
   { href: "/bookmarks", label: "Bookmarks", Icon: Bookmark },
   { href: "/notes", label: "Notes", Icon: StickyNote },
 ];
+
+/**
+ * The current-tab marker. Every tab renders one, and CSS fades and grows it on the tab that
+ * becomes current while the old one fades out. It never travels across the other tabs, so no
+ * label is ever covered mid-switch.
+ */
+function ActiveIndicator() {
+  return <span aria-hidden="true" className="app-nav-indicator" />;
+}
+
+/** A soft pulse on the tab you clicked while its page is still loading. */
+function PendingHint() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden="true" className="app-nav-pending" data-pending={pending || undefined} />;
+}
 
 function SignOutButton() {
   const { pending } = useFormStatus();
@@ -47,6 +62,8 @@ export function AppNavigation({ signedIn }: { signedIn: boolean }) {
       <Link aria-current={active ? "page" : undefined} className="app-nav-link" href={href} key={href} onClick={() => setMenuOpen(false)}>
         <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
         <span>{label}</span>
+        <ActiveIndicator />
+        <PendingHint />
       </Link>
     );
   }

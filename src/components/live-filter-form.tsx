@@ -7,6 +7,12 @@ import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactN
  * A GET filter form that applies itself: typing or choosing an option updates the URL (and so the
  * server-rendered results) after a short pause. The submit button stays for use without JavaScript.
  */
+/** Selects, radios and checkboxes apply at once; typing waits for a pause. */
+function isChoice(target: EventTarget) {
+  const element = target as HTMLInputElement;
+  return element.tagName === "SELECT" || element.type === "radio" || element.type === "checkbox";
+}
+
 export function LiveFilterForm({ children, className, label, role }: { children: ReactNode; className?: string; label: string; role?: string }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -47,8 +53,8 @@ export function LiveFilterForm({ children, className, label, role }: { children:
       className={className}
       data-live={hydrated || undefined}
       method="get"
-      onChange={(event) => apply((event.target as HTMLElement).tagName === "SELECT" ? 0 : 250)}
-      onInput={(event) => { if ((event.target as HTMLElement).tagName === "INPUT") apply(250); }}
+      onChange={(event) => apply(isChoice(event.target) ? 0 : 250)}
+      onInput={(event) => { if ((event.target as HTMLElement).tagName === "INPUT" && !isChoice(event.target)) apply(250); }}
       onSubmit={submit}
       ref={form}
       role={role}

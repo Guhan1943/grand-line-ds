@@ -74,3 +74,11 @@
 }
 .keysHint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }
 .keysHint kbd { margin-inline: 1px; border: 1px solid var(--border-strong); border-radius: 3px; padding: 0 4px; font: 11px var(--font-mono); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cells ease between states; a cell whose value just changed pulses once. */
+  .cells li { transition: border-color 160ms ease, background-color 160ms ease, translate 160ms ease; }
+  .cells li[data-active="true"] { translate: 0 -3px; }
+  .cells li[data-changed="true"] { animation: pulse 380ms cubic-bezier(.16, 1, .3, 1); }
+}
+@keyframes pulse { 40% { scale: 1.1; } }

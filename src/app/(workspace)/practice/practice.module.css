@@ -106,3 +106,26 @@ ol.bullets { list-style: decimal; }
   .quizLink .stamp { grid-column: 1; justify-self: start; min-width: 0; }
   .quizLink > svg { grid-row: 1; grid-column: 2; }
 }
+
+/* Segmented filter row: takes the full width of the filter bar. */
+.segmentedField { flex: 1 1 100%; min-width: 0; min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+.segmentedField legend { margin-bottom: 6px; padding: 0; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+.filters .segmentedField label { display: inline-flex; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.filters .segmentedField label:has(input:checked) { color: var(--foreground); }
+
+/* Card layout: catalog rows become filled tiles; the filter bar sits inside a card. */
+.list { display: grid; gap: 8px; border: 0; }
+.list > li { border: 0; }
+.listLink, .quizLink { min-height: 58px; border: 0; border-radius: var(--tile-radius); background: var(--surface-raised); padding: 10px 10px 10px 16px; }
+.listLink:hover, .quizLink:hover { background: color-mix(in srgb, var(--foreground) 8%, var(--surface-raised)); }
+.listLink > svg, .quizLink > svg { box-sizing: content-box; border-radius: 50%; background: var(--surface); padding: 9px; }
+.filters { border: 0; padding: 0; }
+.page { --page-max: 84rem; width: 100%; }
+.panel { gap: 14px; border-radius: var(--card-radius); padding: clamp(18px, 1.8vw, 24px); }
+.panel h2 { font-size: 20px; }
+.example pre { border-radius: 10px; }
+.workspace { gap: var(--card-gap); }
+.artifactTile { flex-wrap: wrap; padding-block: 10px; }
+.artifactTile > :last-child { flex: none; }
+.artifactTile[data-unread] { box-shadow: inset 3px 0 0 var(--key); }
+.artifactTile :global(.button-secondary) { min-height: 34px; border-radius: 999px; padding-inline: 12px; font-size: 12px; }

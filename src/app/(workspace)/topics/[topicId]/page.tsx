@@ -1,5 +1,7 @@
 import { practiceChallenges } from "@/features/challenges/catalog";
-import { ArrowRight, CircleHelp } from "lucide-react";
+import { ArrowRight, CircleHelp, Maximize2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { getLearningAnalytics } from "@/features/analytics/service";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { curriculumManifest, getLessonHref, getLessonsForTopic, describeRelatedLesson, getPracticeLessonsForTopic, getRelatedLessonsForTopic, getTopic } from "@/lib/curriculum";
@@ -56,66 +58,132 @@ export default async function TopicPage({ params }: TopicPageProps) {
     readOptionalLearningData(() => getQuizzesForTopic(topicId)),
     getCurrentUserId(),
   ]);
-  const learningState = userId ? await readOptionalLearningData(() => getTopicLearningState(userId, topicId)) : null;
+  const [learningState, analytics] = userId ? await Promise.all([
+    readOptionalLearningData(() => getTopicLearningState(userId, topicId)),
+    readOptionalLearningData(() => getLearningAnalytics(userId)),
+  ]) : [null, null];
+  const stats = analytics?.topics.find(({ id }) => id === topicId);
+  const phaseIndex = curriculumManifest.domains.findIndex(({ id }) => id === topic.domainId);
+  const percent = (part: number, whole: number) => whole > 0 ? Math.round((100 * part) / whole) : 0;
+  const nextLessonHref = stats?.nextLessonId ? getLessonHref(stats.nextLessonId, topicId) : coreLessons[0] ? getLessonHref(coreLessons[0].id, topicId) : null;
 
   return (
-    <div className="page-stack reading-stack">
+    <div className="page-stack page-wide" style={{ "--lane": `var(--ch${phaseIndex + 1})` } as CSSProperties}>
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/curriculum">Curriculum</Link><span aria-hidden="true">/</span>{domain ? <Link href={`/curriculum#domain-${domain.id}`}>{domain.title}</Link> : <span>Learning topic</span>}<span aria-hidden="true">/</span><span>{topic.title}</span>
       </nav>
       <header className="page-heading">
         <h1>{topic.title}</h1>
-        <p>{coreLessons.length} {coreLessons.length === 1 ? "core lesson" : "core lessons"}</p>
         <p className="topic-path-note">Core lessons are the path for this topic. They count toward your progress, the knowledge check and mastery. Related reading is extra: an optional deep dive, or a lesson that is taught in another topic and connects to this one.</p>
       </header>
-      <section className="topic-lesson-section" aria-labelledby="core-lessons-heading">
-        <h2 id="core-lessons-heading">Core lessons</h2>
-        <ol className="lesson-list" role="list">
-          <TopicLessonRows lessons={coreLessons} topicId={topicId} />
-        </ol>
-      </section>
-      <TopicPractice lessons={practiceLessons} topicId={topicId} />
-      {challenges.length > 0 && (
-        <section className="topic-lesson-section" aria-labelledby="topic-challenges-heading">
-          <h2 id="topic-challenges-heading">Coding challenges</h2>
-          <ul className="lesson-list">
-            {challenges.map((challenge) => (
-              <li key={challenge.id}>
-                <Link className="lesson-row" href={`/practice/${challenge.id}`}>
-                  <span className="lesson-row-copy"><strong>{challenge.title}</strong><small>{challenge.difficulty} · {challenge.pattern}</small></span>
-                  <ArrowRight aria-hidden="true" size={17} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="page-grid">
+        <div className="page-main">
+          <section className="card" aria-labelledby="core-lessons-heading">
+            <header className="card-header">
+              <div><h2 id="core-lessons-heading">Core lessons</h2><p>{coreLessons.length} {coreLessons.length === 1 ? "lesson" : "lessons"} in order</p></div>
+              {nextLessonHref && <Link className="pill-button" href={nextLessonHref}>{stats?.completed ? "Continue" : "Start"} <ArrowRight aria-hidden="true" size={14} /></Link>}
+            </header>
+            <ol className="lesson-list" role="list">
+              <TopicLessonRows lessons={coreLessons} topicId={topicId} />
+            </ol>
+          </section>
+          <TopicPractice lessons={practiceLessons} topicId={topicId} />
+          {challenges.length > 0 && (
+            <section className="card" aria-labelledby="topic-challenges-heading">
+              <header className="card-header">
+                <div><h2 id="topic-challenges-heading">Coding challenges</h2><p>Write Java against real tests.</p></div>
+                <Link aria-label="All practice challenges" className="round-button" href="/practice"><Maximize2 aria-hidden="true" size={16} /></Link>
+              </header>
+              <ul className="lesson-list">
+                {challenges.map((challenge) => (
+                  <li key={challenge.id}>
+                    <Link className="lesson-row" href={`/practice/${challenge.id}`}>
+                      <span className="lesson-row-copy"><strong>{challenge.title}</strong><small>{challenge.difficulty} · {challenge.pattern}</small></span>
+                      <ArrowRight aria-hidden="true" size={17} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {relatedLessons.length > 0 && (
+            <section className="card" aria-labelledby="related-reading-heading">
+              <header className="card-header">
+                <div><h2 id="related-reading-heading">Related reading</h2><p>You can skip these without missing anything the knowledge check covers. Each is marked as an optional deep dive or as a core lesson of another topic.</p></div>
+              </header>
+              <ul className="lesson-list" role="list">
+                <TopicLessonRows lessons={relatedLessons} topicId={topicId} related />
+              </ul>
+            </section>
+          )}
+        </div>
 
-      {quizzes && quizzes.length > 0 && <section className="topic-knowledge-checks" aria-labelledby="topic-quiz-heading">
-        <div><h2 id="topic-quiz-heading">Knowledge checks</h2><p>{userId ? "See what you remember before moving to the next topic." : "Sign in to take a knowledge check and save your score."}</p></div>
-        <ul>{quizzes.map((quiz) => <li key={quiz.id}><Link href={`/quizzes/${quiz.id}`}><span><CircleHelp aria-hidden="true" size={17} /><strong>{quiz.title}</strong><small>{quiz.questionCount} questions</small></span><ArrowRight aria-hidden="true" size={17} /></Link></li>)}</ul>
-      </section>}
-      {quizzes === null && <p className="student-feature-prompt">Knowledge checks are temporarily unavailable.</p>}
-      {relatedLessons.length > 0 && (
-        <section className="topic-lesson-section" aria-labelledby="related-reading-heading">
-          <h2 id="related-reading-heading">Related reading</h2>
-          <p className="student-feature-prompt">You can skip these without missing anything the knowledge check covers. Each is marked as an optional deep dive or as a core lesson of another topic.</p>
-          <ul className="lesson-list" role="list">
-            <TopicLessonRows lessons={relatedLessons} topicId={topicId} related />
-          </ul>
-        </section>
-      )}
-      {userId && !learningState ? (
-        <p className="student-feature-prompt">Progress, bookmarks, and notes are temporarily unavailable.</p>
-      ) : (
-        <TopicLearningControls
-          initialBookmarked={learningState?.isBookmarked ?? false}
-          initialStatus={learningState?.status ?? null}
-          signedIn={Boolean(userId)}
-          topicId={topicId}
-        />
-      )}
-      {userId && learningState && <TopicNoteEditor key={`${userId}:${topicId}`} userId={userId} initialContent={learningState.note} topicId={topicId} />}
+        <aside aria-label="Topic progress" className="page-rail">
+          <section aria-labelledby="topic-progress-heading" className="card">
+            <header className="card-header">
+              <h2 id="topic-progress-heading">Progress</h2>
+              {stats && <span className="soft-tag" data-tone={stats.mastery === "Mastered" ? "ok" : stats.completed ? "key" : undefined}>{stats.mastery}</span>}
+            </header>
+            <p className="big-figure">
+              <span className="big-number">{stats?.completed ?? 0}<small>/{coreLessons.length}</small></span>
+              <span className="big-label">core lessons<br />completed</span>
+            </p>
+            {stats && (
+              <div className="tile-list">
+                <div className="meter-tile">
+                  <p><span>Core lessons</span><span className="readout">{stats.completed}<small>/{stats.lessonCount}</small></span></p>
+                  <span aria-hidden="true" className="meter-bar"><span style={{ width: `${percent(stats.completed, stats.lessonCount)}%` }} /></span>
+                </div>
+                {stats.challenges > 0 && (
+                  <div className="meter-tile">
+                    <p><span>Challenges</span><span className="readout">{stats.masteredChallenges}<small>/{stats.challenges}</small></span></p>
+                    <span aria-hidden="true" className="meter-bar"><span style={{ width: `${percent(stats.masteredChallenges, stats.challenges)}%` }} /></span>
+                  </div>
+                )}
+              </div>
+            )}
+            {!userId && <p className="card-note"><Link className="text-link" href={`/login?callbackUrl=${encodeURIComponent("/topics/" + topicId)}`}>Sign in</Link> to track progress on this topic.</p>}
+          </section>
+
+          {quizzes && quizzes.length > 0 && (
+            <section className="card" aria-labelledby="topic-quiz-heading">
+              <header className="card-header">
+                <div><h2 id="topic-quiz-heading">Knowledge check</h2><p>{userId ? stats?.quiz === "Passed" ? "Passed. Retake it any time." : "Score 80% or more to count toward mastery." : "Sign in to take a knowledge check and save your score."}</p></div>
+              </header>
+              <ul className="tile-list">
+                {quizzes.map((quiz) => (
+                  <li key={quiz.id}>
+                    <Link className="tile" href={`/quizzes/${quiz.id}`}>
+                      <span aria-hidden="true" className="tile-icon"><CircleHelp size={16} /></span>
+                      <span className="tile-copy"><strong>{quiz.title}</strong><small>{quiz.questionCount} questions</small></span>
+                      <ArrowRight aria-hidden="true" size={16} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {quizzes === null && <p className="card card-note">Knowledge checks are temporarily unavailable.</p>}
+
+          {userId && !learningState ? (
+            <p className="card card-note">Progress, bookmarks, and notes are temporarily unavailable.</p>
+          ) : (
+            <div className="card topic-controls-card">
+              <TopicLearningControls
+                initialBookmarked={learningState?.isBookmarked ?? false}
+                initialStatus={learningState?.status ?? null}
+                signedIn={Boolean(userId)}
+                topicId={topicId}
+              />
+            </div>
+          )}
+          {userId && learningState && (
+            <div className="card">
+              <TopicNoteEditor key={`${userId}:${topicId}`} userId={userId} initialContent={learningState.note} topicId={topicId} />
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }
