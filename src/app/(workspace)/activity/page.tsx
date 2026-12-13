@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { analyticsWindowDays } from "@/features/analytics/domain";
-import { getLearningAnalytics } from "@/features/analytics/service";
+import { analyticsWindowDays, formatStudyTime } from "@/features/analytics/domain";
+import { ActivityTrace } from "@/features/analytics/activity-trace";
+import { PhaseLanes } from "@/features/analytics/phase-lanes";
+import { getActivityTrace, getLearningAnalytics } from "@/features/analytics/service";
 import { verdictLabels } from "@/features/challenges/presentation";
 import { requireCurrentUserId } from "@/lib/current-user";
-import { curriculumManifest } from "@/lib/curriculum";
 import { readOptionalLearningData } from "@/lib/prisma";
 import styles from "../practice/practice.module.css";
 
@@ -17,24 +18,32 @@ function Timestamp({ date }: { date: Date }) {
 
 export default async function ActivityPage() {
   const userId = await requireCurrentUserId("/activity");
-  const evidence = await readOptionalLearningData(() => getLearningAnalytics(userId));
+  const [evidence, trace] = await Promise.all([
+    readOptionalLearningData(() => getLearningAnalytics(userId)),
+    readOptionalLearningData(() => getActivityTrace(userId)),
+  ]);
   return (
     <div className={"page-stack " + styles.page}>
       <header className="page-heading">
         <h1>Learning activity</h1>
+        <p>Everything you have studied, completed and submitted, with the evidence each topic needs for mastery.</p>
         <Link className="text-link" href="/dashboard">Back to dashboard</Link>
       </header>
       {!evidence ? <p>Learning activity is temporarily unavailable. Reload to try again.</p> : (
         <>
-          <section className={styles.panel} aria-labelledby="study-heading">
-            <h2 id="study-heading">Last {analyticsWindowDays} days</h2>
+          <section className={styles.catalog} aria-labelledby="study-heading">
+            <h2 className={styles.groupHeading} id="study-heading">Last {analyticsWindowDays} days</h2>
             <dl className={styles.stats}>
               <div><dt>Study sessions</dt><dd>{evidence.sessions}</dd></div>
-              <div><dt>Estimated active study time</dt><dd>{evidence.studySeconds / 60} min</dd></div>
-              <div><dt>Core lessons completed</dt><dd>{evidence.completedInWindow}</dd><small>{evidence.completedInPreviousWindow} in the preceding {analyticsWindowDays} days</small></div>
+              <div><dt>Active study time</dt><dd>{formatStudyTime(evidence.studySeconds)}</dd></div>
+              <div><dt>Core lessons completed</dt><dd>{evidence.completedInWindow}</dd><dd className={styles.statCaption}>{evidence.completedInPreviousWindow} in the {analyticsWindowDays} days before</dd></div>
               <div><dt>Quizzes submitted</dt><dd>{evidence.quizCount}</dd></div>
             </dl>
             <p className={styles.meta}>Study time counts 30-second intervals while a core lesson is visible and focused. A gap of more than two minutes starts a new session.</p>
+          </section>
+          <section className={styles.panel} aria-labelledby="trace-heading">
+            <h2 id="trace-heading">Daily trace, last 12 weeks</h2>
+            {trace ? <ActivityTrace days={trace} /> : <p className={styles.meta}>The daily trace couldn’t load. Try again in a moment.</p>}
           </section>
           <div className={styles.workspace}>
             <section className={styles.panel} aria-labelledby="completion-history">
@@ -60,28 +69,30 @@ export default async function ActivityPage() {
             </section>
           </div>
           <section className={styles.stack} aria-labelledby="mastery-heading">
-            <h2 id="mastery-heading">Topic mastery</h2>
+            <h2 className={styles.groupHeading} id="mastery-heading">Topic mastery</h2>
             <p className={styles.meta}>Mastery requires all core lessons, a quiz score of at least 80% when available, and an independent pass on each published challenge. A topic needs at least one assessment.</p>
-            {curriculumManifest.domains.map(({ id, title }) => {
-              const topics = evidence.topics.filter(({ phaseId }) => phaseId === id);
-              const completed = topics.reduce((total, topic) => total + topic.completed, 0);
-              const count = topics.reduce((total, topic) => total + topic.lessonCount, 0);
-              return (
-                <details className={styles.panel} key={id}>
-                  <summary>{title} · {completed} of {count} core lessons complete</summary>
-                  <ul className={styles.list}>
-                    {topics.map((topic) => (
-                      <li className={styles.attempt} key={topic.id}>
-                        <Link className="text-link" href={"/topics/" + topic.id}>{topic.title}</Link>
-                        <span>{topic.completed}/{topic.lessonCount} lessons</span>
-                        <span>{topic.mastery}</span>
-                        <span className={styles.meta}>Quiz {topic.quiz.toLowerCase()} · {topic.masteredChallenges}/{topic.challenges} independent challenge passes</span>
-                      </li>
+            <div className={styles.panel}>
+              <PhaseLanes topics={evidence.topics} />
+            </div>
+            <details className={styles.masteryPhase}>
+              <summary>Show the evidence for every topic</summary>
+              <div className={styles.tableScroll}>
+                <table className={styles.evidenceTable}>
+                  <thead><tr><th scope="col">Topic</th><th scope="col">Core lessons</th><th scope="col">Quiz</th><th scope="col">Independent challenges</th><th scope="col">Status</th></tr></thead>
+                  <tbody>
+                    {evidence.topics.map((topic) => (
+                      <tr key={topic.id}>
+                        <th scope="row"><Link className="text-link" href={"/topics/" + topic.id}>{topic.title}</Link></th>
+                        <td>{topic.completed}/{topic.lessonCount}</td>
+                        <td>{topic.quiz}</td>
+                        <td>{topic.masteredChallenges}/{topic.challenges}</td>
+                        <td>{topic.mastery}</td>
+                      </tr>
                     ))}
-                  </ul>
-                </details>
-              );
-            })}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </section>
         </>
       )}

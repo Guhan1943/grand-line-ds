@@ -20,9 +20,9 @@ export default async function QuizPage({ params }: QuizPageProps) {
     <div className="page-stack reading-stack">
       <nav aria-label="Breadcrumb" className="breadcrumbs"><Link href="/quizzes">Quizzes</Link><span aria-hidden="true">/</span><Link href={`/topics/${quiz.topicId}`}>{quiz.topicTitle}</Link></nav>
       <header className="page-heading">
-        <p className="page-context">{quiz.topicTitle}</p><h1>{quiz.title}</h1><p>{quiz.description}</p>
+        <h1>{quiz.title}</h1><p>{quiz.description}</p>
         <div className="quiz-meta">
-          <span>{quiz.questions.length} questions</span>
+          <span>{quiz.questions.length} questions · pass with 80%</span>
           {history.length > 0 && <a href="#quiz-history-heading">View attempt history</a>}
         </div>
       </header>

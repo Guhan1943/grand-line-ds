@@ -1,34 +1,67 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { Check } from "lucide-react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { Check, CircleCheck } from "lucide-react";
 import { completeLessonAction } from "./actions";
 
-export function LessonCompletion({ topicId, lessonId, initialCompleted }: {
+// Shared between the rail key and the end-of-lesson bar so that marking one updates both.
+const completed = new Set<string>();
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
+function markCompleted(key: string) {
+  completed.add(key);
+  listeners.forEach((listener) => listener());
+}
+
+export function LessonCompletion({ topicId, lessonId, initialCompleted, topicTitle, variant = "end" }: {
   topicId: string;
   lessonId: string;
   initialCompleted: boolean;
+  topicTitle?: string;
+  variant?: "end" | "rail";
 }) {
-  const [completed, setCompleted] = useState(initialCompleted);
+  const key = topicId + ":" + lessonId;
+  const shared = useSyncExternalStore(subscribe, () => completed.has(key), () => false);
+  const done = initialCompleted || shared;
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+
+  function complete() {
+    setMessage("");
+    startTransition(async () => {
+      try {
+        const result = await completeLessonAction(topicId, lessonId);
+        if (result.ok) { markCompleted(key); setMessage("Lesson completion saved."); }
+        else setMessage(result.message);
+      } catch {
+        setMessage("Could not save completion. Try again.");
+      }
+    });
+  }
+
+  const control = done ? (
+    <p className="lesson-completion-done"><CircleCheck size={17} aria-hidden="true" /> Completed</p>
+  ) : (
+    <button className={variant === "end" ? "button-primary" : "button-secondary"} disabled={pending} type="button" onClick={complete}>
+      <Check size={16} aria-hidden="true" />{pending ? "Saving…" : "Mark lesson complete"}
+    </button>
+  );
+
+  if (variant === "rail") {
+    return (
+      <div className="lesson-completion" data-variant="rail" data-done={done || undefined}>
+        {control}
+        <span className="sr-only" role="status">{message}</span>
+      </div>
+    );
+  }
   return (
-    <div className="lesson-completion">
-      {completed ? <p><Check size={16} aria-hidden="true" /> Lesson completed</p> : (
-        <button className="button-secondary" disabled={pending} type="button" onClick={() => {
-          setMessage("");
-          startTransition(async () => {
-            try {
-              const result = await completeLessonAction(topicId, lessonId);
-              if (result.ok) { setCompleted(true); setMessage("Lesson completion saved."); }
-              else setMessage(result.message);
-            } catch {
-              setMessage("Could not save completion. Try again.");
-            }
-          });
-        }}>{pending ? "Saving…" : "Mark lesson complete"}</button>
-      )}
-      <span className={completed ? "sr-only" : undefined} role="status">{message}</span>
-    </div>
+    <section aria-label="Lesson completion" className="lesson-completion" data-variant="end" data-done={done || undefined}>
+      <p className="lesson-completion-copy">
+        {done ? `This lesson counts toward ${topicTitle ?? "this topic"}.` : `Finished reading? Mark it complete to count it toward ${topicTitle ?? "this topic"}.`}
+      </p>
+      {control}
+      <span className="sr-only" role="status">{message}</span>
+    </section>
   );
 }

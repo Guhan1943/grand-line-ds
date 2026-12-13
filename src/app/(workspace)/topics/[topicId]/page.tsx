@@ -61,10 +61,9 @@ export default async function TopicPage({ params }: TopicPageProps) {
   return (
     <div className="page-stack reading-stack">
       <nav aria-label="Breadcrumb" className="breadcrumbs">
-        <Link href="/curriculum">Curriculum</Link><span aria-hidden="true">/</span><span>{topic.title}</span>
+        <Link href="/curriculum">Curriculum</Link><span aria-hidden="true">/</span>{domain ? <Link href={`/curriculum#domain-${domain.id}`}>{domain.title}</Link> : <span>Learning topic</span>}<span aria-hidden="true">/</span><span>{topic.title}</span>
       </nav>
       <header className="page-heading">
-        <p className="page-context">{domain?.title ?? "Learning topic"}</p>
         <h1>{topic.title}</h1>
         <p>{coreLessons.length} {coreLessons.length === 1 ? "core lesson" : "core lessons"}</p>
         <p className="topic-path-note">Core lessons are the path for this topic. They count toward your progress, the knowledge check and mastery. Related reading is extra: an optional deep dive, or a lesson that is taught in another topic and connects to this one.</p>

@@ -106,3 +106,26 @@ export async function getLearningAnalytics(userId: string, now = new Date()) {
     })),
   };
 }
+
+export const activityTraceDays = 84;
+
+/** Daily study minutes, lesson completions and quiz submissions for the last 12 weeks, oldest first (UTC days). */
+export async function getActivityTrace(userId: string, now = new Date()) {
+  const dayMs = 86_400_000;
+  const today = Math.floor(now.getTime() / dayMs);
+  const first = today - activityTraceDays + 1;
+  const since = new Date(first * dayMs);
+  const [intervals, completions, attempts] = await Promise.all([
+    getPrisma().studyInterval.findMany({ where: { userId, startsAt: { gte: since } }, select: { startsAt: true } }),
+    getPrisma().lessonCompletion.findMany({ where: { userId, completedAt: { gte: since } }, select: { completedAt: true } }),
+    getPrisma().quizAttempt.findMany({ where: { userId, completedAt: { gte: since } }, select: { completedAt: true } }),
+  ]);
+  const days = Array.from({ length: activityTraceDays }, (_, index) => ({
+    date: new Date((first + index) * dayMs).toISOString().slice(0, 10), studySeconds: 0, lessons: 0, quizzes: 0,
+  }));
+  const slot = (date: Date) => days[Math.floor(date.getTime() / dayMs) - first];
+  for (const { startsAt } of intervals) { const day = slot(startsAt); if (day) day.studySeconds += studyIntervalSeconds; }
+  for (const { completedAt } of completions) { const day = slot(completedAt); if (day) day.lessons += 1; }
+  for (const { completedAt } of attempts) { const day = completedAt && slot(completedAt); if (day) day.quizzes += 1; }
+  return days;
+}

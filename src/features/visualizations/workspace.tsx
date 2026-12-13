@@ -1,8 +1,9 @@
 "use client";
 
+import { isTypingTarget } from "@/lib/keyboard";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw, SkipBack, StepBack, StepForward } from "lucide-react";
 import { buildVisualization, defaultVisualizationInput, isVisualizationId, visualizations, type VisualizationId } from "./trace";
 import { SaveExperimentControls, type EditorArtifact } from "@/features/experiments/save-controls";
 import { GraphDiagram } from "./graph-diagram";
@@ -50,6 +51,24 @@ export function VisualizationWorkspace({ initial, artifact, topics, signedIn, in
     setIndex(position);
     setGuess(null);
   }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (event.target instanceof HTMLButtonElement && (event.key === " " || event.key === "Enter")) return;
+      const target = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: last }[event.key];
+      if (target !== undefined) {
+        event.preventDefault();
+        seek(Math.min(last, Math.max(0, target)));
+      } else if (event.key === " " && last > 0) {
+        event.preventDefault();
+        if (autoplay) setPlaying(false);
+        else { if (index === last) seek(0); setPlaying(true); }
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function build(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,7 +154,7 @@ export function VisualizationWorkspace({ initial, artifact, topics, signedIn, in
                 </table>
               </div>
             ) : frame.graph ? <GraphDiagram graph={frame.graph} nodes={frame.values} active={frame.active} /> : frame.values.length ? (
-              <ol className={styles.cells} role="list" aria-label="Current state">
+              <ol className={`display-window ${styles.cells}`} role="list" aria-label="Current state">
                 {frame.values.map((value, cell) => <li key={cell} data-active={frame.active.includes(cell)} data-changed={frame.changed.includes(cell)}>
                   <span className={styles.meta}>{cell}</span>
                   <strong>{value ?? "—"}</strong>
@@ -145,28 +164,29 @@ export function VisualizationWorkspace({ initial, artifact, topics, signedIn, in
             ) : <p className={styles.meta}>The state is empty.</p>}
             <p aria-live={autoplay ? "off" : "polite"}>{frame.explanation}</p>
             {frame.details && <p className={styles.meta}>{frame.details}</p>}
-            <div className={styles.buttons}>
-              <button className="button-secondary" type="button" disabled={index === 0} onClick={() => seek(index - 1)}>
-                <ChevronLeft size={16} aria-hidden="true" /> Previous
+            <div className="step-keys">
+              <button aria-label="Previous step" className="step-key" type="button" disabled={index === 0} onClick={() => seek(index - 1)}>
+                <StepBack size={16} aria-hidden="true" />
               </button>
-              <button className="button-primary" type="button" disabled={last === 0} onClick={() => {
+              <button className="step-key step-key-run" type="button" disabled={last === 0} onClick={() => {
                 if (autoplay) setPlaying(false);
                 else { if (index === last) seek(0); setPlaying(true); }
-              }}>{autoplay ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-                {autoplay ? "Pause" : index === last ? "Replay" : "Play"}
+              }}>{autoplay ? <Pause size={16} aria-hidden="true" /> : index === last ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {autoplay ? "Pause" : index === last ? "Replay" : "Run"}
               </button>
-              <button className="button-secondary" type="button" disabled={index === last} onClick={() => seek(index + 1)}>
-                Next <ChevronRight size={16} aria-hidden="true" />
+              <button aria-label="Next step" className="step-key" type="button" disabled={index === last} onClick={() => seek(index + 1)}>
+                <StepForward size={16} aria-hidden="true" />
               </button>
-              <button className="button-secondary" type="button" onClick={() => seek(0)}>
-                <RotateCcw size={15} aria-hidden="true" />Reset
+              <button aria-label="Back to the first step" className="step-key" type="button" disabled={index === 0} onClick={() => seek(0)}>
+                <SkipBack size={16} aria-hidden="true" />
               </button>
-              <label className={styles.field}>Speed
+              <label className="step-speed">Speed
                 <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
                   {speeds.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
                 </select>
               </label>
             </div>
+            <p className={styles.keysHint}>Keys: <kbd>←</kbd><kbd>→</kbd> step · <kbd>Space</kbd> run · <kbd>Home</kbd> start</p>
           </section>
           <section className={styles.panel} aria-labelledby="visualization-code">
             <h2 id="visualization-code">Pseudocode</h2>

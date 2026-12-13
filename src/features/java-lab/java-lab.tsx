@@ -220,7 +220,14 @@ export function JavaLab({ example = "search", lessonExample, embedded = false, u
             )}
           </div>
 
-          <section aria-label="Execution trace" className="java-lab-trace">
+          <section aria-label="Execution trace" className="java-lab-trace" onKeyDown={(event) => {
+            if (!run || !viewingTrace || event.target instanceof HTMLInputElement && event.target.type === "range") return;
+            if (event.target instanceof HTMLTextAreaElement) return;
+            const target = { ArrowLeft: stepIndex - 1, ArrowRight: stepIndex + 1, Home: 0, End: run.steps.length - 1 }[event.key];
+            if (target === undefined || (event.key === "ArrowRight" && prediction === "guess")) return;
+            event.preventDefault();
+            goToStep(Math.min(run.steps.length - 1, Math.max(0, target)));
+          }}>
             <div className="java-lab-panel-heading">
               <PanelTitle>Execution trace</PanelTitle>
               {viewingTrace && run && <span className="java-lab-step-count">Step {stepIndex + 1} of {run.steps.length}</span>}

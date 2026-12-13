@@ -1,6 +1,7 @@
 import { CodeXml } from "lucide-react";
 import Link from "next/link";
 import { CurriculumBrowser } from "@/features/curriculum/curriculum-browser";
+import { getLearningAnalytics } from "@/features/analytics/service";
 import { getTopicProgressStatuses } from "@/features/progress/service";
 import { getCurrentUserId } from "@/lib/current-user";
 import { curriculumManifest, getLessonHref, describeRelatedLesson, getLessonsForTopic, getRelatedLessonsForTopic } from "@/lib/curriculum";
@@ -12,7 +13,11 @@ type CurriculumLesson = ReturnType<typeof getLessonsForTopic>[number];
 
 export default async function CurriculumPage() {
   const userId = await getCurrentUserId();
-  const progress = userId ? await readOptionalLearningData(() => getTopicProgressStatuses(userId)) : null;
+  const [progress, analytics] = userId ? await Promise.all([
+    readOptionalLearningData(() => getTopicProgressStatuses(userId)),
+    readOptionalLearningData(() => getLearningAnalytics(userId)),
+  ]) : [null, null];
+  const completedByTopic = new Map(analytics?.topics.map(({ id, completed }) => [id, completed]));
   const phases = curriculumManifest.domains.map(({ id, title, description }) => ({
     id,
     title,
@@ -27,6 +32,7 @@ export default async function CurriculumPage() {
         title: topic.title,
         status: progress?.[topic.id],
         coreLessonCount: coreLessons.length,
+        completed: completedByTopic.get(topic.id),
         lessons: [
           ...coreLessons.map(lessonLink),
           ...relatedLessons.map((lesson) => ({ ...lessonLink(lesson), related: true, relatedLabel: describeRelatedLesson(lesson.id, topic.id).label })),

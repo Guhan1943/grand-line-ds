@@ -40,13 +40,13 @@
   appearance: none;
   overflow: hidden;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-key);
   background: var(--position-track);
 }
 
 .position > progress::-webkit-progress-bar { background: var(--position-track); }
-.position > progress::-webkit-progress-value { border-radius: 6px; background: var(--accent-teal); }
-.position > progress::-moz-progress-bar { border-radius: 6px; background: var(--accent-teal); }
+.position > progress::-webkit-progress-value { border-radius: var(--r-key); background: var(--accent-teal); }
+.position > progress::-moz-progress-bar { border-radius: var(--r-key); background: var(--accent-teal); }
 
 .outline ol {
   gap: 2px;
@@ -58,7 +58,7 @@
   align-items: center;
   min-height: 32px;
   padding: 6px 8px;
-  border-radius: 7px;
+  border-radius: var(--r-key);
   font-size: 13px;
   font-weight: 550;
 }
@@ -80,7 +80,7 @@
     min-block-size: 0;
     padding: 14px;
     border: 1px solid var(--border);
-    border-radius: 13px;
+    border-radius: var(--r-panel);
     background: var(--surface);
   }
 

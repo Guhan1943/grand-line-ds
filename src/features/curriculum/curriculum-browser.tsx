@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -19,6 +20,7 @@ type CurriculumTopic = {
   title: string;
   status?: "IN_PROGRESS" | "STUDIED" | "MASTERED";
   coreLessonCount: number;
+  completed?: number;
   lessons: CurriculumLesson[];
 };
 
@@ -123,7 +125,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
         {visiblePhases.map((phase) => (
           <section aria-labelledby={`domain-${phase.id}`} className="domain-section" key={phase.id}>
             <header className="domain-heading">
-              <span aria-hidden="true" className="domain-index">{String(phase.number).padStart(2, "0")}</span>
+              <span aria-hidden="true" className="domain-index" style={{ "--lane": `var(--ch${phase.number})` } as CSSProperties}>CH{phase.number}</span>
               <div>
                 <h2 id={`domain-${phase.id}`} tabIndex={-1}>{phase.title}</h2>
                 <p>{phase.description}</p>
@@ -138,11 +140,14 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
                       <strong>{topic.title}</strong>
                       <span className="topic-row-meta">
                         <small>{topic.coreLessonCount} {topic.coreLessonCount === 1 ? "core lesson" : "core lessons"}</small>
-                        {topic.status && (
-                          <small className="topic-progress-status">{topic.status === "IN_PROGRESS" ? "In progress" : "Studied"}</small>
-                        )}
                       </span>
                     </span>
+                    {topic.status && (
+                      <span className="topic-stamp" data-status={topic.status}>{topic.status === "IN_PROGRESS" ? "In progress" : topic.status === "MASTERED" ? "Mastered" : "Studied"}</span>
+                    )}
+                    {topic.completed !== undefined && (
+                      <span className="topic-readout">{topic.completed}/{topic.coreLessonCount}<span className="sr-only"> core lessons completed</span></span>
+                    )}
                     <ArrowRight aria-hidden="true" size={17} />
                   </Link>
                   {topic.matchedLessons.length > 0 && (

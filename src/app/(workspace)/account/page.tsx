@@ -13,8 +13,11 @@ export default async function AccountPage() {
     <div className="page-stack">
       <header className="page-heading">
         <h1>Account</h1>
-        <Link className="text-link" href="/notifications">Open notifications</Link>
-        {" · "}<Link className="text-link" href="/data-privacy">Data &amp; privacy</Link>
+        <p>Profile, password, theme and notification settings for this workspace.</p>
+        <div className="inline-actions">
+          <Link className="text-link" href="/notifications">Open notifications</Link>
+          <Link className="text-link" href="/data-privacy">Data &amp; privacy</Link>
+        </div>
       </header>
       {profile ? <AccountForms profile={profile} preferences={preferences} /> : <p>Your account settings could not load. Reload to try again.</p>}
     </div>

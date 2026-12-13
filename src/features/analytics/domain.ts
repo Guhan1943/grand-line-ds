@@ -26,3 +26,12 @@ export function topicEvidence(lessons: number, completed: number, hasQuiz: boole
   if ((hasQuiz && !passed) || mastered < challenges) return "Ready to verify";
   return "Mastered";
 }
+
+/** Whole minutes for display: "0 min", "45 min", "1 h", "2 h 5 min". */
+export function formatStudyTime(seconds: number) {
+  const minutes = Math.round(Math.max(0, seconds) / 60);
+  if (minutes < 60) return minutes + " min";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}

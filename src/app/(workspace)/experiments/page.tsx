@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveFilterForm } from "@/components/live-filter-form";
 import { ArtifactControls } from "@/features/experiments/artifact-controls";
 import { builtinTemplates } from "@/features/experiments/configuration";
 import { listExperiments, listTemplates } from "@/features/experiments/service";
@@ -23,19 +24,19 @@ export default async function ExperimentsPage({ searchParams }: { searchParams: 
       <header className="page-heading">
         <h1>Experiments</h1>
         <p>Pick up a saved trace or start with a reusable template.</p>
-        <Link className="button-primary" href="/visualizations">New experiment</Link>
+        <div className="inline-actions"><Link className="button-primary" href="/visualizations">New experiment</Link></div>
       </header>
-      <form className={styles.filters} method="get" action="/experiments" aria-label="Filter experiments">
-        <label>Search experiments and templates<input name="q" type="search" defaultValue={q} maxLength={100} /></label>
+      <LiveFilterForm className={styles.filters} label="Filter experiments">
+        <label className={styles.search}>Search experiments and templates<input name="q" type="search" defaultValue={q} maxLength={100} /></label>
         <label>Experiment status<select aria-label="Experiment status" name="view" defaultValue={archived ? "archived" : "active"}>
           <option value="active">Active</option>
           <option value="archived">Archived</option>
         </select></label>
-        <button className="button-secondary" type="submit">Apply filters</button>
-      </form>
+        <button className="button-secondary live-filter-submit" type="submit">Apply filters</button>
+      </LiveFilterForm>
       <div className={styles.workspace}>
         <section className={styles.stack} aria-labelledby="saved-experiments">
-          <h2 id="saved-experiments">{archived ? "Archived experiments" : "Saved experiments"}</h2>
+          <h2 className={styles.groupHeading} id="saved-experiments">{archived ? "Archived experiments" : "Saved experiments"}</h2>
           {experiments.length === 0 && <p>{q ? "No experiments match your search." : archived ? "Archived experiments will appear here." : "Save a visualization to reopen it at the same step."}</p>}
           {experiments.map((item) => (
             <article key={item.id} className={styles.panel}>
@@ -47,7 +48,7 @@ export default async function ExperimentsPage({ searchParams }: { searchParams: 
         </section>
         <div className={styles.stack}>
           <section className={styles.stack} aria-labelledby="saved-templates">
-            <h2 id="saved-templates">My templates</h2>
+            <h2 className={styles.groupHeading} id="saved-templates">My templates</h2>
             {templates.length === 0 && <p>{q ? "No saved templates match your search." : "Save a configuration as a template to reuse its inputs."}</p>}
             {templates.map((item) => (
               <article key={item.id} className={styles.panel}>
@@ -58,7 +59,7 @@ export default async function ExperimentsPage({ searchParams }: { searchParams: 
             ))}
           </section>
           <section className={styles.stack} aria-labelledby="starter-templates">
-            <h2 id="starter-templates">Starter templates</h2>
+            <h2 className={styles.groupHeading} id="starter-templates">Starter templates</h2>
             {builtins.length === 0 && <p>No starter templates match your search.</p>}
             {builtins.map((item) => (
               <article key={item.id} className={styles.panel}>

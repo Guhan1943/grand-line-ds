@@ -153,6 +153,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       )}
       {isCoreLesson ? (
         <nav aria-labelledby="lesson-next-up-heading" className="lesson-next-up">
+          {userId && completed !== null && (
+            <LessonCompletion initialCompleted={completed} lessonId={lesson.id} topicId={topicId} variant="rail" />
+          )}
           <h2 id="lesson-next-up-heading"><CirclePlay aria-hidden="true" size={16} />{next ? "Next lesson" : "Next up"}</h2>
           {next && nextLessonHref ? (
             <Link aria-label={`Continue to ${next.title}`} className="lesson-next-link" href={nextLessonHref}>
@@ -219,7 +222,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
         {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
 
         {userId && isCoreLesson && completed !== null && (
-          <LessonCompletion lessonId={lesson.id} topicId={topicId} initialCompleted={completed} />
+          <LessonCompletion lessonId={lesson.id} topicId={topicId} initialCompleted={completed} topicTitle={topic?.title} />
         )}
 
         {finishesTopic && topic && (

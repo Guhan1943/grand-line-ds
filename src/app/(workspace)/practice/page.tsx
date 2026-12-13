@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { LiveFilterForm } from "@/components/live-filter-form";
 import { practiceChallenges } from "@/features/challenges/catalog";
 import { practiceStatuses } from "@/features/challenges/presentation";
 import { getPracticeSummary } from "@/features/challenges/service";
@@ -42,48 +43,60 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
       .some((text) => text?.toLowerCase().includes(search));
   });
 
+  const levels = { beginner: 1, intermediate: 2, interview: 3 } as const;
+  const filtered = Object.values(query).some(Boolean);
+
   return (
     <div className={`page-stack ${styles.page}`}>
       <header className="page-heading">
         <h1>Practice</h1>
-        <p>Solve Java challenges and review feedback on your submissions.</p>
-        <Link className="text-link" href="/visualizations">Explore visualizations</Link>
+        <p>Write Java against real tests. Each challenge runs in the judge and shows which cases pass.</p>
       </header>
       {summary ? (
         <dl className={styles.stats} aria-label="Challenge progress">
-          <div><dt>Completed</dt><dd>{summary.completed} of {practiceChallenges.length}</dd></div>
-          <div><dt>Mastered</dt><dd>{summary.mastered}</dd></div>
-          <div><dt>Submissions</dt><dd>{summary.attempts}</dd></div>
+          <div><dt className="legend">Completed</dt><dd className="readout">{summary.completed}<small>/{practiceChallenges.length}</small></dd></div>
+          <div><dt className="legend">Mastered</dt><dd className="readout">{summary.mastered}</dd></div>
+          <div><dt className="legend">Submissions</dt><dd className="readout">{summary.attempts}</dd></div>
+          <div className={styles.statsLink}><Link className="text-link" href="/visualizations">Explore visualizations <ArrowRight aria-hidden="true" size={14} /></Link></div>
         </dl>
       ) : userId ? <p className={styles.meta}>Saved challenge progress is temporarily unavailable.</p> : null}
-      <form className={styles.filters} action="/practice" method="get" aria-label="Filter challenges">
-        <label>Search challenges<input type="search" name="q" defaultValue={searchText} maxLength={100} /></label>
+      <LiveFilterForm className={styles.filters} label="Filter challenges">
+        <label className={styles.search}>Search<input type="search" name="q" defaultValue={searchText} maxLength={100} placeholder="Title, pattern or topic" /></label>
         {filters.map(({ key, name, entries }) => (
           <label key={key}>{name}<select name={key} defaultValue={value(query, key)}>
             <option value="">All</option>
             {entries.map((option) => <option value={option.value} key={option.value}>{option.label}</option>)}
           </select></label>
         ))}
-        <button className="button-primary" type="submit">Apply filters</button>
-        {Object.values(query).some(Boolean) && <Link className="button-secondary" href="/practice">Clear</Link>}
-      </form>
-      <section aria-label="Challenge catalog">
-        <p className={styles.meta}>{rows.length} {rows.length === 1 ? "challenge" : "challenges"}</p>
+        <button className="button-secondary live-filter-submit" type="submit">Apply filters</button>
+        {filtered && <Link className={styles.clear} href="/practice">Clear filters</Link>}
+      </LiveFilterForm>
+      <section aria-label="Challenge catalog" className={styles.catalog}>
+        <p aria-live="polite" className="filter-count">{rows.length} of {practiceChallenges.length} {practiceChallenges.length === 1 ? "challenge" : "challenges"}</p>
         {rows.length > 0 ? (
           <ul className={styles.list}>
-            {rows.map((entry) => (
-              <li key={entry.id}>
-                <Link href={`/practice/${entry.id}`} className={styles.listLink}>
-                  <span><strong>{entry.title}</strong>
-                    <span className={styles.meta}>{getTopic(entry.topicId)?.title} · {entry.difficulty} · {entry.pattern}</span>
-                  </span>
-                  {summary && <span className={styles.meta}>{summary.byId[entry.id]?.status ?? "Not started"}</span>}
-                  <ArrowRight aria-hidden="true" size={17} />
-                </Link>
-              </li>
-            ))}
+            {rows.map((entry) => {
+              const status = summary?.byId[entry.id]?.status ?? "Not started";
+              return (
+                <li key={entry.id}>
+                  <Link href={`/practice/${entry.id}`} className={styles.listLink}>
+                    <span className={styles.level} data-level={levels[entry.difficulty]} title={entry.difficulty}>
+                      <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
+                    </span>
+                    <span className={styles.listCopy}>
+                      <strong>{entry.title}</strong>
+                      <span className={styles.meta}>{getTopic(entry.topicId)?.title} · {entry.pattern} · <span className={styles.difficulty}>{entry.difficulty}</span></span>
+                    </span>
+                    {summary && (status === "Not started"
+                      ? <span className={styles.dash} title="Not started"><span aria-hidden="true">—</span><span className="sr-only">Not started</span></span>
+                      : <span className={styles.stamp} data-status={status}>{status}</span>)}
+                    <ArrowRight aria-hidden="true" size={17} />
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-        ) : <p>No challenges match your filters. <Link className="text-link" href="/practice">Clear filters</Link></p>}
+        ) : <p className={styles.meta}>No challenges match these filters. <Link className="text-link" href="/practice">Clear filters</Link></p>}
       </section>
     </div>
   );
