@@ -91,6 +91,25 @@ export async function getDashboardQuizData(userId: string) {
   return { attemptCount, recent };
 }
 
+/** Best score and attempt count per quiz for one learner, keyed by quiz id. */
+export async function getQuizBestScores(userId: string) {
+  const rows = await getPrisma().quizAttempt.findMany({
+    where: { userId, completedAt: { not: null }, score: { not: null } },
+    select: { quizId: true, score: true, totalQuestions: true },
+  });
+  const best = new Map<string, { score: number; totalQuestions: number; attempts: number }>();
+  for (const { quizId, score, totalQuestions } of rows) {
+    const current = best.get(quizId);
+    const value = score ?? 0;
+    const ratio = totalQuestions > 0 ? value / totalQuestions : 0;
+    const currentRatio = current && current.totalQuestions > 0 ? current.score / current.totalQuestions : -1;
+    best.set(quizId, ratio > currentRatio
+      ? { score: value, totalQuestions, attempts: (current?.attempts ?? 0) + 1 }
+      : { ...current!, attempts: current!.attempts + 1 });
+  }
+  return best;
+}
+
 export async function getQuizAttemptFeedback(userId: string, quizId: string, attemptId: string) {
   const attempt = await getPrisma().quizAttempt.findFirst({
     where: { id: attemptId, userId, quizId, completedAt: { not: null }, score: { not: null } },

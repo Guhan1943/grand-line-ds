@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { HeroTrace } from "@/features/home/hero-trace";
 import { curriculumManifest, getLessonHref } from "@/lib/curriculum";
 import { getDashboardLearningData } from "@/features/progress/service";
 import { getCurrentUserId } from "@/lib/current-user";
@@ -17,14 +18,17 @@ export default async function HomePage() {
     <AppShell>
       <div className="page-stack home-page">
         <section className="home-intro">
-          <h1>Learn the idea.<br />Trace the algorithm.<br /><span>Build the skill.</span></h1>
-          <p className="home-lede">A guided path through data structures and algorithms, with clear explanations, Java examples, and worked traces.</p>
+          <div className="home-intro-copy">
+          <h1>Learn the idea.<br />Trace the algorithm.<br />Build the skill.</h1>
+          <p className="home-lede">A guided path through data structures and algorithms in Java: short lessons, code you can step through line by line, and checks that tell you what stuck.</p>
           <div className="inline-actions">
             <Link className="button-primary" href={lessonHref}>
               {resume ? `Resume lesson: ${resume.title}` : "Start first lesson"}<ArrowRight aria-hidden="true" size={16} />
             </Link>
             <Link className="button-secondary" href="/curriculum">Explore the curriculum</Link>
           </div>
+          </div>
+          <HeroTrace />
         </section>
 
         <section aria-labelledby="start-heading" className="home-start">
@@ -33,7 +37,7 @@ export default async function HomePage() {
             <p>Build the vocabulary and analysis tools that make later topics easier to reason about.</p>
           </div>
           <Link className="home-start-link" href={`/topics/${firstTopic.id}`}>
-            <span><small>First topic</small><strong>{firstTopic.title}</strong></span>
+            <strong>{firstTopic.title}</strong>
             <ArrowRight aria-hidden="true" size={18} />
           </Link>
         </section>
@@ -46,9 +50,9 @@ export default async function HomePage() {
           <ol className="path-list">
             {curriculumManifest.domains.map((domain, index) => (
               <li key={domain.id}>
-                <span className="path-index">{String(index + 1).padStart(2, "0")}</span>
+                <span className="path-index" style={{ borderColor: `var(--ch${index + 1})` }}>CH{index + 1}</span>
                 <Link href={`/curriculum#domain-${domain.id}`}>{domain.title}</Link>
-                <span>{curriculumManifest.topics.filter((topic) => topic.domainId === domain.id).length} topics</span>
+                <span>{((count) => `${count} ${count === 1 ? "topic" : "topics"}`)(curriculumManifest.topics.filter((topic) => topic.domainId === domain.id).length)}</span>
               </li>
             ))}
           </ol>

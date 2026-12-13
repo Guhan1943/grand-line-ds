@@ -2,6 +2,7 @@ import { Bell, Compass, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AppNavigation } from "@/components/app-navigation";
+import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/features/workspace-services/search-navigation";
 import { defaultPreferences } from "@/features/workspace-services/preferences";
 import { getPreferences, unreadNotifications } from "@/features/workspace-services/service";
@@ -42,7 +43,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="app-content" id="main-content" tabIndex={-1}>{children}</main>
+      <main className="app-content" id="main-content" tabIndex={-1}><PageTransition>{children}</PageTransition></main>
     </div>
   );
 }

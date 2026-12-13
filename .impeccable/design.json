@@ -1,21 +1,507 @@
 {
   "schemaVersion": 2,
-  "components": [
-    {"name":"Primary action","kind":"button","refersTo":"button-primary","description":"The main next action on a learning page.","html":"<button class=\"ds-button\">Continue learning <span aria-hidden=\"true\">→</span></button>","css":".ds-button{background:#77e0c2;color:#071119;border:1px solid #77e0c2;border-radius:9px;padding:10px 16px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease}.ds-button:hover{background:#93ead2;border-color:#93ead2}.ds-button:focus-visible{outline:2px solid #e7c783;outline-offset:3px}"},
-    {"name":"Secondary action","kind":"button","refersTo":"button-secondary","description":"A supporting action with quiet emphasis.","html":"<button class=\"ds-button-secondary\">Browse curriculum</button>","css":".ds-button-secondary{background:#0b1b25;color:#edf7f8;border:1px solid rgba(190,226,238,.2);border-radius:9px;padding:10px 16px;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;transition:border-color .16s ease}.ds-button-secondary:hover{border-color:#77e0c2}.ds-button-secondary:focus-visible{outline:2px solid #e7c783;outline-offset:3px}"},
-    {"name":"Learning panel","kind":"card","refersTo":"card","description":"A bordered, low-noise content surface.","html":"<section class=\"ds-panel\"><h2>Pick up where you left off</h2><p>Continue your current lesson.</p></section>","css":".ds-panel{background:rgba(15,32,43,.9);color:#edf7f8;border:1px solid rgba(190,226,238,.16);border-radius:12px;padding:22px;font:400 15px/1.55 system-ui,sans-serif}.ds-panel h2{font-size:18px;line-height:1.3;margin:0 0 8px}.ds-panel p{color:#9db4bc;margin:0}"},
-    {"name":"Status chip","kind":"chip","refersTo":"chip","description":"A concise status label with text and subtle color.","html":"<span class=\"ds-chip\">In progress</span>","css":".ds-chip{display:inline-flex;align-items:center;background:#0b1b25;color:#9db4bc;border:1px solid rgba(190,226,238,.2);border-radius:999px;padding:5px 10px;font:600 12px/1.3 system-ui,sans-serif}"}
-  ],
+  "generatedAt": "2026-12-12T20:50:03+00:00",
+  "title": "Design System: Grand Line DSA",
   "extensions": {
-    "breakpoints": [{"name":"tablet","value":"760px"},{"name":"wide","value":"1050px"}],
-    "themes": {"dark":{"background":"#071119","text":"#edf7f8","accent":"#77e0c2"},"light":{"background":"#f3f6f7","text":"#17252e","accent":"#277b68"}}
+    "colorMeta": {
+      "run-key": {
+        "role": "primary",
+        "displayName": "RUN Key Yellow",
+        "canonical": "oklch(83.3% 0.153 89.1)",
+        "tonalRamp": [
+          "#120a00",
+          "#322200",
+          "#563e00",
+          "#7e5b00",
+          "#a77b00",
+          "#c4a13e",
+          "#e1c781",
+          "#ffedbe"
+        ]
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink (var --accent-teal, dark)",
+        "canonical": "oklch(83.4% 0.117 87.4)",
+        "tonalRamp": [
+          "#100a00",
+          "#302302",
+          "#533f06",
+          "#785d0d",
+          "#a07d1b",
+          "#bea25e",
+          "#ddc794",
+          "#fcedca"
+        ]
+      },
+      "light-amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink (var --accent-teal, light)",
+        "canonical": "oklch(44.0% 0.090 83.6)",
+        "tonalRamp": [
+          "#100a02",
+          "#2e230c",
+          "#503f1b",
+          "#755d2c",
+          "#9c7d3f",
+          "#bba271",
+          "#dac7a1",
+          "#fbedd3"
+        ]
+      },
+      "signal-cyan": {
+        "role": "secondary",
+        "displayName": "Signal Cyan",
+        "canonical": "oklch(77.1% 0.110 208.6)",
+        "tonalRamp": [
+          "#000e11",
+          "#002b32",
+          "#004c56",
+          "#006f7c",
+          "#0094a5",
+          "#5ab5c2",
+          "#95d6e0",
+          "#ccf8ff"
+        ]
+      },
+      "ch1": {
+        "role": "tertiary",
+        "displayName": "CH1 Foundations",
+        "canonical": "oklch(68.0% 0.125 88.3)",
+        "tonalRamp": [
+          "#110a00",
+          "#302300",
+          "#533f00",
+          "#795d00",
+          "#a17d03",
+          "#bfa258",
+          "#dec790",
+          "#fdedc7"
+        ]
+      },
+      "ch2": {
+        "role": "tertiary",
+        "displayName": "CH2 Data Structures",
+        "canonical": "oklch(64.7% 0.112 214.4)",
+        "tonalRamp": [
+          "#000e12",
+          "#002b34",
+          "#004b59",
+          "#006e81",
+          "#0092ab",
+          "#5bb4c7",
+          "#95d5e5",
+          "#ccf7ff"
+        ]
+      },
+      "ch3": {
+        "role": "tertiary",
+        "displayName": "CH3 Algorithms",
+        "canonical": "oklch(63.7% 0.140 139.5)",
+        "tonalRamp": [
+          "#040f02",
+          "#132c0d",
+          "#264d1c",
+          "#3b702c",
+          "#529640",
+          "#7fb672",
+          "#add7a2",
+          "#dbf9d3"
+        ]
+      },
+      "ch4": {
+        "role": "tertiary",
+        "displayName": "CH4 Design Paradigms",
+        "canonical": "oklch(64.1% 0.137 292.0)",
+        "tonalRamp": [
+          "#0c0818",
+          "#261f40",
+          "#43386c",
+          "#63539b",
+          "#8571cc",
+          "#a698e4",
+          "#cac0fb",
+          "#efe8ff"
+        ]
+      },
+      "ch5": {
+        "role": "tertiary",
+        "displayName": "CH5 Complexity",
+        "canonical": "oklch(66.8% 0.147 52.8)",
+        "tonalRamp": [
+          "#170600",
+          "#3d1a01",
+          "#673104",
+          "#954a09",
+          "#c46518",
+          "#df8f5c",
+          "#f8b993",
+          "#ffe4c9"
+        ]
+      },
+      "ch6": {
+        "role": "tertiary",
+        "displayName": "CH6 Techniques",
+        "canonical": "oklch(62.5% 0.172 356.5)",
+        "tonalRamp": [
+          "#18040c",
+          "#401226",
+          "#6c2343",
+          "#9c3763",
+          "#cd4d85",
+          "#e87ea7",
+          "#ffadcb",
+          "#ffdbf0"
+        ]
+      },
+      "faceplate": {
+        "role": "neutral",
+        "displayName": "Graphite Faceplate",
+        "canonical": "oklch(24.8% 0.008 84.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#43423f",
+          "#63615d",
+          "#84827d",
+          "#a7a5a1",
+          "#cac9c6",
+          "#efeeec"
+        ]
+      },
+      "light-chassis": {
+        "role": "neutral",
+        "displayName": "Putty Chassis",
+        "canonical": "oklch(88.2% 0.016 90.2)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262521",
+          "#44423c",
+          "#646159",
+          "#868278",
+          "#a8a59c",
+          "#cbc9c2",
+          "#f0eeea"
+        ]
+      },
+      "display-glass": {
+        "role": "neutral",
+        "displayName": "Display Glass",
+        "canonical": "oklch(16.3% 0.008 181.7)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232625",
+          "#3f4342",
+          "#5d6261",
+          "#7d8483",
+          "#a1a6a5",
+          "#c6cac9",
+          "#ecefee"
+        ]
+      },
+      "ok": {
+        "role": "neutral",
+        "displayName": "Pass Green",
+        "canonical": "oklch(76.8% 0.134 138.9)",
+        "tonalRamp": [
+          "#040e03",
+          "#152c0e",
+          "#294c1e",
+          "#3e702f",
+          "#569543",
+          "#82b574",
+          "#afd7a3",
+          "#dcf8d4"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Fail Coral",
+        "canonical": "oklch(74.2% 0.125 27.6)",
+        "tonalRamp": [
+          "#160605",
+          "#3c1916",
+          "#66302a",
+          "#934840",
+          "#c16258",
+          "#dd8c82",
+          "#f7b7ae",
+          "#ffe2db"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page h1; the dashboard main-display title runs larger (clamp 28-46px)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and section h2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lesson prose at the 35em measure."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Rows, captions, metadata."
+      },
+      "legend": {
+        "displayName": "Legend",
+        "purpose": "Engraved uppercase label for a control or readout; never above a heading."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "Every measured number, mono tabular."
+      },
+      "mono-tag": {
+        "displayName": "Mono tag",
+        "purpose": "Channel tags, stamps, dates, position numbers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Java code in display-glass blocks and the Java Lab."
+      }
+    },
+    "shadows": [
+      {
+        "name": "key-depth",
+        "value": "inset 0 -2px 0 rgba(0,0,0,.22), 0 1px 1px rgba(0,0,0,.18)",
+        "purpose": "Keys sit proud; removed on press. Light theme: .16/.14."
+      },
+      {
+        "name": "recess",
+        "value": "inset 0 1px 2px rgba(0,0,0,.18)",
+        "purpose": "Fields sit recessed. Light theme: .1."
+      },
+      {
+        "name": "glass-inset",
+        "value": "inset 0 1px 3px rgba(0,0,0,.5)",
+        "purpose": "Display windows, with a 1px black border."
+      },
+      {
+        "name": "lamp-glow",
+        "value": "0 0 8px rgba(240,194,58,.75)",
+        "purpose": "Status lamp inside a display window only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-feedback",
+        "value": "120ms",
+        "purpose": "Hover/press/colour feedback; 0ms under reduced motion."
+      },
+      {
+        "name": "motion-reveal",
+        "value": "180ms",
+        "purpose": "Disclosure, menu and quiz-stage entry."
+      },
+      {
+        "name": "motion-progress",
+        "value": "180ms",
+        "purpose": "Progress changes; 0ms under reduced motion."
+      },
+      {
+        "name": "motion-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Easing for reveals, chevron rotation, stage-in."
+      },
+      {
+        "name": "trace-sweep",
+        "value": "900ms clip-path inset(0 100% 0 0) -> inset(0)",
+        "purpose": "Activity-trace signal sweeps left to right on draw; disabled under reduced motion."
+      },
+      {
+        "name": "stage-in",
+        "value": "opacity 0, translateY(6px), 180ms motion-out",
+        "purpose": "Quiz stage entry when the question changes."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-tabbar",
+        "value": "560px"
+      },
+      {
+        "name": "stack-panels",
+        "value": "760px"
+      },
+      {
+        "name": "lesson-single",
+        "value": "767px"
+      },
+      {
+        "name": "header-stack",
+        "value": "960px"
+      },
+      {
+        "name": "lesson-three-col",
+        "value": "1040px x 520px"
+      },
+      {
+        "name": "dashboard-front-panel",
+        "value": "1080px"
+      }
+    ],
+    "themes": {
+      "dark": "default :root",
+      "light": "[data-theme=light] on .app-frame, or prefers-color-scheme: light unless data-theme=dark; display windows and --key unchanged"
+    },
+    "keyboard": {
+      "step": "ArrowLeft / ArrowRight",
+      "jump": "Home / End",
+      "run": "Space (visualizer)",
+      "quizChoose": "1-n",
+      "quizNext": "Enter or ArrowRight",
+      "traceCursor": "arrows; PageUp/PageDown by week",
+      "guard": "ignore while typing (isTypingTarget)"
+    },
+    "constraints": [
+      "Fonts: DM Sans self-hosted (variable 100-1000) plus system mono stack only; the user declined downloading other fonts."
+    ]
   },
+  "components": [
+    {
+      "name": "RUN Key (primary)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action per view; yellow key that sits proud.",
+      "html": "<button class=\"ds-btn-run\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Resume lesson</button>",
+      "css": ".ds-btn-run{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid color-mix(in srgb,var(--key,#f0c23a) 70%,#000);border-radius:var(--r-key,4px);background:var(--key,#f0c23a);color:var(--key-ink,#17180f);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.01em;box-shadow:var(--key-depth,inset 0 -2px 0 rgba(0,0,0,.22),0 1px 1px rgba(0,0,0,.18));cursor:pointer;transition:background 120ms ease,transform 120ms ease,box-shadow 120ms ease}.ds-btn-run:hover{background:var(--key-hover,#f7d35f)}.ds-btn-run:active{box-shadow:none;transform:translateY(1px)}.ds-btn-run:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Key",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every non-primary action; raised faceplate key.",
+      "html": "<button class=\"ds-btn-secondary\">Trace it in the Java Lab</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:0 15px;border:1px solid var(--border-strong,rgba(236,232,223,.24));border-radius:var(--r-key,4px);background:var(--surface-raised,#2c2a25);color:var(--foreground,#ece8df);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:13px;font-weight:700;box-shadow:var(--key-depth,inset 0 -2px 0 rgba(0,0,0,.22),0 1px 1px rgba(0,0,0,.18));cursor:pointer;transition:background 120ms ease,border-color 120ms ease,transform 120ms ease}.ds-btn-secondary:hover{border-color:color-mix(in srgb,var(--foreground,#ece8df) 40%,transparent);background:color-mix(in srgb,var(--foreground,#ece8df) 6%,var(--surface-raised,#2c2a25))}.ds-btn-secondary:active{box-shadow:none;transform:translateY(1px)}.ds-btn-secondary:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:3px}"
+    },
+    {
+      "name": "Step Keys",
+      "kind": "custom",
+      "refersTo": "step-key",
+      "description": "Shared stepper cluster: back, RUN, forward. Keyboard: arrows step, Home/End, Space runs.",
+      "html": "<div class=\"ds-step-keys\"><button class=\"ds-step-key\" aria-label=\"Previous step\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"4\"/><polygon points=\"14 20 4 12 14 4 14 20\"/></svg></button><button class=\"ds-step-key ds-step-run\" aria-label=\"Run\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg></button><button class=\"ds-step-key\" aria-label=\"Next step\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><line x1=\"6\" y1=\"4\" x2=\"6\" y2=\"20\"/><polygon points=\"10 4 20 12 10 20 10 4\"/></svg></button></div>",
+      "css": ".ds-step-keys{display:flex;gap:6px}.ds-step-key{display:inline-flex;min-width:44px;min-height:42px;align-items:center;justify-content:center;padding:0 10px;border:1px solid var(--border-strong,rgba(236,232,223,.24));border-radius:var(--r-key,4px);background:var(--surface-raised,#2c2a25);color:var(--foreground,#ece8df);box-shadow:var(--key-depth,inset 0 -2px 0 rgba(0,0,0,.22),0 1px 1px rgba(0,0,0,.18));cursor:pointer;transition:background 120ms ease,transform 120ms ease}.ds-step-key:hover{background:color-mix(in srgb,var(--foreground,#ece8df) 7%,var(--surface-raised,#2c2a25))}.ds-step-key:active{box-shadow:none;transform:translateY(1px)}.ds-step-key:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:3px}.ds-step-run{padding:0 16px;border-color:color-mix(in srgb,var(--key,#f0c23a) 70%,#000);background:var(--key,#f0c23a);color:var(--key-ink,#17180f)}.ds-step-run:hover{background:var(--key-hover,#f7d35f)}"
+    },
+    {
+      "name": "Display Window",
+      "kind": "card",
+      "refersTo": "display-window",
+      "description": "Dark graticule glass for live state; stays dark in both themes.",
+      "html": "<div class=\"ds-display\"><p class=\"ds-display-title\">What is a Stack?</p><p class=\"ds-display-meta\">Stacks <span>Lesson 1 of 7</span></p></div>",
+      "css": ".ds-display{padding:24px;border:1px solid #000;border-radius:var(--r-panel,6px);background-color:var(--display,#0a0f0e);background-image:linear-gradient(var(--display-line,rgba(220,235,226,.08)) 1px,transparent 1px),linear-gradient(90deg,var(--display-line,rgba(220,235,226,.08)) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5);color:var(--display-ink,#dcebe2);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;}.ds-display-title{margin:0 0 10px;color:#f4f8f5;font-size:40px;font-weight:720;letter-spacing:-.03em;line-height:1.05}.ds-display-meta{margin:0;font-size:14px}.ds-display-meta span{margin-left:16px;color:var(--display-dim,#8ea198)}"
+    },
+    {
+      "name": "Readout",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Engraved legend over a mono tabular measured value.",
+      "html": "<dl class=\"ds-readouts\"><div><dt>Core lessons</dt><dd>12<small>/193</small></dd></div><div><dt>Study time · 30 days</dt><dd>84 min</dd></div></dl>",
+      "css": ".ds-readouts{margin:0;border:1px solid var(--border,rgba(236,232,223,.12));border-radius:var(--r-panel,6px);background:var(--surface,#23211d);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;}.ds-readouts div{display:grid;gap:3px;padding:13px 18px}.ds-readouts div+div{border-top:1px solid var(--border,rgba(236,232,223,.12))}.ds-readouts dt{color:var(--muted,#aaa498);font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase}.ds-readouts dd{margin:0;color:var(--foreground,#ece8df);font-family:var(--font-mono,ui-monospace,Menlo,Consolas,monospace);font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ds-readouts small{color:var(--muted,#aaa498);font-size:1em;font-weight:500}"
+    },
+    {
+      "name": "State Stamp",
+      "kind": "chip",
+      "refersTo": "stamp",
+      "description": "Printed state mark; state is always a word.",
+      "html": "<span class=\"ds-stamp\">Not started</span> <span class=\"ds-stamp ds-stamp-prog\">In progress</span> <span class=\"ds-stamp ds-stamp-ok\">Mastered</span>",
+      "css": ".ds-stamp{display:inline-block;min-width:4.5rem;padding:2px 7px;border:1.5px solid var(--border-strong,rgba(236,232,223,.24));border-radius:3px;color:var(--muted,#aaa498);font-family:var(--font-mono,ui-monospace,Menlo,Consolas,monospace);font-size:11px;font-weight:700;line-height:1.4;letter-spacing:.04em;text-align:center;text-transform:uppercase}.ds-stamp-prog{border-color:var(--accent-gold,#f0c23a);color:var(--accent-gold,#f0c23a)}.ds-stamp-ok{border-color:var(--ok,#86c873);color:var(--ok,#86c873)}"
+    },
+    {
+      "name": "Phase Lane",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "One probe channel per phase: CH tag + name, topic segments, done/total readout.",
+      "html": "<div class=\"ds-lane\" style=\"--lane:var(--ch2,#0e9fb8)\"><span class=\"ds-lane-name\"><span class=\"ds-ch\">CH2</span>Data Structures</span><span class=\"ds-segs\"><a href=\"#\" aria-label=\"Arrays, 3 of 4\"><span style=\"width:75%\"></span></a><a href=\"#\" aria-label=\"Stacks, 1 of 7\"><span style=\"width:14%\"></span></a><a href=\"#\" aria-label=\"Queues, 0 of 5\"><span style=\"width:0\"></span></a></span><span class=\"ds-lane-readout\">4/16</span></div>",
+      "css": ".ds-lane{display:grid;grid-template-columns:13rem minmax(0,1fr) 4.5rem;align-items:center;gap:14px;min-height:46px;border-top:1px solid var(--border,rgba(236,232,223,.12));color:var(--foreground,#ece8df);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;}.ds-lane-name{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:650}.ds-ch{min-width:38px;padding:1px 5px;border:1.5px solid var(--lane);border-radius:3px;font-family:var(--font-mono,ui-monospace,Menlo,Consolas,monospace);font-size:10px;font-weight:700;line-height:1.3;text-align:center}.ds-segs{display:flex;gap:3px}.ds-segs a{flex:1;display:block;height:18px;border-radius:2px;background:color-mix(in srgb,var(--lane) 20%,transparent);transition:transform 120ms ease,background 120ms ease}.ds-segs a>span{display:block;height:100%;border-radius:inherit;background:var(--lane)}.ds-segs a:hover,.ds-segs a:focus-visible{background:color-mix(in srgb,var(--lane) 36%,transparent);transform:scaleY(1.25)}.ds-segs a:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:3px}.ds-lane-readout{color:var(--muted,#aaa498);font-family:var(--font-mono,ui-monospace,Menlo,Consolas,monospace);font-size:13px;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Recessed Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Shared text input/select/textarea, sunk into the faceplate.",
+      "html": "<label class=\"ds-field-label\">Search<input class=\"ds-field\" type=\"search\" placeholder=\"Binary search\"></label>",
+      "css": ".ds-field-label{display:grid;gap:5px;color:var(--muted,#aaa498);font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;font-size:11px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}.ds-field{min-height:42px;padding:8px 10px;border:1px solid var(--border-strong,rgba(236,232,223,.24));border-radius:var(--r-key,4px);background:color-mix(in srgb,var(--background,#1b1a17) 70%,var(--surface,#23211d));box-shadow:var(--recess,inset 0 1px 2px rgba(0,0,0,.18));color:var(--foreground,#ece8df);caret-color:var(--ring,#f0c23a);font:inherit;font-size:14px;letter-spacing:normal;text-transform:none}.ds-field:hover{border-color:color-mix(in srgb,var(--foreground,#ece8df) 34%,transparent)}.ds-field:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:1px}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Faceplate header links; current page gets raised faceplate and a yellow key underline.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" aria-current=\"page\" href=\"#\">Dashboard</a><a class=\"ds-nav-link\" href=\"#\">Curriculum</a><a class=\"ds-nav-link\" href=\"#\">Practice</a><a class=\"ds-nav-link\" href=\"#\">Quizzes</a></nav>",
+      "css": ".ds-nav{display:flex;gap:4px;padding:10px;background:var(--surface,#23211d);box-shadow:0 1px 0 var(--border,rgba(236,232,223,.12));font-family:'DM Sans',ui-sans-serif,system-ui,sans-serif;}.ds-nav-link{position:relative;display:flex;min-height:44px;align-items:center;padding:0 10px;border:1px solid transparent;border-radius:var(--r-key,4px);color:var(--muted,#aaa498);font-size:13px;font-weight:550;text-decoration:none;transition:color 160ms ease,background 160ms ease,border-color 160ms ease}.ds-nav-link:hover,.ds-nav-link[aria-current=page]{border-color:var(--border,rgba(236,232,223,.12));background:var(--surface-raised,#2c2a25);color:var(--foreground,#ece8df)}.ds-nav-link[aria-current=page]::after{content:'';position:absolute;left:10px;right:10px;bottom:4px;height:2px;border-radius:2px;background:var(--key,#f0c23a)}.ds-nav-link:focus-visible{outline:2px solid var(--ring,#f0c23a);outline-offset:3px}"
+    }
+  ],
   "narrative": {
-    "northStar":"The Algorithm Navigator",
-    "overview":"Grand Line DSA is a calm, focused workspace for learners studying data structures and algorithms in Java. The interface should make the next useful action easy to find, keep lesson content readable, and make algorithm state visible through purposeful visualization. The voice is clear and encouraging, with concise technical language.\n\nThe visual language follows the current sea-slate theme: dark blue-green surfaces, quiet borders, teal for active learning and gold for wayfinding. A light theme remains available and must preserve the same hierarchy. Use the established theme variables instead of introducing page-specific colors.",
-    "keyCharacteristics":["Learning-first hierarchy with a clear next action.","Teal and gold accents used sparingly for status and direction.","Calm, layered surfaces with readable borders."],
-    "rules":[],
-    "dos":["Do make the current lesson and next useful action immediately visible.","Do derive counts, status, and activity from saved curriculum and learner data.","Do preserve dark and light theme behavior and visible keyboard focus.","Do keep Java code and algorithm data in monospace contexts only."],
-    "donts":["Don't invent progress, timestamps, or curriculum coverage.","Don't turn every section into a same-sized icon card.","Don't add decorative gradients, glass, or shadows to ordinary content surfaces.","Don't use color as the only way to communicate learning status."]
+    "northStar": "The Bench Instrument",
+    "overview": "The workspace is a logic analyzer and oscilloscope front panel. A warm graphite chassis (warm putty in light) holds matte faceplate panels; live state appears in dark graticule display windows; one yellow RUN key starts the main action; every measured number is a tabular readout; finished and in-progress work carries a stamped mark. Each curriculum phase is a probe channel with a fixed colour.\n\nDensity is high and orderly: hairline rules divide content, and depth comes from tone, keys that sit proud and fields that sit recessed. Shadows are not used to make things float. The system refuses the category default of equal stat cards, rounded white tiles and a teal accent. Both themes keep the same hierarchy, and display windows stay dark in both.",
+    "keyCharacteristics": [
+      "Graphite or putty chassis, faceplate panels, 6px corners, hairline borders.",
+      "Dark graticule display windows for live state (next lesson, activity trace, quiz result, code), in both themes.",
+      "One yellow RUN key per view; amber ink for every other interactive element.",
+      "Monospace tabular readouts for measured numbers, dates and channel tags. Everything else is DM Sans.",
+      "Six fixed phase channels (CH1 to CH6), always labelled, never identified by colour alone.",
+      "One stepping grammar for every stepper: front-panel keys plus ← → Home End Space."
+    ],
+    "rules": [
+      {
+        "name": "The One Key Rule",
+        "body": "Each view has at most one yellow key. Every other action is a secondary key or an amber link.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reserved Cyan Rule",
+        "body": "Cyan means signal, either the measured trace or the CH2 channel. It never marks a link, a button or a selection.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Channel Rule",
+        "body": "Phase n is always `--ch{n}`, in every surface. A channel colour always appears with its `CH n` tag and the phase name.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readout Rule",
+        "body": "Every measured number (counts, minutes, n/m, scores, dates) is set in `--font-mono` with tabular figures. Prose and labels never use mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Measure Rule",
+        "body": "Lesson prose never runs wider than `--lesson-measure` (35em). Code, tables and problem lists may use the full column width.",
+        "section": "typography"
+      },
+      {
+        "name": "The Proud and Recessed Rule",
+        "body": "Controls you press sit proud. Fields you type into sit recessed. Everything else is flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put live state in a display window and keep it dark in both themes.",
+      "**Do** use one RUN key (`.button-primary` / `.step-key-run`) per view, and secondary keys for everything else.",
+      "**Do** use `var(--accent-teal)` (amber ink) for links and interactive emphasis, and `var(--ring)` for focus.",
+      "**Do** set every measured number in `--font-mono` with tabular figures, with a muted `<small>` denominator.",
+      "**Do** colour phase n with `--ch{n}` and always print its `CH n` tag and phase name beside it.",
+      "**Do** print state as a word on a stamp (IN PROGRESS, MASTERED, PASS), never as a colour alone.",
+      "**Do** reuse `.step-keys` and the ← → Home End Space / 1–n Enter grammar for any new stepper, and skip shortcuts while focus is in a text field.",
+      "**Do** keep lesson prose at the 35em measure and touch targets at 44px or more.",
+      "**Do** use the motion tokens (`--motion-feedback` 120ms, `--motion-reveal` 180ms, `--motion-out`) and respect both `prefers-reduced-motion` and the in-app reduce-motion setting."
+    ],
+    "donts": [
+      "**Don't** use cyan for links, buttons or selection. It belongs to the CH2 channel and the trace signal.",
+      "**Don't** add a second yellow key, or yellow fills beyond the key, the selected number key and the current-nav underline.",
+      "**Don't** use drop shadows to lift panels. Depth is key depth, recess or glass inset only.",
+      "**Don't** place a legend or small caps label above a page or section heading as a kicker.",
+      "**Don't** reassign or reorder channel colours per page.",
+      "**Don't** add webfonts. DM Sans and the system mono stack are the whole type system.",
+      "**Don't** build rows of equal stat cards or rounded white tiles. Measured values go in a readout column or strip.",
+      "**Don't** hard-code hex values in new modules when a token exists. Display-window colours are the only literals allowed."
+    ]
   }
 }

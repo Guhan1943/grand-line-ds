@@ -58,7 +58,7 @@ export function LessonCurriculum({ chapter, lessonId, topicTitle, topicStatus, l
         {chapters.map((items) => (
           <details key={items[0].id} className={styles.chapter} open={items[0].chapterNumber === chapter || chapters.length === 1}>
             <summary>
-              <span><small>Chapter {items[0].chapterNumber}</small>{items[0].chapterTitle}</span>
+              <span><span className={styles.chapterNumber}>{items[0].chapterNumber}</span>{items[0].chapterTitle}</span>
               <ChevronDown aria-hidden="true" size={15} />
             </summary>
             <ol className={styles.lessons}>

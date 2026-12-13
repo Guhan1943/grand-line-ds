@@ -5,7 +5,7 @@ import { visualizations } from "@/features/visualizations/trace";
 import { ArrowDown, ArrowLeft, ArrowRight, BookOpenText, ChevronRight, CircleHelp, CirclePlay, CodeXml } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { curriculumManifest, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getPracticeLessonsForTopic, getTopic } from "@/lib/curriculum";
+import { curriculumManifest, describeRelatedLesson, getLesson, getLessonHref, getLessonsForTopic, getLessonTopicId, getNextTopic, getPracticeLessonsForTopic, getTopic } from "@/lib/curriculum";
 import { lessonContentModules } from "@/lib/lesson-content.generated";
 import { guidedPractice } from "@/features/curriculum/guided-practice/content";
 import { GuidedPracticePanel } from "@/features/curriculum/guided-practice/panel";
@@ -87,7 +87,11 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
   const independentCheck = challengeDefinitions.find((challenge) =>
     isIndependentCheck(challenge) && challenge.relatedLessonIds.includes(lesson.id));
   const independentLink = independentCheck ? { href: "/practice/" + independentCheck.id, title: independentCheck.title } : undefined;
+  const relatedInfo = !isCoreLesson && topic ? describeRelatedLesson(lesson.id, topic.id) : undefined;
   const javaExample = getLessonJavaExample(lesson.id);
+  const javaToolkit = getLesson("1.29");
+  const needsJavaToolkit = Boolean(javaToolkit && javaExample && lesson.id !== javaToolkit.id
+    && /\b(HashMap|HashSet|TreeMap|ArrayDeque|PriorityQueue|Comparator|StringBuilder|ArrayList|LinkedList)\b/.test(javaExample.source));
   const lessonVisualizations = Object.entries(visualizations).filter(([, entry]) => entry.lessonId === lesson.id);
 
   const heading = (
@@ -117,7 +121,7 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
 
   const metadata = (
     <div className="lesson-meta">
-      <span><BookOpenText aria-hidden="true" size={14} />{isCoreLesson ? `Lesson ${lessonIndex + 1} of ${coreLessons.length}` : "Related reading"}</span>
+      <span><BookOpenText aria-hidden="true" size={14} />{isCoreLesson ? `Lesson ${lessonIndex + 1} of ${coreLessons.length}` : relatedInfo?.label ?? "Related reading"}</span>
     </div>
   );
 
@@ -149,6 +153,9 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
       )}
       {isCoreLesson ? (
         <nav aria-labelledby="lesson-next-up-heading" className="lesson-next-up">
+          {userId && completed !== null && (
+            <LessonCompletion initialCompleted={completed} lessonId={lesson.id} topicId={topicId} variant="rail" />
+          )}
           <h2 id="lesson-next-up-heading"><CirclePlay aria-hidden="true" size={16} />{next ? "Next lesson" : "Next up"}</h2>
           {next && nextLessonHref ? (
             <Link aria-label={`Continue to ${next.title}`} className="lesson-next-link" href={nextLessonHref}>
@@ -185,6 +192,15 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
           <GuidedPracticePanel practice={practice} prerequisites={prerequisites}
             quiz={quizLink} independent={independentLink} />
         )}
+        {relatedInfo && topic && (
+          <aside aria-label="About this lesson" className="related-lesson-note">
+            {relatedInfo.kind === "optional" ? (
+              <p><strong>Optional deep dive.</strong> This lesson extends {topic.title}. The topic&apos;s knowledge check and mastery do not depend on it, so skip it if you want to stay on the core path. It has no completion button and is not counted in your progress. <Link href={`/topics/${topic.id}`}>Back to the core lessons</Link></p>
+            ) : (
+              <p><strong>Taught in {relatedInfo.owner.title}.</strong> This is a core lesson of another topic and is linked here because it connects to {topic.title}. To count it toward progress, open it from <Link href={getLessonHref(lesson.id)}>{relatedInfo.owner.title}</Link>.</p>
+            )}
+          </aside>
+        )}
         <div className="lesson-content" id="lesson-body">
           <Content />
           {!practice && <LessonReview id={lesson.id} quiz={quizLink} independent={independentLink} />}
@@ -198,10 +214,15 @@ export default async function LessonPage({ params, searchParams }: LessonPagePro
             ))}
           </nav>
         )}
+        {needsJavaToolkit && javaToolkit && (
+          <p className="lesson-java-refresher">
+            Unsure about the Java collections in this example? <Link href={getLessonHref(javaToolkit.id)}>{javaToolkit.title}</Link> covers them.
+          </p>
+        )}
         {javaExample && <div id="lesson-java-lab" tabIndex={-1}><JavaLab embedded userId={userId} lessonExample={javaExample} key={lesson.id} /></div>}
 
         {userId && isCoreLesson && completed !== null && (
-          <LessonCompletion lessonId={lesson.id} topicId={topicId} initialCompleted={completed} />
+          <LessonCompletion lessonId={lesson.id} topicId={topicId} initialCompleted={completed} topicTitle={topic?.title} />
         )}
 
         {finishesTopic && topic && (

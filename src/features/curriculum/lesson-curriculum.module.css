@@ -59,7 +59,7 @@
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--r-key);
   background: transparent;
   padding: 6px;
   color: var(--foreground);
@@ -75,12 +75,12 @@
   display: none;
 }
 
-.chapter summary small {
-  display: block;
-  margin-bottom: 1px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
+.chapterNumber {
+  display: inline-block;
+  min-width: 2.4em;
+  margin-inline-end: 6px;
+  color: var(--accent-gold);
+  font: 600 11px var(--font-mono);
 }
 
 .chapter summary > svg,
@@ -122,7 +122,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--r-key);
   padding: 7px;
   color: var(--foreground);
   font-size: 13px;

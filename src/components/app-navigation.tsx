@@ -1,7 +1,7 @@
 "use client";
 
-import { BookOpenText, Bookmark, ChartNoAxesColumn, ChevronDown, CircleHelp, CodeXml, LayoutDashboard, LogIn, LogOut, StickyNote } from "lucide-react";
-import Link from "next/link";
+import { BookOpenText, Bookmark, ChartNoAxesColumn, ChevronDown, CircleHelp, CodeXml, LayoutDashboard, LogIn, LogOut, SquareTerminal, StickyNote } from "lucide-react";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -9,17 +9,33 @@ import { signOutAction } from "@/features/auth/actions";
 
 const dashboard = { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard };
 const signIn = { href: "/login", label: "Sign in", Icon: LogIn };
+const practice = { href: "/practice", label: "Practice", Icon: CodeXml };
 const learningLinks = [
   { href: "/curriculum", label: "Curriculum", Icon: BookOpenText },
-  { href: "/quizzes", label: "Quizzes", Icon: CircleHelp },
-];
-const practice = { href: "/practice", label: "Practice", Icon: CodeXml };
-const libraryLinks = [
   practice,
+  { href: "/quizzes", label: "Quizzes", Icon: CircleHelp },
+  { href: "/visualizer", label: "Java Lab", Icon: SquareTerminal },
+];
+const libraryLinks = [
   { href: "/visualizations", label: "Visualizations", Icon: ChartNoAxesColumn },
   { href: "/bookmarks", label: "Bookmarks", Icon: Bookmark },
   { href: "/notes", label: "Notes", Icon: StickyNote },
 ];
+
+/**
+ * The current-tab marker. Every tab renders one, and CSS fades and grows it on the tab that
+ * becomes current while the old one fades out. It never travels across the other tabs, so no
+ * label is ever covered mid-switch.
+ */
+function ActiveIndicator() {
+  return <span aria-hidden="true" className="app-nav-indicator" />;
+}
+
+/** A soft pulse on the tab you clicked while its page is still loading. */
+function PendingHint() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden="true" className="app-nav-pending" data-pending={pending || undefined} />;
+}
 
 function SignOutButton() {
   const { pending } = useFormStatus();
@@ -46,6 +62,8 @@ export function AppNavigation({ signedIn }: { signedIn: boolean }) {
       <Link aria-current={active ? "page" : undefined} className="app-nav-link" href={href} key={href} onClick={() => setMenuOpen(false)}>
         <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
         <span>{label}</span>
+        <ActiveIndicator />
+        <PendingHint />
       </Link>
     );
   }
@@ -65,7 +83,6 @@ export function AppNavigation({ signedIn }: { signedIn: boolean }) {
       <div className="app-nav-primary">
         {signedIn && renderLink(dashboard)}
         {learningLinks.map(renderLink)}
-        {!signedIn && renderLink(practice)}
         {!signedIn && renderLink(signIn)}
       </div>
       {signedIn && <>

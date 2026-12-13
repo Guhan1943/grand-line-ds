@@ -53,12 +53,13 @@
 
     { id: "complexity-classes", title: "Complexity Classes and Reductions", domainId: "complexity-theory" },
     { id: "bitwise-programming", title: "Bitwise Programming", domainId: "programming-techniques", entryLessonId: "21.2" },
-    { id: "general-programming", title: "General Programming Questions", domainId: "programming-techniques" }
+    { id: "general-programming", title: "General Programming Questions", domainId: "programming-techniques" },
+    { id: "interview-patterns", title: "Interview Patterns (Supplement)", domainId: "programming-techniques", entryLessonId: "21.4" }
   ];
 
   // The guided path is independent of the many-to-many discovery tags below.
   var coreLessons = {
-    "programming-basics": ["1.1", "1.2"],
+    "programming-basics": ["1.1", "1.2", "1.29"],
     "algorithm-fundamentals": ["1.5"],
     "data-structure-fundamentals": ["1.3", "1.4"],
     "algorithm-analysis": ["1.6", "1.7", "1.8", "1.9", "1.10", "1.11", "1.12", "1.13", "1.14", "1.15", "1.16", "1.19", "1.21"],
@@ -89,7 +90,8 @@
     "dynamic-programming": ["19.1", "19.2", "19.3", "19.4", "19.5", "19.6", "19.7", "19.8", "19.9"],
     "complexity-classes": ["20.1", "20.2", "20.3", "20.4", "20.5", "20.6", "20.7", "20.8"],
     "bitwise-programming": ["21.2"],
-    "general-programming": ["21.1", "21.3"]
+    "general-programming": ["21.1", "21.3"],
+    "interview-patterns": ["21.4", "21.5", "21.6", "21.7", "21.8"]
   };
 
   // Chapter defaults provide broad coverage. Explicit section mappings below
@@ -115,12 +117,13 @@
     18: ["divide-and-conquer"],
     19: ["dynamic-programming"],
     20: ["complexity-classes"],
-    21: ["general-programming"]
+    21: ["general-programming", "interview-patterns"]
   };
 
   var sectionTopics = {
     "1.1": ["programming-basics"],
     "1.2": ["programming-basics"],
+    "1.29": ["programming-basics"],
     "1.3": ["data-structure-fundamentals"],
     "1.4": ["data-structure-fundamentals"],
     "1.5": ["algorithm-fundamentals"],
@@ -363,7 +366,12 @@
 
     "21.1": ["general-programming"],
     "21.2": ["bitwise-programming"],
-    "21.3": ["general-programming"]
+    "21.3": ["general-programming"],
+    "21.4": ["interview-patterns"],
+    "21.5": ["interview-patterns"],
+    "21.6": ["interview-patterns"],
+    "21.7": ["interview-patterns"],
+    "21.8": ["interview-patterns"]
   };
 
   function getTopicIds(sectionId, chapterNumber) {

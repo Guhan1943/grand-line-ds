@@ -68,7 +68,7 @@ export function BackupControls() {
   }
 
   return (
-    <section className={styles.panel} aria-labelledby="restore-heading">
+    <section className={`card ${styles.panel}`} aria-labelledby="restore-heading">
       <h2 id="restore-heading">Restore a backup</h2>
       <form className={styles.filters} onSubmit={(event) => { event.preventDefault(); void request("preview"); }}>
         <label>Backup file<input ref={file} name="backup" type="file" accept=".json,application/json" required disabled={pending}

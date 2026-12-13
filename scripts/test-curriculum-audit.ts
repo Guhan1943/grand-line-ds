@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { insertSolutions } from "./lib/problem-solutions.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,10 +18,14 @@ const entries = {
 const legacyEntries: Record<string, string> = { "string-data-structures": "15.8", "graph-algorithms": "9.1" };
 
 const legacy = vm.createContext({ window: {} });
-for (const file of ["curriculum", "topic-taxonomy", "concept-registry", "practice-walkthroughs", "problem-set-catalog", "problem-set-java-examples"]) {
+for (const file of ["curriculum", "topic-taxonomy", "concept-registry", "practice-walkthroughs", "problem-set-catalog", "problem-set-java-examples", "problem-java-solutions"]) {
   vm.runInContext(readFileSync(join("content", file + ".js"), "utf8"), legacy, { filename: file });
 }
 const source = legacy.window;
+// The exporter adds each problem's Java solution to the catalog HTML, so compare against that result.
+for (const [section, specs] of Object.entries(source.GRAND_LINE_PROBLEM_SOLUTIONS ?? {})) {
+  source.GRAND_LINE_PROBLEM_SETS[section] = insertSolutions(source.GRAND_LINE_PROBLEM_SETS[section], section, specs as never, source.GRAND_LINE_PROBLEM_CODE[section]);
+}
 const mdx = new Map<string, string>();
 const modules = readFileSync("src/lib/lesson-content.generated.ts", "utf8");
 for (const lesson of manifest.lessons) {
@@ -29,7 +34,7 @@ for (const lesson of manifest.lessons) {
   assert(modules.includes('"../../' + lesson.contentPath + '"'), lesson.contentPath);
   assert(lesson.topicIds.every((topicId) => getTopic(topicId)));
 }
-assert.equal(mdx.size, 225);
+assert.equal(mdx.size, 231);
 for (const [topic, id] of Object.entries(entries)) {
   const [entry] = getLessonsForTopic(topic);
   assert.equal(entry.id, id, topic);
@@ -73,7 +78,7 @@ assert.match(firstLinkedListProblems[2], /<article id="practice-problem-3"[^>]*>
 for (const [id, code] of Object.entries(source.GRAND_LINE_PROBLEM_CODE)) {
   assert(mdx.get(id)?.includes("problemJavaCode={" + JSON.stringify(code) + "}"), id);
 }
-console.log("Verified 225 lesson files, core and related lesson order, 15 topic entries, and 692 numbered problems.");
+console.log("Verified 231 lesson files, core and related lesson order, 15 topic entries, and 692 numbered problems.");
 
 function lessonProperty(id: string, attribute: "traceHtml" | "javaCode") {
   const value = mdx.get(id)?.match(new RegExp(String.raw` ${attribute}=\{("(?:[^"\\]|\\.)*")\}`))?.[1];

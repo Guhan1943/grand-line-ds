@@ -7,7 +7,7 @@ import { getLessonJavaExample } from "../src/features/java-lab/lesson-example";
 const lessonIds = new Set(manifest.lessons.map(({ id }) => id));
 const currentGuides = new Set(Object.keys(guidedPractice));
 const reviews = Object.entries(lessonReviews);
-assert.equal(reviews.length, 203);
+assert.equal(reviews.length, 209);
 assert.equal(lessonReviewBatches.flatMap(Object.keys).length, reviews.length, "A lesson occurs in multiple batches");
 assert.deepEqual(new Set([...currentGuides, ...Object.keys(lessonReviews)]), lessonIds);
 assert.equal(algorithmHintBatches.flatMap(Object.keys).length, Object.keys(algorithmHints).length);
@@ -44,4 +44,4 @@ function visit(id: string) {
   done.add(id);
 }
 for (const id of lessonIds) visit(id);
-console.log("Verified 203 lesson reviews, 225 unique coverage records and an acyclic prerequisite graph.");
+console.log("Verified 209 lesson reviews, 231 unique coverage records and an acyclic prerequisite graph.");

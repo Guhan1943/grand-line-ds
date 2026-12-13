@@ -1,19 +1,24 @@
-import { analyticsWindowDays } from "@/features/analytics/domain";
-import { getLearningAnalytics } from "@/features/analytics/service";
-import { ArrowRight, BookOpenText, Bookmark, ChartNoAxesColumn, CircleHelp, Compass, FlaskConical, History } from "lucide-react";
+import { CountUp } from "@/components/count-up";
+import { PhaseCourse, type PhaseSummary } from "@/features/dashboard/phase-course";
+import { formatStudyTime } from "@/features/analytics/domain";
+import { getActivityTrace, getLearningAnalytics } from "@/features/analytics/service";
+import { Bookmark, CalendarDays, ChevronRight, CircleHelp, Plus, Puzzle, RotateCcw, SquareTerminal, StickyNote, Zap } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { redirect } from "next/navigation";
 import { getProfile } from "@/features/workspace-services/service";
 import { auth } from "@/auth";
 import { getDashboardLearningData } from "@/features/progress/service";
-import { getDashboardQuizData } from "@/features/quizzes/service";
-import { curriculumManifest, getLesson, getLessonHref, getTopic } from "@/lib/curriculum";
+import { getQuizCatalog } from "@/features/quizzes/service";
+import { curriculumManifest, getLesson, getLessonHref, getPhaseShortTitle, getTopic } from "@/lib/curriculum";
 import { readOptionalLearningData } from "@/lib/prisma";
 import styles from "./dashboard.module.css";
 
 export const metadata = { title: "Dashboard · Grand Line DSA" };
 
 const activityDate = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+const weekday = new Intl.DateTimeFormat("en", { weekday: "narrow", timeZone: "UTC" });
+const weekdayLong = new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
 const progressStatus = { IN_PROGRESS: "In progress", STUDIED: "Studied", MASTERED: "Mastered" };
 
 export default async function DashboardPage() {
@@ -21,11 +26,12 @@ export default async function DashboardPage() {
   if (!session?.user) redirect("/login?callbackUrl=%2Fdashboard");
   if (!session.user.id) redirect("/login?callbackUrl=%2Fdashboard");
   const userId = session.user.id;
-  const [learning, quizzes, analytics, profile] = await Promise.all([
+  const [learning, quizCatalog, analytics, profile, trace] = await Promise.all([
     getDashboardLearningData(userId),
-    readOptionalLearningData(() => getDashboardQuizData(userId)),
+    readOptionalLearningData(() => getQuizCatalog()),
     readOptionalLearningData(() => getLearningAnalytics(userId)),
     readOptionalLearningData(() => getProfile(userId)),
+    readOptionalLearningData(() => getActivityTrace(userId)),
   ]);
   const resume = learning.resume;
   const progress = analytics?.topics.find(({ id }) => id === resume?.topicId);
@@ -44,153 +50,167 @@ export default async function DashboardPage() {
   const title = assessment?.title ?? (courseComplete ? "Core path complete" : lesson.title);
   const action = assessment ? "Review topic and take a check" : courseComplete ? "Review your activity" : continuing ? "Resume lesson" : resume ? "Start next lesson" : "Start lesson";
   const lessonNumber = (topic?.coreLessonIds.indexOf(lesson.id) ?? -1) + 1;
-  const completedPercent = Math.round(100 * learning.completedTopicCount / learning.topicCount);
+  const topicProgress = new Map(analytics?.topics.map((entry) => [entry.id, entry]));
+  const percent = (part: number, whole: number) => whole > 0 ? Math.round((100 * part) / whole) : 0;
   const name = (profile?.name ?? session.user.name)?.trim().split(/\s+/)[0];
+
+  const quizByTopic = new Map((quizCatalog ?? []).map((quiz) => [quiz.topicId, quiz]));
+  const topicHref = (entry: { id: string; nextLessonId?: string | null }) => entry.nextLessonId ? getLessonHref(entry.nextLessonId, entry.id) : "/topics/" + entry.id;
+  const phases: PhaseSummary[] = curriculumManifest.domains.map((phase, index) => {
+    const topics = curriculumManifest.topics.filter(({ domainId }) => domainId === phase.id).map((entry) => {
+      const stats = topicProgress.get(entry.id);
+      return {
+        id: entry.id, title: entry.title, completed: stats?.completed ?? 0, lessonCount: entry.coreLessonIds.length,
+        mastery: stats?.mastery ?? "Keep learning", quizPassed: stats?.quiz === "Passed", hasQuiz: quizByTopic.has(entry.id),
+        challenges: stats?.challenges ?? 0, masteredChallenges: stats?.masteredChallenges ?? 0,
+        href: topicHref({ id: entry.id, nextLessonId: stats ? stats.nextLessonId : entry.coreLessonIds[0] }),
+      };
+    });
+    const due = topics.find((entry) => entry.hasQuiz && !entry.quizPassed && entry.completed > 0) ?? topics.find((entry) => entry.hasQuiz && !entry.quizPassed);
+    const quiz = due && quizByTopic.get(due.id);
+    const shortTitle = getPhaseShortTitle(phase.id);
+    return { id: phase.id, title: phase.title, shortTitle, index, topics, nextCheck: quiz ? { title: quiz.title, href: "/quizzes/" + quiz.id } : null };
+  });
+  const currentPhase = curriculumManifest.domains.find(({ id }) => id === topic?.domainId)?.id ?? phases[0].id;
+  const days = trace ?? [];
+  const active = (day: (typeof days)[number]) => day.studySeconds > 0 || day.lessons > 0 || day.quizzes > 0;
+  const activeDays = days.filter(active).length;
+  const week = days.slice(-7);
+  const topicLessonsLeft = topic && !assessment && !courseComplete ? Math.max(0, topic.coreLessonIds.length - (topicProgress.get(topic.id)?.completed ?? 0)) : 0;
+  const checksDue = phases.flatMap(({ topics }) => topics).filter((entry) => entry.hasQuiz && !entry.quizPassed && entry.completed >= entry.lessonCount && entry.lessonCount > 0);
+  const nextCheck = phases.find(({ id }) => id === currentPhase)?.nextCheck ?? phases.find(({ nextCheck }) => nextCheck)?.nextCheck ?? null;
+  const challengesOpen = analytics ? analytics.challengeTotal - analytics.challengeCompleted : 0;
 
   return (
     <div className={styles.dashboard}>
-      <header className="page-heading">
-        <h1>Dashboard</h1>
-        {name && <p>Welcome{resume ? " back" : ""}, {name}.</p>}
+      <header className={styles.greeting}>
+        <h1><span>Welcome{resume ? " back" : ""},</span> {name ? name + "!" : "learner!"}</h1>
       </header>
 
-      <section aria-labelledby="resume-heading" className={styles.panel + " " + styles.resume}>
-        <div className={styles.resumeLesson}>
-          <div className={styles.lessonIcon}><BookOpenText size={24} aria-hidden="true" /></div>
-          <div>
-            <h2 id="resume-heading">{resume ? "Continue learning" : "Start learning"}</h2>
-            <h3>{title}</h3>
-            {!assessment && !courseComplete && <p className={styles.lessonMeta}>
-              {topic?.title}
-              {topic && lessonNumber > 0 && <span>Lesson {lessonNumber} of {topic.coreLessonIds.length}</span>}
-            </p>}
-          </div>
-        </div>
-        <div className={styles.resumeActions}>
-          <Link className="button-primary" href={nextHref}>{action} <ArrowRight size={17} aria-hidden="true" /></Link>
-          {!assessment && !courseComplete && (
-            <Link className={styles.actionLink} href={"/visualizer?lesson=" + lesson.id}>
-              <FlaskConical size={16} aria-hidden="true" /> Open in Java Lab
-            </Link>
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          {analytics ? <PhaseCourse initialPhaseId={currentPhase} phases={phases} /> : (
+            <p className={`${styles.card} ${styles.empty}`}>Progress couldn’t load. Your lessons are still available from the curriculum.</p>
           )}
-        </div>
-      </section>
 
-      <section aria-label="Learning overview" className={styles.metrics}>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}><ChartNoAxesColumn size={16} aria-hidden="true" />Topics marked studied</span>
-          <strong>{learning.completedTopicCount}<span> / {learning.topicCount}</span></strong>
-          <div aria-hidden="true" className={styles.meter}><span style={{ width: `${completedPercent}%` }} /></div>
+          <section aria-labelledby="recent-heading" className={`${styles.card} ${styles.tableCard}`}>
+            <header className={styles.cardHeader}>
+              <h2 id="recent-heading">Recently opened</h2>
+              <span className={styles.headerTools}>
+                <Link aria-label={`${learning.bookmarkCount} bookmarks`} className={styles.countLink} href="/bookmarks"><Bookmark aria-hidden="true" size={14} />{learning.bookmarkCount}</Link>
+                <Link aria-label={`${learning.noteCount} notes`} className={styles.countLink} href="/notes"><StickyNote aria-hidden="true" size={14} />{learning.noteCount}</Link>
+                <Link aria-label="Browse the curriculum" className={styles.roundButton} href="/curriculum"><Plus aria-hidden="true" size={16} /></Link>
+              </span>
+            </header>
+            {learning.recentTopics.length > 0 ? (
+              <div className={styles.tableScroll}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr><th scope="col">Topic</th><th scope="col">Phase</th><th scope="col">Status</th><th scope="col">Opened</th><th scope="col">Core lessons</th></tr>
+                  </thead>
+                  <tbody>
+                    {learning.recentTopics.map((item) => {
+                      const meta = getTopic(item.topicId);
+                      const phaseIndex = curriculumManifest.domains.findIndex(({ id }) => id === meta?.domainId);
+                      const stats = topicProgress.get(item.topicId);
+                      const done = stats?.completed ?? 0;
+                      const total = meta?.coreLessonIds.length ?? 0;
+                      return (
+                        <tr key={item.topicId} style={{ "--lane": `var(--ch${phaseIndex + 1})` } as CSSProperties}>
+                          <th scope="row">
+                            <Link className={styles.topicCell} href={item.lessonId ? getLessonHref(item.lessonId, item.topicId) : `/topics/${item.topicId}`}>
+                              <span aria-hidden="true" className={styles.topicAvatar}>{item.title.slice(0, 1)}</span>{item.title}
+                            </Link>
+                          </th>
+                          <td>{curriculumManifest.domains[phaseIndex]?.title ?? "—"}</td>
+                          <td><span className={styles.tag} data-status={item.status}>{progressStatus[item.status]}</span></td>
+                          <td><time dateTime={item.lastViewedAt}>{activityDate.format(new Date(item.lastViewedAt))}</time></td>
+                          <td className={styles.progressCell}><span className="readout">{done}<small>/{total}</small></span><span className={styles.percent} data-done={done >= total && total > 0 ? "true" : undefined}>{percent(done, total)}%</span></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className={styles.empty}>Topics you open will be listed here so you can jump back in.</p>
+            )}
+          </section>
         </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}><Compass size={16} aria-hidden="true" />In progress</span>
-          <strong>{learning.inProgressTopicCount}</strong>
-          <span className={styles.metricDetail}>{learning.inProgressTopicCount === 1 ? "Topic started" : "Topics started"}</span>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}><CircleHelp size={16} aria-hidden="true" />Quiz attempts</span>
-          <strong>{quizzes?.attemptCount ?? "—"}</strong>
-          <span className={styles.metricDetail}>{quizzes ? "Submitted" : "Unavailable"}</span>
-        </div>
-        <div className={styles.metric}>
-          <span className={styles.metricLabel}><Bookmark size={16} aria-hidden="true" />Saved items</span>
-          <strong>{learning.bookmarkCount + learning.noteCount}</strong>
-          <div className={styles.savedLinks}>
-            <Link href="/bookmarks">{learning.bookmarkCount} {learning.bookmarkCount === 1 ? "bookmark" : "bookmarks"}</Link>
-            <Link href="/notes">{learning.noteCount} {learning.noteCount === 1 ? "note" : "notes"}</Link>
-          </div>
-        </div>
-      </section>
 
-      {analytics && (
-        <section className={styles.analytics} aria-labelledby="learning-evidence">
-          <header className={styles.panelHeader}>
-            <h2 id="learning-evidence">Learning evidence</h2>
-            <Link className={styles.actionLink} href="/activity">View activity <ArrowRight size={15} aria-hidden="true" /></Link>
-          </header>
-          <dl className={styles.evidence}>
-            <div><dt>Core lessons completed</dt><dd>{analytics.lessonsCompleted} / {analytics.lessonsTotal}</dd></div>
-            <div><dt>Topics mastered</dt><dd>{analytics.masteryCount} / {learning.topicCount}</dd></div>
-            <div><dt>Challenges passed</dt><dd>{analytics.challengeCompleted} / {analytics.challengeTotal}</dd></div>
-            <div><dt>Study time · last {analyticsWindowDays} days</dt><dd>{analytics.studySeconds / 60} min</dd></div>
-          </dl>
-          <p className={styles.metricDetail}>Use Mark lesson complete to count a core lesson. The curriculum also includes related reading and worked practice.</p>
-        </section>
-      )}
+        <aside aria-label="Today" className={styles.rail}>
+          <section aria-labelledby="activity-heading" className={styles.card}>
+            <header className={styles.cardHeader}>
+              <h2 id="activity-heading">Activity</h2>
+              <Link aria-label="Open the full activity log" className={styles.roundButton} href="/activity"><CalendarDays aria-hidden="true" size={16} /></Link>
+            </header>
+            <p className={styles.bigFigure}>
+              <span className={styles.bigNumber}><CountUp value={activeDays} /></span>
+              <span className={styles.bigLabel}>{activeDays === 1 ? "day" : "days"} active<br />last 12 weeks</span>
+            </p>
+            <ol aria-label="Last 7 days" className={styles.week}>
+              {week.map((day, index) => {
+                const date = new Date(day.date);
+                const on = active(day);
+                return (
+                  <li data-active={on || undefined} data-today={index === week.length - 1 || undefined} key={day.date} title={weekdayLong.format(date)}>
+                    {on ? <Zap aria-hidden="true" size={16} /> : <span aria-hidden="true">{weekday.format(date)}</span>}
+                    <span className="sr-only">{weekdayLong.format(date)}: {on ? "active" : "no activity"}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {analytics && <p className={styles.caption}>{formatStudyTime(analytics.studySeconds)} studied in the last 30 days</p>}
+          </section>
 
-      <div className={styles.panels}>
-        <section aria-labelledby="phase-heading" className={`${styles.panel} ${styles.phases}`}>
-          <header className={styles.panelHeader}>
-            <h2 id="phase-heading">Progress by phase</h2>
-            <Link className={styles.actionLink} href="/curriculum">Curriculum <ArrowRight size={15} aria-hidden="true" /></Link>
-          </header>
-          <ul className={styles.phaseList}>
-            {learning.phases.map(({ id, title, topicCount, completedTopicCount, inProgressTopicCount }) => (
-              <li key={id}>
-                <Link className={styles.phase} href={`/curriculum#domain-${id}`}>
-                  <span className={styles.phaseName}>{title}</span>
-                  <span className={styles.phaseCount}>
-                    {completedTopicCount}/{topicCount} studied
-                    {inProgressTopicCount > 0 && <span> · {inProgressTopicCount} in progress</span>}
-                  </span>
-                  <div aria-hidden="true" className={styles.meter}>
-                    <span style={{ width: `${100 * completedTopicCount / topicCount}%` }} />
-                    <span className={styles.inProgressMeter} style={{ width: `${100 * inProgressTopicCount / topicCount}%` }} />
-                  </div>
-                </Link>
+          <section aria-labelledby="plan-heading" className={styles.card}>
+            <header className={styles.cardHeader}><h2 id="plan-heading">Today’s plan</h2></header>
+            <ol className={styles.tasks}>
+              <li>
+                <span aria-hidden="true" className={styles.taskIcon}><RotateCcw size={17} /></span>
+                <span className={styles.taskText}>
+                  <small>{assessment ? "Lessons done" : courseComplete ? "Core path complete" : `${topicLessonsLeft} ${topicLessonsLeft === 1 ? "lesson" : "lessons"} left in ${topic?.title ?? "this topic"}`}</small>
+                  <Link href={nextHref}>{title}</Link>
+                </span>
+                <span className={styles.chip}>{lessonNumber > 0 && !assessment ? <>{lessonNumber}<small>/{topic?.coreLessonIds.length}</small></> : "—"}</span>
               </li>
-            ))}
-          </ul>
-        </section>
-        <section aria-labelledby="activity-heading" className={`${styles.panel} ${styles.activity}`}>
-          <header className={styles.panelHeader}>
-            <h2 id="activity-heading">Recently opened</h2>
-            <History size={18} aria-hidden="true" />
-          </header>
-          {learning.recentTopics.length > 0 ? (
-            <ol className={styles.rows}>
-              {learning.recentTopics.map((item) => (
-                <li key={item.topicId}>
-                  <Link className={styles.row} href={item.lessonId ? getLessonHref(item.lessonId, item.topicId) : `/topics/${item.topicId}`}>
-                    <span className={styles.rowTitle}>{item.title}</span>
-                    <span className={styles.rowMeta}>
-                      {progressStatus[item.status]} <span aria-hidden="true">·</span>{" "}
-                      <time dateTime={item.lastViewedAt}>{activityDate.format(new Date(item.lastViewedAt))}</time>
-                    </span>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
+              <li>
+                <span aria-hidden="true" className={styles.taskIcon}><CircleHelp size={17} /></span>
+                <span className={styles.taskText}>
+                  <small>{checksDue.length ? `${checksDue.length} ${checksDue.length === 1 ? "check" : "checks"} ready to take` : "Next knowledge check"}</small>
+                  {nextCheck ? <Link href={nextCheck.href}>{nextCheck.title}</Link> : <Link href="/quizzes">Knowledge checks</Link>}
+                </span>
+                <span className={styles.chip}>{checksDue.length}</span>
+              </li>
+              <li>
+                <span aria-hidden="true" className={styles.taskIcon} data-accent="true"><Puzzle size={17} /></span>
+                <span className={styles.taskText}>
+                  <small>{challengesOpen} {challengesOpen === 1 ? "challenge" : "challenges"} open</small>
+                  <Link href="/practice">Practice challenges</Link>
+                </span>
+                <span className={styles.chip}>{challengesOpen}</span>
+              </li>
             </ol>
-          ) : (
-            <p className={styles.empty}>The topics you open will appear here.</p>
-          )}
-        </section>
+            <Link className={`button-primary ${styles.fullButton}`} href={nextHref}>{action}</Link>
+          </section>
 
-        <section aria-labelledby="quizzes-heading" className={`${styles.panel} ${styles.quizzes}`}>
-          <header className={styles.panelHeader}>
-            <h2 id="quizzes-heading">Recent quiz results</h2>
-            <Link className={styles.actionLink} href="/quizzes">All quizzes <ArrowRight size={15} aria-hidden="true" /></Link>
-          </header>
-          {!quizzes ? (
-            <p className={styles.empty}>Quiz results couldn’t load. Open Quizzes to try again.</p>
-          ) : quizzes.recent.length > 0 ? (
-            <ol className={styles.rows}>
-              {quizzes.recent.map(({ id, quizId, score, totalQuestions, completedAt, quiz }) => (
-                <li key={id}>
-                  <Link className={`${styles.row} ${styles.quizRow}`} href={`/quizzes/${quizId}/attempts/${id}`}>
-                    <span className={styles.rowTitle}>{quiz.title}</span>
-                    <span className={styles.quizScore} aria-label={`${score} of ${totalQuestions} correct`}>{score}/{totalQuestions}</span>
-                    <time className={styles.rowMeta} dateTime={completedAt.toISOString()}>{activityDate.format(completedAt)}</time>
-                    <div aria-hidden="true" className={styles.meter}><span style={{ width: `${totalQuestions > 0 ? 100 * score / totalQuestions : 0}%` }} /></div>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className={styles.empty}>Take a quiz to see your score and reopen your answer feedback here.</p>
+          {!assessment && !courseComplete && (
+            <section aria-labelledby="lab-heading" className={styles.card}>
+              <header className={styles.cardHeader}>
+                <h2 id="lab-heading">Trace it in the Java Lab</h2>
+                <Link aria-label={`Trace ${lesson.title} in the Java Lab`} className={styles.roundButton} href={"/visualizer?lesson=" + lesson.id}><ChevronRight aria-hidden="true" size={16} /></Link>
+              </header>
+              <Link className={styles.labTile} href={"/visualizer?lesson=" + lesson.id}>
+                <span aria-hidden="true" className={styles.labPreview}><SquareTerminal size={26} /></span>
+                <span>
+                  <span className={styles.tag}>{topic?.title ?? "Java"}</span>
+                  <strong>{lesson.title}</strong>
+                  <small>Step through the code and watch each variable change.</small>
+                </span>
+              </Link>
+            </section>
           )}
-        </section>
+        </aside>
       </div>
     </div>
   );

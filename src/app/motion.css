@@ -88,3 +88,120 @@
 @keyframes motion-feedback-entry {
   from { opacity: .92; }
 }
+
+/* ------------------------------------------------------------------------------------------
+ * Motion layer. Everything below is opt-out: it runs only when the OS allows motion and the
+ * learner has not turned on "Reduce motion" in account preferences.
+ *   Page change     view transition: old page leaves fast, new page arrives in the direction
+ *                   of travel (deeper / rightward = forward). The nav bar slides to the new tab.
+ *   Page mount      sections rise in with a short stagger.
+ *   Disclosures     every <details> opens and closes with a height transition.
+ *   Data            progress fills grow from zero; readouts count up; stamps land.
+ * ------------------------------------------------------------------------------------------ */
+:root {
+  --page-exit: 140ms;
+  --page-enter: 260ms;
+  --page-move: 380ms;
+  --page-shift: 18px;
+  --rise: 420ms;
+  --stagger: 45ms;
+  interpolate-size: allow-keywords;
+}
+:root[data-nav-direction="back"] { --page-shift: -18px; }
+
+@keyframes page-fade-in { from { opacity: 0; } }
+@keyframes page-fade-out { to { opacity: 0; } }
+@keyframes page-slide-in { from { translate: var(--page-shift) 0; } }
+@keyframes page-slide-out { to { translate: calc(var(--page-shift) * -1) 0; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 10px; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fill-grow { from { scale: 0 1; } }
+@keyframes stage-in-back { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes stage-in-forward { from { opacity: 0; transform: translateX(14px); } }
+@keyframes stamp-land {
+  0% { opacity: 0; scale: 1.7; rotate: -10deg; }
+  55% { opacity: 1; scale: .92; rotate: 2deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+@keyframes pop { 0% { scale: .6; opacity: 0; } 60% { scale: 1.12; opacity: 1; } 100% { scale: 1; } }
+@keyframes cell-pulse { 0% { scale: 1; } 40% { scale: 1.08; } 100% { scale: 1; } }
+@keyframes lamp-breathe { 50% { opacity: .55; box-shadow: 0 0 2px currentColor; } }
+@keyframes pending-sweep {
+  from { background-position: 100% 0; opacity: 1; }
+  to { background-position: -100% 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Page transitions. The header stays put: only its changed pixels cross-fade. */
+  ::view-transition-group(root) { animation-duration: var(--page-enter); }
+  /* The header is its own layer shown live, so the tab marker's CSS transition plays without
+     being cross-faded against a snapshot of the old header. */
+  ::view-transition-old(app-header) { display: none; }
+  ::view-transition-new(app-header) { animation: none; }
+  ::view-transition-old(.page-exit) {
+    animation: var(--page-exit) ease-in both page-fade-out, var(--page-exit) ease-in both page-slide-out;
+  }
+  ::view-transition-new(.page-enter) {
+    animation: var(--page-enter) var(--motion-out) 60ms both page-fade-in, var(--page-move) var(--motion-out) both page-slide-in;
+  }
+
+  /* Pending tab: a moving highlight while the destination loads (shown only after 150ms). */
+  .app-nav-pending[data-pending] {
+    background: linear-gradient(90deg, transparent, var(--key), transparent) 0 0 / 200% 100%;
+    animation: pending-sweep 900ms linear 150ms infinite;
+  }
+
+  /* Sections of every page rise in, a beat apart. */
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > * { animation: rise-in var(--rise) var(--motion-out) both; }
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > :nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > :nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
+  :is(.page-stack, .lesson-layout, .java-lab-page, .auth-page, .home-page) > :nth-child(n + 6) { animation-delay: calc(var(--stagger) * 5); }
+
+  /* Disclosures open and close smoothly (hints, answers, solutions, notes, tables). */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    overflow-clip-margin: 6px;
+    transition: block-size 280ms var(--motion-out), content-visibility 280ms allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+  details > summary > svg:last-child { transition: rotate var(--motion-reveal) var(--motion-out); }
+  details[open] > summary > svg:last-child { rotate: 180deg; }
+
+  /* Progress grows from zero when it first appears. */
+  .progress-track span { transform-origin: left center; animation: fill-grow 700ms var(--motion-out) 120ms both; }
+
+  /* Rows, chips and keys answer the pointer. */
+  :is(.topic-row, .lesson-row, .path-index, .domain-index) { transition: background-color var(--motion-feedback) ease, color var(--motion-feedback) ease, border-color var(--motion-feedback) ease; }
+  .button-primary:not(:disabled), .button-secondary:not(:disabled), .step-key:not(:disabled) {
+    transition: background-color var(--motion-feedback) ease, border-color var(--motion-feedback) ease, color var(--motion-feedback) ease, translate 80ms ease, box-shadow 80ms ease;
+  }
+
+  /* Quiz: questions slide in the direction you move; the result stamp lands; the tape fills. */
+  .quiz-stage[data-direction="forward"] { animation: stage-in-forward 260ms var(--motion-out); }
+  .quiz-stage[data-direction="back"] { animation: stage-in-back 260ms var(--motion-out); }
+  .quiz-option:has(input:checked) kbd { animation: pop 240ms var(--motion-out); }
+  .quiz-stamp { animation: stamp-land 520ms cubic-bezier(.2, .9, .3, 1.2) 260ms both; }
+  .quiz-tape li { animation: rise-in 300ms var(--motion-out) both; animation-delay: calc(400ms + var(--i, 0) * 45ms); }
+  .quiz-result .quiz-feedback, .quiz-question { animation: rise-in 360ms var(--motion-out) both; }
+
+  /* Lesson completion confirms with a pop. */
+  .lesson-completion-done { animation: rise-in 320ms var(--motion-out) both; }
+  .lesson-completion-done svg { animation: pop 420ms var(--motion-out) 80ms both; }
+
+  /* Messages, alerts and form errors fade in instead of appearing abruptly. */
+  :is([role="alert"], .auth-error, .form-error):not(:empty) { animation: rise-in 240ms var(--motion-out) both; }
+
+  /* Java lab: a value that just changed pulses once. */
+  .java-lab-array li[data-changed="true"], .java-lab-locals > div[data-changed="true"] { animation: cell-pulse 360ms var(--motion-out); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+:root:has(.app-frame[data-reduce-motion="true"])::view-transition-group(*),
+:root:has(.app-frame[data-reduce-motion="true"])::view-transition-old(*),
+:root:has(.app-frame[data-reduce-motion="true"])::view-transition-new(*) { animation: none !important; }
+.app-frame[data-reduce-motion="true"] details::details-content { transition: none; }

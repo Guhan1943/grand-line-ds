@@ -1,5 +1,8 @@
 "use client";
 
+import { getPhaseShortTitle } from "@/lib/curriculum";
+
+import type { CSSProperties } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -11,6 +14,7 @@ type CurriculumLesson = {
   title: string;
   href: string;
   related?: boolean;
+  relatedLabel?: string;
 };
 
 type CurriculumTopic = {
@@ -18,6 +22,7 @@ type CurriculumTopic = {
   title: string;
   status?: "IN_PROGRESS" | "STUDIED" | "MASTERED";
   coreLessonCount: number;
+  completed?: number;
   lessons: CurriculumLesson[];
 };
 
@@ -87,13 +92,16 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
 
         <nav aria-label="Jump to phase" className="phase-shortcuts">
           <h2>Jump to phase</h2>
-          <ul>
-            {phases.map((phase) => (
-              <li key={phase.id}>
-                <a href={`#domain-${phase.id}`} onClick={() => {
+          <ul className="segmented">
+            {phases.map((phase, index) => (
+              <li className="segmented-li" key={phase.id}>
+                <a className="segmented-item" href={`#domain-${phase.id}`} onClick={() => {
                   // Restore the anchor target before the browser follows the fragment.
                   if (searching) flushSync(() => setQuery(""));
-                }}>{phase.title}</a>
+                }} style={{ "--lane": `var(--ch${index + 1})` } as CSSProperties} title={phase.title}>
+                  <span aria-hidden="true" className="segmented-dot" />
+                  <span aria-hidden="true">{getPhaseShortTitle(phase.id)}</span><span className="sr-only">{phase.title}</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -122,7 +130,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
         {visiblePhases.map((phase) => (
           <section aria-labelledby={`domain-${phase.id}`} className="domain-section" key={phase.id}>
             <header className="domain-heading">
-              <span aria-hidden="true" className="domain-index">{String(phase.number).padStart(2, "0")}</span>
+              <span aria-hidden="true" className="domain-index" style={{ "--lane": `var(--ch${phase.number})` } as CSSProperties}>CH{phase.number}</span>
               <div>
                 <h2 id={`domain-${phase.id}`} tabIndex={-1}>{phase.title}</h2>
                 <p>{phase.description}</p>
@@ -137,11 +145,14 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
                       <strong>{topic.title}</strong>
                       <span className="topic-row-meta">
                         <small>{topic.coreLessonCount} {topic.coreLessonCount === 1 ? "core lesson" : "core lessons"}</small>
-                        {topic.status && (
-                          <small className="topic-progress-status">{topic.status === "IN_PROGRESS" ? "In progress" : "Studied"}</small>
-                        )}
                       </span>
                     </span>
+                    {topic.status && (
+                      <span className="topic-stamp" data-status={topic.status}>{topic.status === "IN_PROGRESS" ? "In progress" : topic.status === "MASTERED" ? "Mastered" : "Studied"}</span>
+                    )}
+                    {topic.completed !== undefined && (
+                      <span className="topic-readout">{topic.completed}/{topic.coreLessonCount}<span className="sr-only"> core lessons completed</span></span>
+                    )}
                     <ArrowRight aria-hidden="true" size={17} />
                   </Link>
                   {topic.matchedLessons.length > 0 && (
@@ -152,7 +163,7 @@ export function CurriculumBrowser({ phases }: { phases: CurriculumPhase[] }) {
                             <span className="lesson-row-id">{lesson.id}</span>
                             <span className="lesson-row-copy">
                               <strong>{lesson.title}</strong>
-                              {lesson.related && <small>Related reading</small>}
+                              {lesson.related && <small>{lesson.relatedLabel ?? "Related reading"}</small>}
                             </span>
                             <ArrowRight aria-hidden="true" size={16} />
                           </Link>

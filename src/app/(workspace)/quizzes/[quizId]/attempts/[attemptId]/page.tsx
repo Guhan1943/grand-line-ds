@@ -16,7 +16,7 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
   if (!attempt) notFound();
 
   return (
-    <div className="page-stack reading-stack">
+    <div className="page-stack page-wide">
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href="/quizzes">Quizzes</Link><span aria-hidden="true">/</span><Link href={quizHref}>{attempt.quizTitle}</Link>
       </nav>
@@ -24,13 +24,8 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
         <h1>{attempt.quizTitle} feedback</h1>
         <p>Completed <time dateTime={attempt.completedAt.toISOString()}>{attempt.completedAt.toLocaleString()}</time></p>
       </header>
-      <section aria-labelledby="quiz-result-heading" className="quiz-result">
-        <h2 id="quiz-result-heading">{attempt.score} of {attempt.totalQuestions} correct</h2>
-        {!attempt.fromOriginalAttempt && attempt.questions.length > 0 && (
-          <p>This earlier attempt shows the current question text alongside your original grade.</p>
-        )}
-        <Link className="button-secondary quiz-retry" href={`${quizHref}#quiz-questions`}>Try again</Link>
-      </section>
+      <div className="page-grid">
+      <div className="page-main">
       {attempt.questions.length > 0 ? (
         <ol aria-label="Question feedback" className="quiz-question-list">
           {attempt.questions.map((answer, index) => (
@@ -52,9 +47,24 @@ export default async function AttemptPage({ params }: AttemptPageProps) {
           ))}
         </ol>
       ) : <p className="student-feature-prompt">Answer feedback is unavailable for this attempt.</p>}
-      <Link className="text-link" href={`${quizHref}#quiz-history-heading`}>
-        <ArrowLeft aria-hidden="true" size={16} />Back to attempt history
-      </Link>
+      </div>
+      <aside aria-label="Result" className="page-rail">
+        <section aria-labelledby="quiz-result-heading" className="card">
+          <header className="card-header">
+            <h2 id="quiz-result-heading">Result</h2>
+            <Link aria-label="Back to attempt history" className="round-button" href={`${quizHref}#quiz-history-heading`}><ArrowLeft aria-hidden="true" size={16} /></Link>
+          </header>
+          <p className="big-figure">
+            <span className="big-number">{attempt.score}<small>/{attempt.totalQuestions}</small></span>
+            <span className="big-label">answers<br />correct</span>
+          </p>
+          {!attempt.fromOriginalAttempt && attempt.questions.length > 0 && (
+            <p className="card-note">This earlier attempt shows the current question text alongside your original grade.</p>
+          )}
+          <Link className="button-primary" href={`${quizHref}#quiz-questions`}>Try again</Link>
+        </section>
+      </aside>
+      </div>
     </div>
   );
 }

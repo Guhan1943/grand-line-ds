@@ -240,5 +240,52 @@ export const starterQuizzes: QuizSeed[] = [
       },
     ],
   },
+  {
+    id: "interview-patterns-check",
+    topicId: "interview-patterns",
+    title: "Interview Patterns Check",
+    description: "Move two pointers, answer a range-sum query from a prefix array, and follow a monotonic stack.",
+    questions: [
+      {
+        id: "patterns-two-pointers-move",
+        lessonId: "21.4",
+        prompt: "In the sorted array [1, 3, 4, 6, 9] you want two values that add to 7. With left at index 0 and right at index 4 the sum is 10. Which move is correct?",
+        options: [
+          { id: "move-right-down", text: "Move right down, because 9 is too large to pair with any value at or after left" },
+          { id: "move-left-up", text: "Move left up, because the sum has to shrink" },
+          { id: "move-both", text: "Move both pointers inward at once" },
+          { id: "restart", text: "Restart both pointers from the middle" },
+        ],
+        correctAnswer: "move-right-down",
+        explanation: "The smallest remaining value is 1, and 1 + 9 is already above 7, so 9 cannot be in any answer. Moving right down discards it, and 1 + 6 = 7 is found next.",
+      },
+      {
+        id: "patterns-prefix-range",
+        lessonId: "21.5",
+        prompt: "For the values {3, 1, 4, 1, 5, 9} the prefix array is [0, 3, 4, 8, 9, 14, 23]. What is the sum of the values at indices 2 through 4?",
+        options: [
+          { id: "ten", text: "10, which is prefix[5] − prefix[2]" },
+          { id: "six", text: "6, which is prefix[5] − prefix[3]" },
+          { id: "fourteen", text: "14, which is prefix[5]" },
+          { id: "eleven", text: "11, which is prefix[5] − prefix[1]" },
+        ],
+        correctAnswer: "ten",
+        explanation: "The range from index 2 to index 4 ends at prefix[4 + 1] and starts after prefix[2], so the sum is 14 − 4 = 10, which is 4 + 1 + 5.",
+      },
+      {
+        id: "patterns-monotonic-pop",
+        lessonId: "21.6",
+        prompt: "A monotonic stack processes {2, 1, 5, 3, 4}. The stack holds indices 0 and 1 (values 2 and 1) when the value 5 arrives. What happens?",
+        options: [
+          { id: "pop-both", text: "Both indices are popped and each gets the answer 5" },
+          { id: "pop-one", text: "Only index 1 is popped" },
+          { id: "pop-none", text: "Nothing is popped, because 5 is on the right" },
+          { id: "pop-zero", text: "Only index 0 is popped" },
+        ],
+        correctAnswer: "pop-both",
+        explanation: "Both waiting values are smaller than 5, so 5 is the next greater value for each of them. Index 2 is then pushed and the stack holds only it.",
+      },
+    ],
+  },
   ...additionalChecks,
 ];

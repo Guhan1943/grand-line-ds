@@ -36,7 +36,7 @@ export function NotesLibrary({ userId, topics, notes }: { userId: string; topics
   return (
     <div className="student-notes-list">
       {entries.map((note) => (
-        <article className="student-note-card" key={note.topicId}>
+        <article className="card student-note-card" key={note.topicId}>
           <div className="student-note-heading">
             <StickyNote aria-hidden="true" size={17} />
             <h2><Link href={`/topics/${note.topicId}`}>{note.title}<ArrowRight aria-hidden="true" size={14} /></Link></h2>
